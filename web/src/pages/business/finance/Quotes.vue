@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import PageHeader from '@/components/PageHeader.vue'
@@ -142,7 +143,7 @@ const total = () => items.value.reduce((s, i) => s + Math.round((i.qty || 0) * (
     </label>
   </div>
 
-  <p v-if="!data" class="text-muted">Betöltés…</p>
+  <LoadingSpinner v-if="!data" />
   <p v-else-if="data.content.length === 0" class="card text-muted">Nincs ajánlat.</p>
   <ul v-else class="m-0 grid list-none gap-3 p-0">
     <li v-for="q in data.content" :key="q.id" class="card !p-4">

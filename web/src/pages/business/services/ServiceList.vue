@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import { api } from '@/lib/api'
@@ -42,7 +43,7 @@ async function remove(service: Service) {
 
   <FormMessage :text="message" tone="ok" />
 
-  <p v-if="loading" class="text-muted">Betöltés…</p>
+  <LoadingSpinner v-if="loading" />
   <p v-else-if="services.length === 0" class="card text-muted">Még nincs szolgáltatásod. Vegyél fel egyet, hogy foglalni lehessen.</p>
   <div v-else class="card overflow-x-auto !p-0">
     <table class="w-full border-collapse text-left text-sm">

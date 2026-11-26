@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import PageHeader from '@/components/PageHeader.vue'
@@ -85,7 +86,7 @@ async function save() {
   <FormMessage :text="message" tone="ok" />
   <FormMessage :text="error" />
 
-  <p v-if="!settings" class="text-muted">Betöltés…</p>
+  <LoadingSpinner v-if="!settings" />
   <template v-else>
     <p v-if="!settings.online_payments_available" class="mb-5 rounded-xl bg-warn-soft px-4 py-3 text-sm font-semibold text-warn">Az online fizetés jelenleg nem érhető el a platformon.</p>
 

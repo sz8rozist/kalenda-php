@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import { api, ApiError } from '@/lib/api'
@@ -56,7 +57,7 @@ const stamp = (iso: string | null) => (iso ? iso.slice(0, 16).replace('T', ' ') 
     </select>
   </div>
 
-  <p v-if="!rows" class="text-muted">Betöltés…</p>
+  <LoadingSpinner v-if="!rows" />
   <p v-else-if="rows.content.length === 0" class="card text-muted">Nincs bejelentés.</p>
   <div v-else class="grid max-w-[820px] gap-4">
     <article v-for="r in rows.content" :key="r.id" class="card !p-4">

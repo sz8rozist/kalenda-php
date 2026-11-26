@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import ImageUpload from '@/components/ImageUpload.vue'
@@ -55,7 +56,7 @@ async function save() {
 </script>
 
 <template>
-  <p v-if="loading" class="text-muted">Betöltés…</p>
+  <LoadingSpinner v-if="loading" />
   <form v-else class="card" novalidate @submit.prevent="save">
     <FormMessage v-if="saved" tone="ok" text="A foglalási oldal mentve." />
     <FormMessage :text="form.message.value || form.error('group_sessions_enabled') || form.error('rentals_enabled')" />

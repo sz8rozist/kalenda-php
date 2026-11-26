@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import PageHeader from '@/components/PageHeader.vue'
@@ -81,7 +82,7 @@ async function cancelSession() {
   <FormMessage :text="message" tone="ok" />
   <FormMessage :text="error" />
 
-  <p v-if="!session" class="text-muted">Betöltés…</p>
+  <LoadingSpinner v-if="!session" />
   <template v-else>
     <p v-if="cancelled" class="mb-4 rounded-xl bg-danger-soft px-4 py-3 text-sm font-semibold text-danger">Ez az alkalom lemondva.</p>
 

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import { api } from '@/lib/api'
 import { formatHuf } from '@/types/offering'
 import { STATUS_LABEL, type Appointment, type AppointmentStatus, type PageInfo } from '@/types/booking'
@@ -45,7 +46,7 @@ const fmt = (iso: string) => `${iso.slice(0, 10)} ${iso.slice(11, 16)}`
     </select>
   </div>
 
-  <p v-if="loading" class="text-muted">Betöltés…</p>
+  <LoadingSpinner v-if="loading" />
   <p v-else-if="rows.length === 0" class="card text-muted">Nincs a szűrésnek megfelelő foglalás.</p>
   <div v-else class="card overflow-x-auto !p-0">
     <table class="w-full border-collapse text-left text-sm">

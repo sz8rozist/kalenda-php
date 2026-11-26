@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import PortalAppointmentCard from '@/components/staff/PortalAppointmentCard.vue'
 import { api } from '@/lib/api'
@@ -51,7 +52,7 @@ const label = computed(() => `${toISO(weekStart.value).replace(/-/g, '. ')}. –
     </template>
   </PageHeader>
 
-  <p v-if="loading && !calendar" class="text-muted">Betöltés…</p>
+  <LoadingSpinner v-if="loading && !calendar" />
   <div v-else class="grid max-w-[820px] gap-5">
     <section v-for="(d, i) in days" :key="toISO(d)">
       <h2 class="mb-2 mt-0 flex flex-wrap items-baseline gap-2 font-display text-lg font-bold">

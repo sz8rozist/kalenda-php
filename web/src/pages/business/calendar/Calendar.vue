@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import AppointmentTable from '@/components/calendar/AppointmentTable.vue'
 import CalendarAgenda from '@/components/calendar/CalendarAgenda.vue'
 import CalendarMonth from '@/components/calendar/CalendarMonth.vue'
@@ -131,7 +132,7 @@ const create = (date: string) => router.push({ path: `${base}/appointments/creat
 
   <AppointmentTable v-if="view === 'table'" :business-id="businessId" />
   <template v-else>
-    <p v-if="loading" class="mb-2 text-sm text-muted">Betöltés…</p>
+    <LoadingSpinner v-if="loading" size="sm" />
     <CalendarMonth v-if="view === 'month'" :cursor="cursor" :data="data" @open="open" @create="create" />
     <CalendarWeek v-else-if="view === 'week'" :cursor="cursor" :data="data" @open="open" @create="create" />
     <CalendarAgenda v-else :data="data" @open="open" />

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import PageHeader from '@/components/PageHeader.vue'
@@ -107,5 +108,5 @@ const pct = (n: number) => (data.value && data.value.stats.count ? Math.round((n
       </div>
     </section>
   </div>
-  <p v-else class="text-muted">Betöltés…</p>
+  <LoadingSpinner v-else />
 </template>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import PassCodeField from '@/components/PassCodeField.vue'
@@ -63,7 +64,7 @@ async function submit() {
 </script>
 
 <template>
-  <p v-if="loading" class="text-muted">Betöltés…</p>
+  <LoadingSpinner v-if="loading" />
 
   <section v-else-if="!chosen">
     <h2 class="mb-3 mt-0 font-display text-2xl font-bold">Csoportos alkalmak</h2>

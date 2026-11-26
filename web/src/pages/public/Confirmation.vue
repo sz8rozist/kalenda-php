@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import PublicAppointmentCard from '@/components/PublicAppointmentCard.vue'
 import { api, ApiError } from '@/lib/api'
@@ -23,7 +24,7 @@ onMounted(async () => {
 
 <template>
   <FormMessage :text="error" />
-  <p v-if="!appointment && !error" class="text-muted">Betöltés…</p>
+  <LoadingSpinner v-if="!appointment && !error" />
   <template v-if="appointment">
     <div class="mb-6 text-center">
       <div class="mx-auto mb-3 grid size-14 place-items-center rounded-full bg-ok-soft text-3xl text-ok" aria-hidden="true">✓</div>

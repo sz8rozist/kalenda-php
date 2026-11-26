@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import { api } from '@/lib/api'
 import { formatHuf } from '@/types/offering'
@@ -51,7 +52,7 @@ const TYPE: Record<string, string> = { payment: 'Fizetés', refund: 'Visszatér�
   <PageHeader title="Stripe-kifizetések" subtitle="A bankszámládra érkezett utalások, tételesen a foglalásokhoz és bérletekhez párosítva – a könyveléshez." />
 
   <p v-if="error" class="mb-4 rounded-xl bg-danger-soft px-4 py-3 text-sm font-semibold text-danger" role="alert">{{ error }}</p>
-  <p v-if="!data && !error" class="text-muted">Betöltés…</p>
+  <LoadingSpinner v-if="!data && !error" />
   <p v-else-if="data && !data.connected" class="card max-w-[640px] text-muted">
     Még nincs összekötve a Stripe-fiókod. Az online fizetés beállítása után itt látod az utalásokat.
     <RouterLink :to="`/business/${businessId}/payment-settings`" class="font-semibold text-brand">Fizetési beállítások →</RouterLink>

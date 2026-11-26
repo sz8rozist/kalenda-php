@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import PageHeader from '@/components/PageHeader.vue'
@@ -207,7 +208,7 @@ const total = () => items.value.reduce((s, i) => s + Math.round((i.qty || 0) * (
   <FormMessage :text="message" tone="ok" />
   <FormMessage :text="error" />
 
-  <p v-if="!data" class="text-muted">Betöltés…</p>
+  <LoadingSpinner v-if="!data" />
   <template v-else>
     <p v-if="!data.meta.invoicing_ready" class="mb-5 rounded-xl bg-warn-soft px-4 py-3 text-sm font-semibold text-warn">A számlázás még nincs beállítva – kösd össze a számlázódat a Számlázási beállításoknál.</p>
 

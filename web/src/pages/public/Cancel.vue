@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import PublicAppointmentCard from '@/components/PublicAppointmentCard.vue'
 import { api, ApiError } from '@/lib/api'
@@ -36,7 +37,7 @@ async function cancel() {
 
 <template>
   <FormMessage :text="error" />
-  <p v-if="!appointment && !error" class="text-muted">Betöltés…</p>
+  <LoadingSpinner v-if="!appointment && !error" />
   <template v-if="appointment">
     <h1 class="mb-5 mt-0 font-display text-[30px] font-extrabold">{{ appointment.status === 'cancelled' ? 'A foglalás lemondva' : 'Foglalás lemondása' }}</h1>
     <PublicAppointmentCard :appointment="appointment" />

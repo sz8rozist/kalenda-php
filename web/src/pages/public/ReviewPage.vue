@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import { useForm } from '@/composables/useForm'
 import { api, ApiError } from '@/lib/api'
@@ -39,7 +40,7 @@ async function submit() {
 
 <template>
   <FormMessage :text="loadError" />
-  <p v-if="!view && !loadError" class="text-muted">Betöltés…</p>
+  <LoadingSpinner v-if="!view && !loadError" />
 
   <section v-if="view" class="card mx-auto max-w-[560px] text-center">
     <template v-if="view.already_submitted">

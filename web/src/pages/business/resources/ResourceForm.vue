@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import ColorField from '@/components/ColorField.vue'
 import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
@@ -50,7 +51,7 @@ async function save() {
 <template>
   <PageHeader :title="editing ? 'Pálya / terem szerkesztése' : 'Új pálya / terem'" />
 
-  <p v-if="loading" class="text-muted">Betöltés…</p>
+  <LoadingSpinner v-if="loading" />
   <form v-else class="card max-w-[640px]" novalidate @submit.prevent="save">
     <FormMessage :text="form.message.value || form.error('service_ids.0')" />
     <ImageUpload v-if="editing" v-model="photoUrl" label="Fotó" :endpoint="`/businesses/${businessId}/booking-page/staff/${staffId}/photo`" hint="A foglalási oldalon jelenik meg. A képet azonnal menti a rendszer." />

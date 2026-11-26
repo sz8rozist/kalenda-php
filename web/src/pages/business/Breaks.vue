@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import PageHeader from '@/components/PageHeader.vue'
@@ -66,7 +67,7 @@ async function remove(b: StaffBreak) {
     <button type="submit" class="btn-primary" :disabled="form.busy.value">Hozzáadás</button>
   </form>
 
-  <p v-if="loading" class="text-muted">Betöltés…</p>
+  <LoadingSpinner v-if="loading" />
   <div v-else class="grid max-w-[760px] gap-4">
     <section v-for="g in groups" :key="g.staff.id" class="card !p-4">
       <h2 v-if="team" class="mb-2 mt-0 font-display text-lg font-bold">{{ g.staff.name }}</h2>

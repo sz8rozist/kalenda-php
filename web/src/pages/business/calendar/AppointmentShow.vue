@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import { api, ApiError } from '@/lib/api'
@@ -79,7 +80,7 @@ const fmt = (iso: string | null) => (iso ? `${iso.slice(0, 10)} ${iso.slice(11, 
 
   <FormMessage :text="error" />
   <FormMessage :text="notice" tone="ok" />
-  <p v-if="!detail && !error" class="text-muted">Betöltés…</p>
+  <LoadingSpinner v-if="!detail && !error" />
 
   <div v-if="detail && a" class="grid max-w-[920px] gap-5 lg:grid-cols-[1fr_320px]">
     <div class="grid gap-5">

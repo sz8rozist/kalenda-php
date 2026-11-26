@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import { api } from '@/lib/api'
@@ -38,7 +39,7 @@ async function remove(c: Campaign) {
   </PageHeader>
 
   <FormMessage :text="error" />
-  <p v-if="!data" class="text-muted">Betöltés…</p>
+  <LoadingSpinner v-if="!data" />
   <template v-else>
     <p class="mb-5 text-sm text-muted">
       <b class="text-ink">{{ data.consent_count }}</b> ügyfél adott hozzájárulást · naponta legfeljebb {{ data.daily_limit }} kampány küldhető.

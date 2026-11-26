@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import PageHeader from '@/components/PageHeader.vue'
@@ -81,7 +82,7 @@ const reopen = () => (window.confirm('Feloldod a zárást?') ? run(() => api(`${
   <FormMessage :text="message" tone="ok" />
   <FormMessage :text="error" />
 
-  <p v-if="!day" class="text-muted">Betöltés…</p>
+  <LoadingSpinner v-if="!day" />
   <template v-else>
     <p v-if="closed" class="mb-5 rounded-xl bg-surface-2 px-4 py-3 text-sm font-semibold text-muted">
       Ez a nap le van zárva – a tételek nem módosíthatók.

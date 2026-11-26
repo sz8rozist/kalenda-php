@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import PageHeader from '@/components/PageHeader.vue'
@@ -116,7 +117,7 @@ const range = (from: string, to: string) => (from === to ? from : `${from} – $
     <button type="submit" class="btn-primary" :disabled="form.busy.value">Hozzáadás</button>
   </form>
 
-  <p v-if="loading" class="text-muted">Betöltés…</p>
+  <LoadingSpinner v-if="loading" />
   <p v-else-if="leaves.length === 0" class="card max-w-[760px] text-muted">Nincs rögzített szabadság.</p>
   <ul v-else class="m-0 grid max-w-[760px] list-none gap-3 p-0">
     <li v-for="l in leaves" :key="l.id" class="card flex flex-wrap items-center justify-between gap-3 !p-4">

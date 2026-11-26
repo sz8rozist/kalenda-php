@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import PageHeader from '@/components/PageHeader.vue'
@@ -38,7 +39,7 @@ async function save() {
 <template>
   <PageHeader title="Hűségprogram" subtitle="Az ügyfelek a megtartott foglalások után pontot gyűjtenek, amit kedvezményre válthatnak." />
 
-  <p v-if="!overview" class="text-muted">Betöltés…</p>
+  <LoadingSpinner v-if="!overview" />
   <template v-else>
     <div class="mb-6 grid gap-3 sm:grid-cols-3">
       <div class="card !p-4"><div class="text-xs font-semibold text-muted">Kiadott, be nem váltott pont</div><div class="font-display text-xl font-extrabold">{{ overview.stats.outstanding_points }}</div></div>

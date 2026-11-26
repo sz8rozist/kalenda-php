@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import PageHeader from '@/components/PageHeader.vue'
@@ -143,7 +144,7 @@ async function save() {
 
     <FormField label="Időpont" for="time" :error="form.error('time')">
       <p v-if="!form.values.service_id || !form.values.staff_id" class="m-0 text-sm text-muted">Előbb válassz szolgáltatást{{ team ? ' és munkatársat' : '' }}.</p>
-      <p v-else-if="slotsLoading" class="m-0 text-sm text-muted">Betöltés…</p>
+      <LoadingSpinner v-else-if="slotsLoading" size="sm" />
       <p v-else-if="slots.length === 0" class="m-0 text-sm text-muted">Ezen a napon nincs szabad időpont (zárva, szabadság vagy szabadnap).</p>
       <div v-else class="flex flex-wrap gap-2" role="radiogroup" aria-label="Időpont">
         <button

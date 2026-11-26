@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import PageHeader from '@/components/PageHeader.vue'
@@ -103,7 +104,7 @@ async function save() {
     <template #actions><RouterLink :to="`/business/${businessId}/customers`" class="btn-ghost no-underline">← Ügyfelek</RouterLink></template>
   </PageHeader>
 
-  <p v-if="!detail" class="text-muted">Betöltés…</p>
+  <LoadingSpinner v-if="!detail" />
   <template v-else>
     <p v-if="detail.no_show_protection.flagged" class="mb-5 rounded-xl bg-warn-soft px-4 py-3 text-sm font-semibold text-warn">
       {{ detail.no_show_protection.threshold }} vagy több nem megjelenés miatt online foglaláskor előleget kér a rendszer – hacsak nem mentesíted.

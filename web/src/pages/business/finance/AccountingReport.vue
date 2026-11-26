@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import { api } from '@/lib/api'
 import { METHOD_LABEL } from '@/types/finance'
@@ -58,7 +59,7 @@ const docType = (d: Doc) => (d.kind === 'receipt' ? 'nyugta' : d.role === 'depos
     </template>
   </PageHeader>
 
-  <p v-if="!report" class="text-muted">Betöltés…</p>
+  <LoadingSpinner v-if="!report" />
   <template v-else>
     <div class="mb-6 grid gap-3 sm:grid-cols-4">
       <div class="card !p-4"><div class="text-xs font-semibold text-muted">Bruttó bevétel</div><div class="font-display text-xl font-extrabold">{{ formatHuf(report.revenue.gross_total_huf) }}</div></div>

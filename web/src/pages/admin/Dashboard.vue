@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import { api } from '@/lib/api'
 import type { AdminDashboard } from '@/types/admin'
@@ -32,7 +33,7 @@ const plans = computed(() =>
 
 <template>
   <PageHeader title="Platform áttekintés" subtitle="A teljes Kalenda-platform számai." />
-  <p v-if="!data" class="text-muted">Betöltés…</p>
+  <LoadingSpinner v-if="!data" />
   <template v-else>
     <div class="mb-6 grid max-w-[900px] gap-3 sm:grid-cols-2 lg:grid-cols-3">
       <div v-for="t in tiles" :key="t.label" class="card !p-4">

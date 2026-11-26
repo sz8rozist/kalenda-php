@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import { useForm } from '@/composables/useForm'
@@ -42,7 +43,7 @@ async function save() {
     <FormMessage v-if="saved" tone="ok" text="A szolgáltatások mentve." />
     <FormMessage :text="form.message.value || form.error('service_ids.0')" />
 
-    <p v-if="loading" class="text-muted">Betöltés…</p>
+    <LoadingSpinner v-if="loading" />
     <template v-else>
       <p v-if="services.length === 0" class="text-muted">Még nincs szolgáltatás – előbb vegyél fel egyet.</p>
       <label v-for="s in services" :key="s.id" class="mb-2 flex items-center gap-2.5">

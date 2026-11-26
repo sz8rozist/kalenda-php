@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import { api, ApiError } from '@/lib/api'
 import { formatHuf } from '@/types/offering'
@@ -39,7 +40,7 @@ onMounted(async () => {
 
 <template>
   <FormMessage :text="error" />
-  <p v-if="!view && !error" class="text-muted">Betöltés…</p>
+  <LoadingSpinner v-if="!view && !error" />
   <section v-if="view" class="card mx-auto max-w-[520px] text-center">
     <template v-if="view.pass">
       <p class="m-0 text-sm font-semibold text-muted">{{ view.business.name }}</p>

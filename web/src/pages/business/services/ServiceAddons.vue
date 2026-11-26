@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import PageHeader from '@/components/PageHeader.vue'
@@ -93,7 +94,7 @@ function serviceNames(addon: ServiceAddon): string {
     </div>
   </form>
 
-  <p v-if="loading" class="text-muted">Betöltés…</p>
+  <LoadingSpinner v-if="loading" />
   <p v-else-if="addons.length === 0" class="card text-muted">Még nincs kiegészítő.</p>
   <ul v-else class="m-0 grid list-none gap-3 p-0">
     <li v-for="a in addons" :key="a.id" class="card flex flex-wrap items-center justify-between gap-3 !p-4" :class="{ 'opacity-60': !a.is_active }">

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import PageHeader from '@/components/PageHeader.vue'
@@ -86,7 +87,7 @@ async function save() {
 <template>
   <PageHeader title="Számlázási beállítások" subtitle="A bizonylatokat a saját számlázó fiókodba (Billingo vagy Számlázz.hu) állítjuk ki." />
 
-  <p v-if="!settings" class="text-muted">Betöltés…</p>
+  <LoadingSpinner v-if="!settings" />
   <form v-else class="card max-w-[720px]" novalidate @submit.prevent="save">
     <FormMessage v-if="saved" tone="ok" text="A beállítások mentve." />
     <FormMessage :text="form.message.value || form.error('enabled') || form.error('provider')" />

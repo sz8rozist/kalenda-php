@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import { api } from '@/lib/api'
 import type { PageInfo } from '@/types/booking'
@@ -71,7 +72,7 @@ const show = (v: unknown) => (v === null || v === undefined || v === '' ? '–' 
     <label class="text-sm font-semibold">Eddig<input v-model="to" type="date" class="input mt-1 !w-40" /></label>
   </div>
 
-  <p v-if="!data" class="text-muted">Betöltés…</p>
+  <LoadingSpinner v-if="!data" />
   <p v-else-if="data.entries.content.length === 0" class="card text-muted">Nincs naplóbejegyzés.</p>
   <ul v-else class="m-0 grid list-none gap-2 p-0">
     <li v-for="e in data.entries.content" :key="e.id" class="card !p-3 text-sm">

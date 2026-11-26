@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import { api } from '@/lib/api'
@@ -70,7 +71,7 @@ const remove = (s: Staff) =>
   <FormMessage :text="message" tone="ok" />
   <FormMessage :text="error" />
 
-  <p v-if="loading" class="text-muted">Betöltés…</p>
+  <LoadingSpinner v-if="loading" />
   <ul v-else class="m-0 grid list-none gap-3 p-0">
     <li v-for="s in staff" :key="s.id" class="card flex flex-wrap items-center justify-between gap-3 !p-4" :class="{ 'opacity-60': !s.is_active }">
       <div class="flex items-center gap-3">

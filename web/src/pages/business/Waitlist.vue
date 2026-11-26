@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import { api, ApiError } from '@/lib/api'
@@ -97,7 +98,7 @@ const tabs = computed(() => [
       </button>
     </nav>
 
-    <p v-if="loading" class="text-muted">Betöltés…</p>
+    <LoadingSpinner v-if="loading" />
     <p v-else-if="entries.length === 0" class="card text-muted">Nincs bejegyzés.</p>
     <div v-else class="card overflow-x-auto !p-0">
       <table class="w-full border-collapse text-left text-sm">

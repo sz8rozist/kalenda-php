@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import { api } from '@/lib/api'
 import type { AdminBusiness, Paged } from '@/types/admin'
@@ -47,7 +48,7 @@ const date = (iso: string | null) => (iso ? iso.slice(0, 10) : '')
     </select>
   </div>
 
-  <p v-if="!rows" class="text-muted">Betöltés…</p>
+  <LoadingSpinner v-if="!rows" />
   <p v-else-if="rows.content.length === 0" class="card text-muted">Nincs találat.</p>
   <section v-else class="card overflow-x-auto">
     <table class="w-full border-collapse text-left text-sm [&_td]:px-2 [&_th]:px-2">

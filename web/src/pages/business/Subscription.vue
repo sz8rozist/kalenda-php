@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import { api, ApiError } from '@/lib/api'
@@ -90,7 +91,7 @@ const features = (key: string): string[] => {
 
   <FormMessage :text="message" tone="ok" />
   <FormMessage :text="error" />
-  <p v-if="!state && !error" class="text-muted">Betöltés…</p>
+  <LoadingSpinner v-if="!state && !error" />
 
   <template v-if="state">
     <section class="card mb-6 max-w-[760px]">

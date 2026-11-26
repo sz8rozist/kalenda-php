@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import { api } from '@/lib/api'
@@ -52,7 +53,7 @@ const flagged = (noShows: number) => data.value?.no_show_threshold != null && no
   <input v-model="search" class="input mb-5 max-w-[420px]" type="search" placeholder="Keresés név, e-mail vagy telefon szerint" aria-label="Keresés" />
 
   <FormMessage :text="error" />
-  <p v-if="loading && !data" class="text-muted">Betöltés…</p>
+  <LoadingSpinner v-if="loading && !data" />
   <p v-else-if="data && data.customers.content.length === 0" class="card text-muted">Nincs találat.</p>
   <div v-else-if="data" class="card overflow-x-auto !p-0">
     <table class="w-full border-collapse text-left text-sm">

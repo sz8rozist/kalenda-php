@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import PageHeader from '@/components/PageHeader.vue'
@@ -61,7 +62,7 @@ async function save() {
 <template>
   <PageHeader title="Új csoportos alkalom" />
 
-  <p v-if="loading" class="text-muted">Betöltés…</p>
+  <LoadingSpinner v-if="loading" />
   <p v-else-if="services.length === 0" class="card max-w-[640px] text-muted">
     Előbb vegyél fel egy „Csoportos alkalom” típusú szolgáltatást a
     <RouterLink :to="`/business/${businessId}/services/create`" class="font-semibold text-brand">Szolgáltatások</RouterLink> között, és rendeld egy munkatárshoz.

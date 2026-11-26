@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import PageHeader from '@/components/PageHeader.vue'
@@ -160,7 +161,7 @@ async function remove(e: Expense) {
     <label class="text-sm font-semibold">Eddig<input v-model="to" type="date" class="input mt-1 !w-40" /></label>
   </div>
 
-  <p v-if="!data" class="text-muted">Betöltés…</p>
+  <LoadingSpinner v-if="!data" />
   <p v-else-if="data.expenses.content.length === 0" class="card text-muted">Nincs kiadás.</p>
   <div v-else class="card overflow-x-auto !p-0">
     <table class="w-full border-collapse text-left text-sm">

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import { api } from '@/lib/api'
 import type { PortalTimesheet } from '@/types/staffPortal'
@@ -54,5 +55,5 @@ const summary = computed(() =>
       </table>
     </section>
   </template>
-  <p v-else class="text-muted">Betöltés…</p>
+  <LoadingSpinner v-else />
 </template>

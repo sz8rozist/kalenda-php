@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import PageHeader from '@/components/PageHeader.vue'
@@ -110,7 +111,7 @@ async function send() {
     <template #actions><RouterLink :to="`/business/${businessId}/campaigns`" class="btn-ghost no-underline">← Kampányok</RouterLink></template>
   </PageHeader>
 
-  <p v-if="loading" class="text-muted">Betöltés…</p>
+  <LoadingSpinner v-if="loading" />
   <form v-else class="card max-w-[720px]" novalidate @submit.prevent="save">
     <FormMessage :text="message" tone="ok" />
     <FormMessage :text="form.message.value || form.error('campaign')" />

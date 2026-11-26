@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import PassCodeField from '@/components/PassCodeField.vue'
@@ -114,7 +115,7 @@ async function submit() {
 </script>
 
 <template>
-  <p v-if="loading" class="text-muted">Betöltés…</p>
+  <LoadingSpinner v-if="loading" />
 
   <section v-else-if="step === 1">
     <h2 class="mb-3 mt-0 font-display text-2xl font-bold">Mit szeretnél bérelni?</h2>
@@ -196,7 +197,7 @@ async function submit() {
 
     <h3 class="label">Kezdés</h3>
     <p v-if="!resourceId" class="text-sm text-muted">Válassz pályát / termet.</p>
-    <p v-else-if="slotsLoading" class="text-sm text-muted">Betöltés…</p>
+    <LoadingSpinner v-else-if="slotsLoading" size="sm" />
     <p v-else-if="slots.length === 0" class="text-sm text-muted">Ezen a napon nincs szabad időpont – válassz másik napot vagy rövidebb időtartamot.</p>
     <div v-else class="flex flex-wrap gap-2" role="radiogroup" aria-label="Kezdés">
       <button

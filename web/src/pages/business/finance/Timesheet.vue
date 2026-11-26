@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import PageHeader from '@/components/PageHeader.vue'
@@ -114,7 +115,7 @@ async function savePay() {
   <FormMessage :text="message" tone="ok" />
   <FormMessage :text="error" />
 
-  <p v-if="!data" class="text-muted">Betöltés…</p>
+  <LoadingSpinner v-if="!data" />
   <template v-else>
     <p v-if="data.summary.closed_at" class="mb-5 rounded-xl bg-surface-2 px-4 py-3 text-sm font-semibold text-muted">
       Ez a hónap le van zárva ({{ dateOf(data.summary.closed_at) }}) – az összesítő rögzített pillanatkép.

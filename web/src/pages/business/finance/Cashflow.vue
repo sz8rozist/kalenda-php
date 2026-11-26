@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import { api } from '@/lib/api'
 import { formatHuf } from '@/types/offering'
@@ -31,7 +32,7 @@ const max = (d: Cashflow) => Math.max(1, ...d.periods.flatMap((p) => [p.inflow.t
 <template>
   <PageHeader title="Cash-flow előrejelzés" subtitle="A folyó hónap hátralévő részére és a következő két hónapra – minden szám becslés." />
 
-  <p v-if="!data" class="text-muted">Betöltés…</p>
+  <LoadingSpinner v-if="!data" />
   <template v-else>
     <div class="grid gap-5 lg:grid-cols-3">
       <section v-for="p in data.periods" :key="p.label" class="card">

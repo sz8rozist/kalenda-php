@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import PassCodeField from '@/components/PassCodeField.vue'
@@ -144,7 +145,7 @@ async function submit() {
 
 <template>
   <FormMessage :text="loadError" />
-  <p v-if="!business && !loadError" class="text-muted">Betöltés…</p>
+  <LoadingSpinner v-if="!business && !loadError" />
 
   <template v-if="business">
     <img v-if="business.cover_url" :src="business.cover_url" :alt="business.name" class="mb-4 h-48 w-full rounded-2xl object-cover" />
@@ -259,7 +260,7 @@ async function submit() {
 
       <h3 class="label">Időpont</h3>
       <p v-if="!staffId" class="text-sm text-muted">Válassz szakembert.</p>
-      <p v-else-if="slotsLoading" class="text-sm text-muted">Betöltés…</p>
+      <LoadingSpinner v-else-if="slotsLoading" size="sm" />
       <template v-else-if="slots.length === 0">
         <p class="text-sm text-muted">Ezen a napon nincs szabad időpont – válassz másik napot.</p>
         <WaitlistForm v-if="business.has_waitlist" :slug="slug" :service-id="serviceId!" :staff-id="staffId" :date="date" />

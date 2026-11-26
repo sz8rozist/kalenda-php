@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import { api } from '@/lib/api'
@@ -49,7 +50,7 @@ async function remove(r: Staff) {
   <FormMessage :text="message" tone="ok" />
   <FormMessage :text="error" />
 
-  <p v-if="loading" class="text-muted">Betöltés…</p>
+  <LoadingSpinner v-if="loading" />
   <p v-else-if="resources.length === 0" class="card text-muted">Még nincs pálya vagy terem. Vegyél fel egyet, majd rendelj hozzá bérlés-szolgáltatást.</p>
   <ul v-else class="m-0 grid list-none gap-3 p-0">
     <li v-for="r in resources" :key="r.id" class="card flex flex-wrap items-center justify-between gap-3 !p-4" :class="{ 'opacity-60': !r.is_active }">

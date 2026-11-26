@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import { api } from '@/lib/api'
@@ -66,7 +67,7 @@ const day = (iso: string) => parseISO(dateOf(iso)).toLocaleDateString('hu-HU', {
   </div>
 
   <FormMessage :text="error" />
-  <p v-if="loading" class="text-muted">Betöltés…</p>
+  <LoadingSpinner v-if="loading" />
   <p v-else-if="sessions.length === 0" class="card text-muted">Ebben az időszakban nincs alkalom.</p>
   <ul v-else class="m-0 grid list-none gap-3 p-0">
     <li v-for="g in sessions" :key="g.id">

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import { useForm } from '@/composables/useForm'
@@ -62,7 +63,7 @@ async function save() {
     <FormMessage v-if="saved" tone="ok" text="A munkaidő mentve." />
     <FormMessage :text="form.message.value" />
 
-    <p v-if="loading" class="text-muted">Betöltés…</p>
+    <LoadingSpinner v-if="loading" />
     <ul v-else class="m-0 mb-5 list-none p-0">
       <li v-for="(row, i) in rows" :key="row.day_of_week" class="border-b border-line-soft py-3 last:border-0">
         <div class="flex flex-wrap items-center gap-3">

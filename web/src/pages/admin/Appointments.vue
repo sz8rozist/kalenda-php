@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import { api } from '@/lib/api'
 import { STATUS_LABEL, type AppointmentStatus } from '@/types/booking'
@@ -37,7 +38,7 @@ const huf = (n: number | null) => (n === null ? '–' : `${n.toLocaleString('hu-
     <button v-if="date" type="button" class="btn-ghost !h-10" @click="date = ''">Nap törlése</button>
   </div>
 
-  <p v-if="!rows" class="text-muted">Betöltés…</p>
+  <LoadingSpinner v-if="!rows" />
   <p v-else-if="rows.content.length === 0" class="card text-muted">Nincs találat.</p>
   <section v-else class="card overflow-x-auto">
     <table class="w-full border-collapse text-left text-sm [&_td]:px-2 [&_th]:px-2">
