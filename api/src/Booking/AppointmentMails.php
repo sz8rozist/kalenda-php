@@ -32,6 +32,42 @@ final class AppointmentMails
     }
 
     /**
+     * A foglalás fajtája: ehhez igazodik a levél szövege és tárgya (egyéni időpont, csoportos alkalom, pálya- / terembérlés).
+     *
+     * @param array<string, mixed> $ctx
+     */
+    private static function kind(array $ctx): string
+    {
+        if ($ctx['appointment']['group_session_id'] !== null) {
+            return 'group';
+        }
+
+        return ($ctx['service']['is_rental'] ?? 0) ? 'rental' : 'single';
+    }
+
+    /**
+     * A tárgy a foglalás fajtája szerint.
+     *
+     * @param array<string, mixed> $ctx
+     */
+    private static function pick(array $ctx, string $single, string $group, string $rental): string
+    {
+        return match (self::kind($ctx)) {
+            'group' => $group,
+            'rental' => $rental,
+            default => $single,
+        };
+    }
+
+    /** @param array<string, mixed> $ctx */
+    private static function businessSubject(array $ctx): string
+    {
+        $who = $ctx['customer']['name'] ?? '';
+
+        return self::pick($ctx, 'Új foglalás érkezett – ' . $who, 'Új jelentkezés csoportos alkalomra – ' . $who, 'Új pálya- / terembérlés – ' . $who);
+    }
+
+    /**
      * SendAppointmentConfirmation: visszaigazolás az ügyfélnek (.ics-szel), és ha kell, értesítő a vállalkozásnak.
      *
      * @param array<string, mixed> $appointment
@@ -40,14 +76,20 @@ final class AppointmentMails
     {
         $ctx = $this->loader->load($appointment);
         if (self::hasEmail($ctx['customer'])) {
-            $this->send('appointment-confirmation', $ctx, (string) $ctx['customer']['email'], 'Foglalás visszaigazolása – ' . $ctx['service']['name'], $this->variables($ctx), true);
+            $service = (string) $ctx['service']['name'];
+            $this->send('appointment-confirmation', $ctx, (string) $ctx['customer']['email'], self::pick(
+                $ctx,
+                'Foglalás visszaigazolása – ' . $service,
+                'Jelentkezés visszaigazolása – ' . $service,
+                'Bérlés visszaigazolása – ' . $service . (($ctx['staff']['name'] ?? '') !== '' ? ' (' . $ctx['staff']['name'] . ')' : ''),
+            ), $this->variables($ctx), true);
         }
         if ($notifyBusiness && $ctx['business'] !== null) {
             // Harang az alkalmazásban – az e-mail-címtől függetlenül; online fizetésnél a fizetés után érkezik (itt hívódik).
             $paid = $appointment['payment_status'] === 'paid' ? ' (online kifizetve)' : '';
             $this->notifications->notify((int) $appointment['business_id'], 'appointment_created', $this->subjectLine($ctx, 'Új foglalás') . $paid, $this->appointmentUrl($appointment));
             if (($ctx['business']['email'] ?? '') !== '') {
-                $this->send('business-appointment-notification', $ctx, (string) $ctx['business']['email'], 'Új foglalás érkezett – ' . ($ctx['customer']['name'] ?? ''), $this->variables($ctx), false);
+                $this->send('business-appointment-notification', $ctx, (string) $ctx['business']['email'], self::businessSubject($ctx), $this->variables($ctx), false);
             }
         }
     }
@@ -62,7 +104,7 @@ final class AppointmentMails
         $ctx = $this->loader->load($appointment);
         $this->notifications->notify((int) $appointment['business_id'], 'appointment_rescheduled', $this->subjectLine($ctx, 'Áthelyezett foglalás'), $this->appointmentUrl($appointment));
         if (($ctx['business']['email'] ?? '') !== '') {
-            $this->send('business-appointment-notification', $ctx, (string) $ctx['business']['email'], 'Új foglalás érkezett – ' . ($ctx['customer']['name'] ?? ''), $this->variables($ctx), false);
+            $this->send('business-appointment-notification', $ctx, (string) $ctx['business']['email'], self::businessSubject($ctx), $this->variables($ctx), false);
         }
     }
 
@@ -86,7 +128,13 @@ final class AppointmentMails
     {
         $ctx = $this->loader->load($appointment);
         if (self::hasEmail($ctx['customer'])) {
-            $this->send('appointment-approved', $ctx, (string) $ctx['customer']['email'], 'Foglalásod megerősítésre került – ' . $ctx['service']['name'], $this->variables($ctx), true);
+            $service = (string) $ctx['service']['name'];
+            $this->send('appointment-approved', $ctx, (string) $ctx['customer']['email'], self::pick(
+                $ctx,
+                'Foglalásod megerősítésre került – ' . $service,
+                'Jelentkezésed megerősítésre került – ' . $service,
+                'Bérlésed megerősítésre került – ' . $service,
+            ), $this->variables($ctx), true);
         }
     }
 
@@ -117,7 +165,14 @@ final class AppointmentMails
             return false;
         }
 
-        return $this->send('appointment-cancelled', $ctx, (string) $ctx['customer']['email'], 'Foglalás lemondva – ' . ($ctx['service']['name'] ?? ''), $this->variables($ctx), false);
+        $service = (string) ($ctx['service']['name'] ?? '');
+
+        return $this->send('appointment-cancelled', $ctx, (string) $ctx['customer']['email'], self::pick(
+            $ctx,
+            'Foglalás lemondva – ' . $service,
+            'Jelentkezés lemondva – ' . $service,
+            'Bérlés lemondva – ' . $service,
+        ), $this->variables($ctx), false);
     }
 
     /**
@@ -171,6 +226,12 @@ final class AppointmentMails
             'notes' => $a['notes'],
             'addons' => array_map(static fn (array $x) => ['name' => $x['name'], 'price' => EmailFormat::number((int) $x['price_huf'])], $ctx['addons']),
             'links' => $this->links($ctx),
+            // A fajta-specifikus szövegekhez: időtartam-szöveg, idősáv, végösszeg, a csoportos alkalom megjegyzése.
+            'kind' => self::kind($ctx),
+            'durationText' => self::durationText((int) round(($ends->getTimestamp() - $starts->getTimestamp()) / 60)),
+            'timeRange' => $starts->format('H:i') . '–' . $ends->format('H:i'),
+            'price' => $total !== null && $total > 0 ? EmailFormat::number($total) : null,
+            'groupNotes' => $a['group_session_id'] === null ? null : ($this->loader->groupNotes((int) $a['group_session_id'])),
             // Az online fizetés állapota a levelekhez; online fizetés nélkül (not_required) a sablon semmit nem jelenít meg.
             'paymentStatus' => $a['payment_status'],
             'paymentAmount' => $amount !== null && $amount > 0 ? EmailFormat::number($amount) : null,
@@ -192,6 +253,16 @@ final class AppointmentMails
     private function appointmentUrl(array $appointment): string
     {
         return '/business/' . $appointment['business_id'] . '/appointments/' . $appointment['id'];
+    }
+
+    private static function durationText(int $minutes): string
+    {
+        $hours = intdiv($minutes, 60);
+        $rest = $minutes % 60;
+        $h = $hours > 0 ? $hours . ' óra' : '';
+        $m = $rest > 0 ? $rest . ' perc' : '';
+
+        return trim($h . ($h === '' || $m === '' ? '' : ' ') . $m);
     }
 
     /** @param array<string, mixed>|null $customer */

@@ -1,32 +1,70 @@
 {% extends 'emails/_appointment_base.html.twig' %}
-{% block title %}Foglalás visszaigazolása{% endblock %}
+{% block title %}{{ kind == 'group' ? 'Jelentkezés visszaigazolása' : (kind == 'rental' ? 'Bérlés visszaigazolása' : 'Foglalás visszaigazolása') }}{% endblock %}
 {% block content %}
     <div class="header">
-        <h1>✅ Foglalás visszaigazolva!</h1>
-        <p>Szia {{ customerName }}! Foglalásod megerősítve.</p>
+        {% if kind == 'group' %}
+            <h1>🧘 Jelentkezésed rögzítettük!</h1>
+        {% elseif kind == 'rental' %}
+            <h1>🎾 Bérlésed rögzítettük!</h1>
+        {% else %}
+            <h1>✅ Foglalás visszaigazolva!</h1>
+        {% endif %}
+        <p>Szia {{ customerName }}!{% if kind == 'single' %} Foglalásod megerősítve.{% endif %}</p>
     </div>
     <div class="body">
-        <p>Örömmel értesítünk, hogy foglalásod sikeresen rögzítettük!</p>
+        {% if kind == 'group' %}
+            <p>Sikeresen jelentkeztél az alábbi csoportos alkalomra.</p>
+        {% elseif kind == 'rental' %}
+            <p>Lefoglaltuk neked az alábbi pályát / termet a megadott időtartamra.</p>
+        {% else %}
+            <p>Örömmel értesítünk, hogy foglalásod sikeresen rögzítettük!</p>
+        {% endif %}
         <div class="info-box">
             {# Táblázatos elrendezés (nem flexbox): a flex sok kliensben (pl. Outlook) nem működik. #}
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-                <tr class="info-row"><td class="label">Szolgáltatás</td><td class="value">{{ serviceName }}</td></tr>
-                {% for addon in addons %}
-                    <tr class="info-row"><td class="label">+ kiegészítő</td><td class="value">{{ addon.name }} ({{ addon.price }} Ft)</td></tr>
-                {% endfor %}
-                <tr class="info-row"><td class="label">Alkalmazott</td><td class="value">{{ staffName }}</td></tr>
-                <tr class="info-row"><td class="label">Időpont</td><td class="value">{{ startsAt }}</td></tr>
-                <tr class="info-row"><td class="label">Időtartam</td><td class="value">{{ durationMinutes }} perc</td></tr>
-                <tr class="info-row"><td class="label">Vállalkozás</td><td class="value">{{ businessName }}</td></tr>
+                {% if kind == 'group' %}
+                    <tr class="info-row"><td class="label">Alkalom</td><td class="value">{{ serviceName }}</td></tr>
+                    <tr class="info-row"><td class="label">Oktató</td><td class="value">{{ staffName }}</td></tr>
+                    <tr class="info-row"><td class="label">Időpont</td><td class="value">{{ startsAt }}</td></tr>
+                    <tr class="info-row"><td class="label">Időtartam</td><td class="value">{{ durationText }}</td></tr>
+                    {% if price %}<tr class="info-row"><td class="label">Ár</td><td class="value">{{ price }} Ft</td></tr>{% endif %}
+                    <tr class="info-row"><td class="label">Helyszín</td><td class="value">{{ businessName }}{% if businessAddress %}, {{ businessAddress }}{% endif %}</td></tr>
+                {% elseif kind == 'rental' %}
+                    <tr class="info-row"><td class="label">Pálya / terem</td><td class="value">{{ staffName }}</td></tr>
+                    <tr class="info-row"><td class="label">Bérlés</td><td class="value">{{ serviceName }}</td></tr>
+                    <tr class="info-row"><td class="label">Nap és kezdés</td><td class="value">{{ startsAt }}</td></tr>
+                    <tr class="info-row"><td class="label">Idősáv</td><td class="value">{{ timeRange }}</td></tr>
+                    <tr class="info-row"><td class="label">Időtartam</td><td class="value">{{ durationText }}</td></tr>
+                    {% if price %}<tr class="info-row"><td class="label">Végösszeg</td><td class="value">{{ price }} Ft</td></tr>{% endif %}
+                    <tr class="info-row"><td class="label">Helyszín</td><td class="value">{{ businessName }}{% if businessAddress %}, {{ businessAddress }}{% endif %}</td></tr>
+                {% else %}
+                    <tr class="info-row"><td class="label">Szolgáltatás</td><td class="value">{{ serviceName }}</td></tr>
+                    {% for addon in addons %}
+                        <tr class="info-row"><td class="label">+ kiegészítő</td><td class="value">{{ addon.name }} ({{ addon.price }} Ft)</td></tr>
+                    {% endfor %}
+                    <tr class="info-row"><td class="label">Alkalmazott</td><td class="value">{{ staffName }}</td></tr>
+                    <tr class="info-row"><td class="label">Időpont</td><td class="value">{{ startsAt }}</td></tr>
+                    <tr class="info-row"><td class="label">Időtartam</td><td class="value">{{ durationMinutes }} perc</td></tr>
+                    <tr class="info-row"><td class="label">Vállalkozás</td><td class="value">{{ businessName }}</td></tr>
+                {% endif %}
             </table>
         </div>
-        <div class="manage-box">
-            <p>🔗 Kezeld a foglalásodat</p>
-            <small>Az alábbi gombra kattintva módosíthatod vagy lemondhatod a foglalásodat – jelszó nélkül.</small>
-        </div>
+        {% if kind == 'group' %}
+            {% if groupNotes %}
+                <div class="note" style="margin-top:16px;"><strong>A szervező üzenete:</strong> <span>{{ groupNotes }}</span></div>
+            {% endif %}
+            <div class="note" style="margin-top:16px;">Kérjük, érkezz 5–10 perccel a kezdés előtt. Az alkalom fix időpontú, ezért áthelyezni nem lehet, de a jelentkezésedet lemondhatod.</div>
+        {% elseif kind == 'rental' %}
+            <div class="note" style="margin-top:16px;">A bérlés fix időtartamú, ezért áthelyezni nem lehet: ha másik időpont kell, mondd le ezt, és foglalj újat. Kérjük, érkezz a kezdés előtt pár perccel.</div>
+        {% else %}
+            <div class="manage-box">
+                <p>🔗 Kezeld a foglalásodat</p>
+                <small>Az alábbi gombra kattintva módosíthatod vagy lemondhatod a foglalásodat – jelszó nélkül.</small>
+            </div>
+        {% endif %}
         {% include 'emails/_payment_status.html.twig' %}
         {% include 'emails/_calendar_buttons.html.twig' %}
-        <a href="{{ links.manageUrl }}" class="manage-btn">Foglalás kezelése →</a>
+        <a href="{{ links.manageUrl }}" class="manage-btn">{{ kind == 'group' ? 'Jelentkezés kezelése →' : 'Foglalás kezelése →' }}</a>
         <a href="{{ links.cancelUrl }}" class="cancel-btn">Csak lemondani szeretném</a>
         <p style="text-align:center;font-size:13px;color:#577387;margin-top:16px;">
             Összes foglalásod, hűségpontod és utalványod egy helyen:
@@ -36,5 +74,5 @@
 {% endblock %}
 {% block footer %}
     <p>{{ businessName }} • {{ businessAddress }}</p>
-    <p style="margin-top:8px; font-size:11px;">Ha nem te foglaltál, hagyd figyelmen kívül ezt az emailt.</p>
+    <p style="margin-top:8px; font-size:11px;">Ha nem te {{ kind == 'group' ? 'jelentkeztél' : 'foglaltál' }}, hagyd figyelmen kívül ezt az emailt.</p>
 {% endblock %}

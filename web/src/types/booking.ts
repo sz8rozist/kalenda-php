@@ -100,3 +100,30 @@ export interface PageInfo {
   totalElements: number
   totalPages: number
 }
+
+/** Csoportos alkalom a vállalkozói felületen. */
+export interface GroupSession {
+  id: number
+  starts_at: string
+  ends_at: string
+  capacity: number
+  booked: number
+  places_left: number
+  price_huf: number | null
+  status: string
+  notes: string | null
+  service: { id: number; name: string; color: string; duration_minutes: number } | null
+  staff: { id: number; name: string } | null
+  attendees?: GroupAttendee[]
+}
+
+export interface GroupAttendee {
+  appointment_id: number
+  status: AppointmentStatus
+  payment_status: string
+  customer_id: number | null
+  customer_name: string | null
+  customer_email: string | null
+  customer_phone: string | null
+  notes: string | null
+}

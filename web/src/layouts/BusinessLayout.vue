@@ -14,12 +14,15 @@ const auth = useAuthStore()
 const base = computed(() => `/business/${route.params.businessId}`)
 const solo = computed(() => auth.user?.business?.is_solo ?? true)
 
-// Csapat módban látszó menüpontok (a foglalási módokhoz kötöttek a 2. fázisban jönnek: Foglalási oldal beállításai)
-const nav = computed(() =>
-  BUSINESS_NAV.map((group) => ({ ...group, items: group.items.filter((i) => !i.teamOnly || !solo.value) })),
-)
-
+// Csapat módban látszó, illetve a bekapcsolt foglalási módokhoz (csoportos alkalmak, bérlés) kötött menüpontok
 const business = useBusinessStore()
+const modes = computed(() => ({ group: !!business.current?.group_sessions_enabled, rental: !!business.current?.rentals_enabled }))
+const nav = computed(() =>
+  BUSINESS_NAV.map((group) => ({
+    ...group,
+    items: group.items.filter((i) => (!i.teamOnly || !solo.value) && (!i.mode || modes.value[i.mode])),
+  })),
+)
 const trialDaysLeft = computed(() => business.current?.subscription.trial_days_left ?? null)
 
 async function logout() {

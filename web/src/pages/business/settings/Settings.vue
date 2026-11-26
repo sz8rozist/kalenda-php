@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router'
 const route = useRoute()
 const tabs = [
   { to: 'edit', label: 'Vállalkozás adatai' },
+  { to: 'booking-page', label: 'Foglalási oldal' },
   { to: 'mode', label: 'Üzemmód' },
 ]
 const base = () => `/business/${route.params.businessId}/settings`

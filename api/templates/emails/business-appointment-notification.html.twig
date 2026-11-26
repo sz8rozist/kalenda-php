@@ -1,8 +1,8 @@
 {% extends 'emails/_appointment_base.html.twig' %}
-{% block title %}Új foglalás{% endblock %}
+{% block title %}{{ kind == 'group' ? 'Új jelentkezés' : (kind == 'rental' ? 'Új bérlés' : 'Új foglalás') }}{% endblock %}
 {% block content %}
     <div class="header">
-        <h1>📅 Új foglalás érkezett!</h1>
+        <h1>{{ kind == 'group' ? '🧘 Új jelentkezés csoportos alkalomra!' : (kind == 'rental' ? '🎾 Új pálya- / terembérlés!' : '📅 Új foglalás érkezett!') }}</h1>
         <p style="margin:8px 0 0; opacity:.8;">{{ businessName }}</p>
     </div>
     <div class="body">
@@ -11,12 +11,25 @@
                 <tr class="info-row"><td class="label">Ügyfél</td><td class="value">{{ customerName }}</td></tr>
                 <tr class="info-row"><td class="label">Email</td><td class="value">{{ customerEmail }}</td></tr>
                 <tr class="info-row"><td class="label">Telefon</td><td class="value">{{ customerPhone ?: '–' }}</td></tr>
-                <tr class="info-row"><td class="label">Szolgáltatás</td><td class="value">{{ serviceName }}</td></tr>
-                {% for addon in addons %}
-                    <tr class="info-row"><td class="label">+ kiegészítő</td><td class="value">{{ addon.name }} ({{ addon.price }} Ft)</td></tr>
-                {% endfor %}
-                <tr class="info-row"><td class="label">Alkalmazott</td><td class="value">{{ staffName }}</td></tr>
-                <tr class="info-row"><td class="label">Időpont</td><td class="value">{{ startsAt }}</td></tr>
+                {% if kind == 'group' %}
+                    <tr class="info-row"><td class="label">Alkalom</td><td class="value">{{ serviceName }}</td></tr>
+                    <tr class="info-row"><td class="label">Oktató</td><td class="value">{{ staffName }}</td></tr>
+                    <tr class="info-row"><td class="label">Időpont</td><td class="value">{{ startsAt }}</td></tr>
+                    {% if price %}<tr class="info-row"><td class="label">Ár</td><td class="value">{{ price }} Ft</td></tr>{% endif %}
+                {% elseif kind == 'rental' %}
+                    <tr class="info-row"><td class="label">Pálya / terem</td><td class="value">{{ staffName }}</td></tr>
+                    <tr class="info-row"><td class="label">Bérlés</td><td class="value">{{ serviceName }}</td></tr>
+                    <tr class="info-row"><td class="label">Nap és kezdés</td><td class="value">{{ startsAt }}</td></tr>
+                    <tr class="info-row"><td class="label">Idősáv</td><td class="value">{{ timeRange }} ({{ durationText }})</td></tr>
+                    {% if price %}<tr class="info-row"><td class="label">Végösszeg</td><td class="value">{{ price }} Ft</td></tr>{% endif %}
+                {% else %}
+                    <tr class="info-row"><td class="label">Szolgáltatás</td><td class="value">{{ serviceName }}</td></tr>
+                    {% for addon in addons %}
+                        <tr class="info-row"><td class="label">+ kiegészítő</td><td class="value">{{ addon.name }} ({{ addon.price }} Ft)</td></tr>
+                    {% endfor %}
+                    <tr class="info-row"><td class="label">Alkalmazott</td><td class="value">{{ staffName }}</td></tr>
+                    <tr class="info-row"><td class="label">Időpont</td><td class="value">{{ startsAt }}</td></tr>
+                {% endif %}
                 {% if notes %}
                     <tr class="info-row"><td class="label">Megjegyzés</td><td class="value">{{ notes }}</td></tr>
                 {% endif %}
@@ -24,4 +37,4 @@
         </div>
     </div>
 {% endblock %}
-{% block footer %}<p>{{ businessName }} · Foglalási értesítő</p>{% endblock %}
+{% block footer %}<p>{{ businessName }} · {{ kind == 'group' ? 'Jelentkezési értesítő' : 'Foglalási értesítő' }}</p>{% endblock %}

@@ -33,6 +33,14 @@ final class AppointmentContextLoader
         ];
     }
 
+    /** A csoportos alkalom megjegyzése (a szervező üzenete a levélben). */
+    public function groupNotes(int $groupSessionId): ?string
+    {
+        $notes = $this->db->fetchOne('SELECT notes FROM group_sessions WHERE id = ?', [$groupSessionId]);
+
+        return $notes === false || $notes === null || $notes === '' ? null : (string) $notes;
+    }
+
     /** @return array<string, mixed>|null */
     private function one(string $table, mixed $id): ?array
     {

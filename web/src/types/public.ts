@@ -17,6 +17,8 @@ export interface PublicBusiness {
   services: PublicService[]
   staff: PublicStaff[]
   addons_by_service: Record<string, PublicAddon[]>
+  has_group_sessions: boolean
+  has_rentals: boolean
   has_waitlist: boolean
   has_campaigns: boolean
   has_passes: boolean
@@ -97,4 +99,35 @@ export const PUBLIC_STATUS_LABEL: Record<PublicAppointment['status'], string> = 
   cancelled: 'Lemondva',
   completed: 'Teljesítve',
   no_show: 'Nem jelent meg',
+}
+
+/** Nyilvános csoportos alkalom (GET /public/businesses/{slug}/group-sessions). */
+export interface PublicGroupSession {
+  id: number
+  starts_at: string
+  ends_at: string
+  capacity: number
+  places_left: number
+  full: boolean
+  price_huf: number | null
+  requires_payment: boolean
+  deposit_label: string | null
+  notes: string | null
+  service: { id: number; name: string; description: string | null; color: string; duration_minutes: number }
+  staff_name: string | null
+}
+
+/** Bérelhető szolgáltatás a hozzá tartozó pályákkal / termekkel. */
+export interface PublicRental {
+  id: number
+  name: string
+  description: string | null
+  color: string
+  min_minutes: number
+  max_minutes: number
+  step_minutes: number
+  price_per_hour_huf: number | null
+  requires_payment: boolean
+  deposit_label: string | null
+  resources: { id: number; name: string; description: string | null; color: string; photo_url: string | null }[]
 }

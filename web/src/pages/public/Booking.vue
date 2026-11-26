@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
+import GroupBooking from '@/components/GroupBooking.vue'
+import RentalBooking from '@/components/RentalBooking.vue'
 import WaitlistForm from '@/components/WaitlistForm.vue'
 import { useForm } from '@/composables/useForm'
 import { api, ApiError } from '@/lib/api'
@@ -29,6 +31,16 @@ const slotsLoading = ref(false)
 const accepted = ref(false)
 
 const form = useForm({ customer_name: '', customer_email: '', customer_phone: '', notes: '' })
+
+// Foglalási módok: egyéni időpont (alap), csoportos alkalmak, pálya- / teremfoglalás.
+const mode = ref<'single' | 'group' | 'rental'>('single')
+const modeTabs = computed(() =>
+  [
+    { mode: 'single' as const, label: 'Időpontfoglalás', on: true },
+    { mode: 'group' as const, label: 'Csoportos alkalmak', on: !!business.value?.has_group_sessions },
+    { mode: 'rental' as const, label: 'Pálya / terem', on: !!business.value?.has_rentals },
+  ].filter((t) => t.on),
+)
 
 onMounted(async () => {
   try {
@@ -133,6 +145,25 @@ async function submit() {
       <p class="mb-0 mt-2 text-sm text-muted">{{ [business.address, business.city, business.phone].filter(Boolean).join(' · ') }}</p>
     </section>
 
+    <p v-if="business.extra_info" class="card mb-6 whitespace-pre-line !p-4 text-sm text-ink-2">{{ business.extra_info }}</p>
+
+    <nav v-if="business.has_group_sessions || business.has_rentals" class="mb-6 flex gap-1 border-b border-line-soft" aria-label="Foglalás típusa">
+      <button
+        v-for="tab in modeTabs"
+        :key="tab.mode"
+        type="button"
+        class="-mb-px cursor-pointer border-0 border-b-[3px] bg-transparent px-4 py-2.5 text-sm font-semibold"
+        :class="mode === tab.mode ? 'border-brand text-brand' : 'border-transparent text-muted'"
+        @click="mode = tab.mode"
+      >
+        {{ tab.label }}
+      </button>
+    </nav>
+
+    <GroupBooking v-if="mode === 'group'" :slug="slug" />
+    <RentalBooking v-else-if="mode === 'rental'" :slug="slug" />
+
+    <template v-else>
     <ol class="mb-6 flex list-none items-center gap-3 p-0 text-sm font-semibold">
       <template v-for="(label, i) in ['Szolgáltatás', 'Időpont', 'Adatok']" :key="label">
         <li class="flex items-center gap-2" :class="i + 1 <= step ? 'text-brand' : 'text-muted'">
@@ -277,5 +308,6 @@ async function submit() {
         </div>
       </div>
     </form>
+    </template>
   </template>
 </template>

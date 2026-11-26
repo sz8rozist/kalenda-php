@@ -10,6 +10,9 @@ use App\Booking\AppointmentRepository;
 use App\Booking\Availability;
 use App\Business\Deposits;
 use App\Dto\Request\PublicBookRequest;
+use App\Dto\Request\PublicGroupBookRequest;
+use App\GroupSessions\GroupSessionRepository;
+use App\GroupSessions\GroupSessionService;
 use App\Entity\Business;
 use App\Http\ApiException;
 use App\Offering\Rentals;
@@ -22,7 +25,7 @@ use Psr\Clock\ClockInterface;
  * Az ügyfél-oldali (nyilvános) foglalás: időpontfoglalás és a saját foglalás módosítása (a Laravel PublicBookingService).
  *
  * Átmeneti: a bérlet / utalvány beváltás (4. fázis) és az online előleg (Stripe Checkout, 5. fázis) még nincs bekötve;
- * a csoportos alkalomra jelentkezés a 2b-ben jön. Ha a szolgáltatás előleget kérne, a foglalás 503-mal elutasítódik.
+ * Ha a szolgáltatás előleget kérne, a foglalás 503-mal elutasítódik.
  */
 final class PublicBookingService
 {
@@ -35,6 +38,7 @@ final class PublicBookingService
         private readonly Plans $plans,
         private readonly Connection $db,
         private readonly ClockInterface $clock,
+        private readonly GroupSessionRepository $groupSessions,
     ) {
     }
 
@@ -121,6 +125,69 @@ final class PublicBookingService
         });
 
         // Visszaigazoló levél az ügyfélnek + értesítő a vállalkozásnak (a tranzakció után; a levél hibája nem akasztja meg a foglalást).
+        $this->mails->sendConfirmation($created, true);
+
+        return ['appointment' => $created, 'checkout_url' => null, 'payment_notice' => null];
+    }
+
+    /**
+     * Jelentkezés egy csoportos alkalomra: a szolgáltatás, az oktató és az időpont az alkalomból jön. Az alkalom sorát zároljuk
+     * (a jelentkezés végéig), így két egyidejű jelentkezés nem léphet túl a férőhelyen.
+     *
+     * @return array{appointment: array<string, mixed>, checkout_url: null, payment_notice: null}
+     */
+    public function bookGroupSession(Business $business, int $groupSessionId, PublicGroupBookRequest $request): array
+    {
+        $businessId = (int) $business->getId();
+        if ($this->hasReachedMonthlyLimit($businessId)) {
+            throw ApiException::field('booking', 'Ez a vállalkozás elérte a havi foglalási limitjét.');
+        }
+        $this->plans->requireFeature($businessId, 'group_sessions');
+        // A csoportos alkalom csak akkor foglalható, ha a vállalkozó bekapcsolta (a foglalási oldalon sem jelenik meg másképp).
+        if (!$business->isGroupSessionsEnabled()) {
+            throw ApiException::field('group_session', 'A csoportos alkalmak jelenleg nem érhetők el.');
+        }
+        if ($request->passCode !== null && $request->passCode !== '') {
+            throw ApiException::field('pass_code', 'A bérlet- és utalvány-beváltás jelenleg nem érhető el.');
+        }
+
+        $stamp = $this->clock->now()->format('Y-m-d H:i:s');
+        $created = $this->db->transactional(function () use ($business, $businessId, $groupSessionId, $request, $stamp): array {
+            $session = $this->groupSessions->findForUpdate($groupSessionId);
+            if ($session === null || (int) $session['business_id'] !== $businessId) {
+                throw ApiException::notFound(sprintf('No query results for model [App\\Models\\GroupSession] %d', $groupSessionId));
+            }
+            ['service' => $service] = $this->booking->resolveBookable($businessId, (int) $session['service_id'], (int) $session['staff_id'], true);
+            $price = GroupSessionService::effectivePrice($session, $service) ?? 0;
+            if ($this->deposits->amountFor($business, $service, $price) > 0) {
+                throw new ApiException(503, 'Az online előleg-fizetés jelenleg nem érhető el. Kérjük, próbáld később, vagy keresd a vállalkozást.');
+            }
+
+            // Az alkalom sorát már zároltuk: a férőhely és az állapot ellenőrzése itt biztonságos.
+            if ($session['status'] === 'cancelled') {
+                throw ApiException::field('group_session', 'Ez az alkalom elmarad.');
+            }
+            if (new \DateTimeImmutable($session['starts_at']) <= $this->clock->now()) {
+                throw ApiException::field('group_session', 'Erre az alkalomra már nem lehet jelentkezni.');
+            }
+            $customer = $this->appointments->firstOrCreateCustomer((string) $request->customerEmail, (string) $request->customerName, $request->customerPhone, $stamp);
+            if ($this->groupSessions->hasActiveAttendee($groupSessionId, (int) $customer['id'])) {
+                throw ApiException::field('group_session', 'Erre az alkalomra már jelentkeztél.');
+            }
+            if ($this->groupSessions->countActive($groupSessionId) >= (int) $session['capacity']) {
+                throw ApiException::field('group_session', 'Ez az alkalom már betelt.');
+            }
+
+            $id = $this->appointments->insert($businessId, [
+                'staff_id' => $session['staff_id'], 'service_id' => $session['service_id'], 'customer_id' => $customer['id'],
+                'starts_at' => $session['starts_at'], 'ends_at' => $session['ends_at'], 'status' => 'pending',
+                'group_session_id' => $groupSessionId, 'reschedulable' => 0, 'notes' => $request->notes,
+                'total_price_huf' => max(0, $price), 'addons_price_huf' => 0, 'payment_status' => 'not_required',
+            ], $stamp);
+
+            return $this->appointments->findById($id) ?? [];
+        });
+
         $this->mails->sendConfirmation($created, true);
 
         return ['appointment' => $created, 'checkout_url' => null, 'payment_notice' => null];

@@ -1,13 +1,37 @@
 {% extends 'emails/_appointment_base.html.twig' %}
-{% block title %}Foglalás lemondva{% endblock %}
+{% block title %}{{ kind == 'group' ? 'Jelentkezés lemondva' : (kind == 'rental' ? 'Bérlés lemondva' : 'Foglalás lemondva') }}{% endblock %}
 {% block content %}
-    <div class="header">
-        <h1>❌ Foglalás lemondva</h1>
+    <div class="header"{% if kind != 'single' %} style="background:#ef4444;"{% endif %}>
+        <h1>❌ {{ kind == 'group' ? 'Jelentkezés' : (kind == 'rental' ? 'Bérlés' : 'Foglalás') }} lemondva</h1>
+        {% if kind != 'single' %}<p>Szia {{ customerName }}!</p>{% endif %}
     </div>
     <div class="body">
-        <p>Szia {{ customerName }}!</p>
-        <p>Foglalásod ({{ serviceName }}, {{ startsAt }}) lemondásra került.</p>
+        {% if kind == 'single' %}
+            <p>Szia {{ customerName }}!</p>
+            <p>Foglalásod ({{ serviceName }}, {{ startsAt }}) lemondásra került.</p>
+        {% else %}
+            <p>{{ kind == 'group' ? 'Az alábbi csoportos alkalomra szóló jelentkezésed lemondásra került:' : 'Az alábbi pálya- / terembérlésed lemondásra került:' }}</p>
+            <div class="info-box">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                    {% if kind == 'group' %}
+                        <tr class="info-row"><td class="label">Alkalom</td><td class="value">{{ serviceName }}</td></tr>
+                        <tr class="info-row"><td class="label">Oktató</td><td class="value">{{ staffName }}</td></tr>
+                        <tr class="info-row"><td class="label">Időpont</td><td class="value">{{ startsAt }}</td></tr>
+                    {% else %}
+                        <tr class="info-row"><td class="label">Pálya / terem</td><td class="value">{{ staffName }}</td></tr>
+                        <tr class="info-row"><td class="label">Bérlés</td><td class="value">{{ serviceName }}</td></tr>
+                        <tr class="info-row"><td class="label">Nap és kezdés</td><td class="value">{{ startsAt }}</td></tr>
+                        <tr class="info-row"><td class="label">Idősáv</td><td class="value">{{ timeRange }}</td></tr>
+                    {% endif %}
+                    <tr class="info-row"><td class="label">Helyszín</td><td class="value">{{ businessAddress }}</td></tr>
+                </table>
+            </div>
+        {% endif %}
         {% include 'emails/_payment_status.html.twig' %}
-        <p>Ha kérdésed van, kérjük keresd fel vállalkozásunkat!</p>
+        {% if kind == 'single' %}
+            <p>Ha kérdésed van, kérjük keresd fel vállalkozásunkat!</p>
+        {% else %}
+            <p style="color:#577387;font-size:14px;">Ha online előleget vagy teljes árat fizettél, annak visszatérítése a lemondási szabályok szerint történik. Kérdés esetén keresd fel a(z) {{ businessName }} vállalkozást.</p>
+        {% endif %}
     </div>
 {% endblock %}
