@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import BrandLogo from '@/components/BrandLogo.vue'
+import { ArrowLeft } from 'lucide-vue-next'
 </script>
 
 <template>
@@ -16,7 +17,10 @@ import BrandLogo from '@/components/BrandLogo.vue'
       </div>
       <small class="text-brand-light">© Kalenda</small>
     </section>
-    <section class="flex flex-[1_1_480px] items-center justify-center p-6 sm:p-10">
+    <section class="relative flex flex-[1_1_480px] items-center justify-center p-6 pt-16 sm:p-10">
+      <RouterLink to="/" class="absolute left-6 top-5 inline-flex items-center gap-1.5 text-sm font-semibold text-brand no-underline hover:underline sm:left-10 sm:top-8">
+        <ArrowLeft :size="16" /> Vissza a kezdőlapra
+      </RouterLink>
       <RouterView />
     </section>
   </div>

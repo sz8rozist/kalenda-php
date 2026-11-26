@@ -143,6 +143,7 @@ const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ b
         <a href="#hogyan" @click.prevent="scrollTo('hogyan')">Hogyan működik</a>
         <a href="#arak" @click.prevent="scrollTo('arak')">Árak</a>
         <a href="#gyik" @click.prevent="scrollTo('gyik')">GYIK</a>
+        <RouterLink to="/foglalasaim">Foglalásaim</RouterLink>
         <RouterLink to="/login" class="login">Bejelentkezés</RouterLink>
         <RouterLink to="/register" class="cta-dark">Próbáld ki ingyen</RouterLink>
       </nav>
@@ -323,6 +324,7 @@ const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ b
     <footer class="wrap foot">
       <span class="foot-brand"><b>kalenda</b>© {{ year }} · Minden jog fenntartva</span>
       <nav class="foot-legal" aria-label="Jogi információk">
+        <RouterLink to="/foglalasaim">Foglalásaim</RouterLink>
         <RouterLink to="/aszf">ÁSZF</RouterLink>
         <RouterLink to="/adatkezeles">Adatkezelés</RouterLink>
         <RouterLink to="/suti">Sütik</RouterLink>
