@@ -81,6 +81,9 @@ final class PaymentSettingsService
     {
         $this->access->owned($businessId);
         $this->ensureEnabled();
+        if (!(bool) $this->row($businessId)['online_payments_enabled']) {
+            throw ApiException::field('online_payments_enabled', 'Az online fizetés ki van kapcsolva – a Stripe-fiók összekötéséhez előbb kapcsold be.');
+        }
 
         return $this->url($this->connect->createOnboardingLink($this->row($businessId)), 'Nem sikerült elindítani a Stripe-regisztrációt.');
     }

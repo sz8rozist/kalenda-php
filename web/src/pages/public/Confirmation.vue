@@ -3,6 +3,7 @@ import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import PublicAppointmentCard from '@/components/PublicAppointmentCard.vue'
 import { api, ApiError } from '@/lib/api'
+import { bookingBase } from '@/lib/embed'
 import type { PublicAppointment } from '@/types/public'
 import { onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
@@ -40,7 +41,7 @@ onMounted(async () => {
     <div class="mt-5 flex flex-wrap gap-3">
       <RouterLink :to="`/booking/manage/${token}`" class="btn-primary no-underline">Foglalás kezelése</RouterLink>
       <RouterLink
-        :to="{ path: `/booking/${slug}`, query: { service: appointment.service.id, staff: appointment.staff.id } }"
+        :to="{ path: `${bookingBase()}/${slug}`, query: { service: appointment.service.id, staff: appointment.staff.id } }"
         class="btn-ghost no-underline"
         >Újabb foglalás</RouterLink
       >

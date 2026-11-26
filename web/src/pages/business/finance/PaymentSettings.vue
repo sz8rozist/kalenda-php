@@ -100,9 +100,10 @@ async function save() {
         </ul>
         <p class="mt-0 text-sm text-muted">A platform {{ settings.platform_fee_percent }}% jutalékot von le minden online fizetésből.</p>
         <div class="flex flex-wrap gap-3">
-          <button type="button" class="btn-primary" :disabled="!settings.online_payments_available" @click="openLink('onboarding-link')">{{ settings.stripe_connect.connected ? 'Regisztráció folytatása' : 'Stripe-fiók összekötése' }}</button>
+          <button type="button" class="btn-primary" :disabled="!settings.online_payments_available || !settings.online_payments_enabled" @click="openLink('onboarding-link')">{{ settings.stripe_connect.connected ? 'Regisztráció folytatása' : 'Stripe-fiók összekötése' }}</button>
           <button v-if="settings.stripe_connect.details_submitted" type="button" class="btn-ghost" @click="openLink('dashboard-link')">Stripe irányítópult</button>
         </div>
+        <p v-if="!settings.online_payments_enabled" class="mb-0 mt-3 text-sm text-muted">Az online fizetés ki van kapcsolva – a Stripe-fiók összekötéséhez előbb kapcsold be a kapcsolóval.</p>
       </section>
 
       <section class="card">
@@ -116,6 +117,8 @@ async function save() {
       <form class="card lg:col-span-2" novalidate @submit.prevent="save">
         <h2 class="mb-3 mt-0 font-display text-xl font-bold">Előleg</h2>
         <FormMessage :text="form.message.value || form.error('deposit_type')" />
+        <p v-if="!settings.online_payments_enabled" class="mb-3 mt-0 text-sm text-muted">Az online fizetés ki van kapcsolva, ezért az előleg nem állítható. Kapcsold be a kapcsolóval.</p>
+        <fieldset class="m-0 min-w-0 border-0 p-0" :disabled="!settings.online_payments_enabled">
         <div class="grid gap-x-4 sm:grid-cols-3">
           <FormField label="Előleg típusa" for="dt" :error="form.error('deposit_type')">
             <select id="dt" v-model="form.values.deposit_type" class="input"><option value="none">Nincs</option><option value="percentage">Százalékos</option><option value="full">Teljes előre fizetés</option></select>
@@ -125,7 +128,8 @@ async function save() {
             <input id="rc" v-model.number="form.values.refund_cutoff_hours" class="input" type="number" min="0" max="168" />
           </FormField>
         </div>
-        <button type="submit" class="btn-primary" :disabled="form.busy.value">Mentés</button>
+        </fieldset>
+        <button type="submit" class="btn-primary" :disabled="form.busy.value || !settings.online_payments_enabled">Mentés</button>
       </form>
     </div>
   </template>

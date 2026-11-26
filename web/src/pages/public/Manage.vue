@@ -10,6 +10,15 @@ import { useRoute } from 'vue-router'
 
 const route = useRoute()
 const token = route.params.token as string
+// Beágyazott foglalás után a Stripe visszatérési címe tartalmazza a gazda-oldalt (?host=): csak http(s) eredetet fogadunk el
+const backHost = (() => {
+  try {
+    const u = new URL(String(route.query.host ?? ''))
+    return u.protocol === 'https:' || u.protocol === 'http:' ? u.origin : null
+  } catch {
+    return null
+  }
+})()
 
 const appointment = ref<PublicAppointment | null>(null)
 const error = ref('')
@@ -76,6 +85,7 @@ const cancel = () =>
   <h1 class="mb-5 mt-0 font-display text-[30px] font-extrabold">Foglalásod</h1>
   <FormMessage :text="error" />
   <FormMessage :text="notice" tone="ok" />
+  <a v-if="backHost" :href="backHost" class="btn-ghost mb-5 inline-block no-underline">← Vissza az oldalra</a>
   <LoadingSpinner v-if="!appointment && !error" />
 
   <template v-if="appointment">

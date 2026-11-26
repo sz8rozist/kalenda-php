@@ -2,7 +2,7 @@
 import BrandLogo from '@/components/BrandLogo.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useBusinessStore } from '@/stores/business'
-import { LifeBuoy, LogOut, UserRound } from 'lucide-vue-next'
+import { LifeBuoy, LogOut, Star, UserRound } from 'lucide-vue-next'
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { BUSINESS_NAV } from './nav'
@@ -23,6 +23,16 @@ const nav = computed(() =>
     items: group.items.filter((i) => (!i.teamOnly || !solo.value) && (!i.mode || modes.value[i.mode])),
   })),
 )
+// A felhasználó aktuális csomagja a oldalsáv alján (kattintásra az Előfizetés oldalra visz)
+const planLabel = computed(() => {
+  const sub = business.current?.subscription
+  if (!sub) return null
+  if (sub.plan === 'trial') return sub.trial_days_left !== null ? `Próbaidő · ${sub.trial_days_left} nap` : 'Próbaidő'
+  if (sub.plan === 'basic') return 'Basic csomag'
+  if (sub.plan === 'professional') return 'Professional csomag'
+  return 'Nincs aktív csomag'
+})
+const planWarn = computed(() => ['expired', 'none'].includes(business.current?.subscription.plan ?? '') || business.current?.subscription.locked === true)
 const trialDaysLeft = computed(() => business.current?.subscription.trial_days_left ?? null)
 
 async function logout() {
@@ -64,6 +74,15 @@ async function logout() {
         <div class="px-2.5 pb-2">
           <div class="truncate text-sm font-bold text-white">{{ auth.user?.name }}</div>
           <div class="truncate text-xs text-brand-light">{{ auth.user?.business?.name }}</div>
+          <RouterLink
+            v-if="planLabel"
+            :to="`${base}/subscription`"
+            class="mt-2 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold no-underline"
+            :class="planWarn ? 'bg-warn-soft text-warn' : 'bg-white/15 text-white'"
+            title="Előfizetés és csomag"
+          >
+            <Star :size="12" /> {{ planLabel }}
+          </RouterLink>
         </div>
         <RouterLink
           :to="`${base}/profile`"

@@ -5,6 +5,7 @@ import FormMessage from '@/components/FormMessage.vue'
 import PassCodeField from '@/components/PassCodeField.vue'
 import { useForm } from '@/composables/useForm'
 import { api } from '@/lib/api'
+import { embedHost } from '@/lib/embed'
 import { addDays, DAY_SHORT, toISO } from '@/lib/dates'
 import type { Slot } from '@/types/booking'
 import { formatHuf } from '@/types/offering'
@@ -98,7 +99,7 @@ async function submit() {
         notes: v.notes || null,
         pass_code: passCode.value.trim() || null,
         marketing_consent: marketing.value,
-        embed_host: null,
+        embed_host: embedHost(),
       },
     })
   })

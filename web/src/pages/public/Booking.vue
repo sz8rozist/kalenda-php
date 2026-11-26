@@ -9,6 +9,7 @@ import RentalBooking from '@/components/RentalBooking.vue'
 import WaitlistForm from '@/components/WaitlistForm.vue'
 import { useForm } from '@/composables/useForm'
 import { api, ApiError } from '@/lib/api'
+import { bookingBase, embedHost } from '@/lib/embed'
 import { addDays, DAY_SHORT, toISO } from '@/lib/dates'
 import type { Slot } from '@/types/booking'
 import type { PublicAddon, PublicBooked, PublicBusiness, PublicService } from '@/types/public'
@@ -125,7 +126,7 @@ async function submit() {
         notes: v.notes || null,
         pass_code: passCode.value.trim() || null,
         marketing_consent: marketing.value,
-        embed_host: null,
+        embed_host: embedHost(),
       },
     })
   })
@@ -139,7 +140,7 @@ async function submit() {
     return
   }
   if (booked.checkout_url) window.location.href = booked.checkout_url
-  else await router.push(`/booking/${slug}/confirmation/${booked.manage_token}`)
+  else await router.push(`${bookingBase()}/${slug}/confirmation/${booked.manage_token}`)
 }
 </script>
 

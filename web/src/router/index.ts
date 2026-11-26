@@ -42,6 +42,15 @@ export const router = createRouter({
         { path: 'reset-password/:token', component: () => import('@/pages/auth/ResetPassword.vue'), meta: { title: 'Új jelszó' } },
       ],
     },
+    // Beágyazott foglalási widget (iframe a vállalkozó weboldalán): keret nélküli elrendezés
+    {
+      path: '/embed',
+      component: () => import('@/layouts/EmbedLayout.vue'),
+      children: [
+        { path: ':slug/confirmation/:token', component: () => import('@/pages/public/Confirmation.vue'), meta: { title: 'Foglalás sikeres' } },
+        { path: ':slug', component: () => import('@/pages/public/Booking.vue'), meta: { title: 'Időpontfoglalás' } },
+      ],
+    },
     // Nyilvános foglalási oldalak (bejelentkezés nélkül): a levelekben kiküldött linkek ugyanezek, mint a korábbi felületeken.
     {
       path: '/booking',
@@ -117,6 +126,7 @@ export const router = createRouter({
         { path: 'payment-settings', component: () => import('@/pages/business/finance/PaymentSettings.vue'), meta: { title: 'Online fizetés' } },
         { path: 'subscription', component: () => import('@/pages/business/Subscription.vue'), meta: { title: 'Előfizetés' } },
         { path: 'subscription/success', component: () => import('@/pages/business/Subscription.vue'), meta: { title: 'Előfizetés' } },
+        { path: 'embed', component: () => import('@/pages/business/Embed.vue'), meta: { title: 'Beágyazás' } },
         { path: 'calendar-sync', component: () => import('@/pages/business/CalendarSync.vue'), meta: { title: 'Naptár-szinkron' } },
         { path: 'quotes', component: () => import('@/pages/business/finance/Quotes.vue'), meta: { title: 'Árajánlatok' } },
         { path: 'invoices', component: () => import('@/pages/business/finance/Invoices.vue'), meta: { title: 'Számlák' } },

@@ -5,6 +5,7 @@ import FormMessage from '@/components/FormMessage.vue'
 import PassCodeField from '@/components/PassCodeField.vue'
 import { useForm } from '@/composables/useForm'
 import { api } from '@/lib/api'
+import { embedHost } from '@/lib/embed'
 import { dateOf, parseISO, timeOf } from '@/lib/dates'
 import { formatHuf } from '@/types/offering'
 import type { PublicBooked, PublicGroupSession } from '@/types/public'
@@ -54,7 +55,7 @@ async function submit() {
   const ok = await form.submit(async () => {
     booked = await api<PublicBooked>(`/public/businesses/${props.slug}/group-sessions/${chosen.value!.id}/bookings`, {
       method: 'POST',
-      json: { customer_name: v.customer_name, customer_email: v.customer_email, customer_phone: v.customer_phone || null, notes: v.notes || null, pass_code: passCode.value.trim() || null, marketing_consent: marketing.value, embed_host: null },
+      json: { customer_name: v.customer_name, customer_email: v.customer_email, customer_phone: v.customer_phone || null, notes: v.notes || null, pass_code: passCode.value.trim() || null, marketing_consent: marketing.value, embed_host: embedHost() },
     })
   })
   if (!ok || !booked) return
