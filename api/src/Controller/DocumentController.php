@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Http\ApiException;
 use App\Invoicing\DocumentService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -16,7 +17,7 @@ use Symfony\Component\Routing\Attribute\Route;
 #[Route('/api/v1/businesses/{business}', requirements: ['business' => '\d+'])]
 final class DocumentController extends AbstractController
 {
-    private const TYPE = 'appointment|standalone';
+    private const TYPE = 'appointment|standalone|pass|sale';
 
     public function __construct(private readonly DocumentService $service)
     {
@@ -26,6 +27,24 @@ final class DocumentController extends AbstractController
     public function auto(int $business): JsonResponse
     {
         return new JsonResponse($this->service->auto($business));
+    }
+
+    #[Route('/invoices/missing-documents', methods: ['GET'])]
+    public function missing(int $business): JsonResponse
+    {
+        return new JsonResponse($this->service->missing($business));
+    }
+
+    /** Egy hiányzó bizonylat újrapróbálása (a `key` a hiányzók listájából: `online:12`, `payment:3`, `pass:5`…). */
+    #[Route('/documents/missing/retry', methods: ['POST'])]
+    public function retry(int $business, Request $request): JsonResponse
+    {
+        $key = $request->toArray()['key'] ?? null;
+        if (!is_string($key) || preg_match('/^(online|payment|voucher|pass|sale):\d+$/', $key) !== 1) {
+            throw ApiException::field('key', 'A mező értéke érvénytelen.');
+        }
+
+        return new JsonResponse($this->service->retry($business, $key));
     }
 
     #[Route('/documents/{type}/{id}/cancel', requirements: ['type' => self::TYPE, 'id' => '\d+'], methods: ['POST'])]

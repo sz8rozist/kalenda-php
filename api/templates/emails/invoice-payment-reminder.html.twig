@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head><meta charset="utf-8"></head>
+<body style="font-family:-apple-system,Segoe UI,Arial,sans-serif;background:#eaf4fc;margin:0;padding:24px;color:#0a3d57;">
+<div style="max-width:520px;margin:0 auto;background:#fff;border-radius:16px;padding:32px;">
+    <h2 style="margin-top:0;">Fizetési emlékeztető</h2>
+    <p>Kedves {{ customerName }}!</p>
+    <p>
+        Szeretnénk emlékeztetni, hogy az alábbi számlánk {{ overdue ? 'fizetési határideje lejárt,' : 'még nyitott,' }}
+        és rendszerünk szerint még nem érkezett meg a kiegyenlítése.
+    </p>
+
+    <div style="background:#f9fafb;border-radius:12px;padding:16px;margin:20px 0;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:14px;">
+            {% if number %}<tr><td style="padding:4px 0;color:#577387;">Számlaszám</td><td align="right"><strong>{{ number }}</strong></td></tr>{% endif %}
+            {% if issuedAt %}<tr><td style="padding:4px 0;color:#577387;">Kiállítva</td><td align="right">{{ issuedAt }}</td></tr>{% endif %}
+            {% if dueDate %}<tr><td style="padding:4px 0;color:#577387;">Fizetési határidő</td><td align="right">{{ dueDate }}</td></tr>{% endif %}
+            <tr><td style="padding:4px 0;color:#577387;">Összeg</td><td align="right"><strong>{{ total }} Ft</strong></td></tr>
+        </table>
+    </div>
+
+    <p>Ha időközben már rendezted, kérjük, tekintsd tárgytalannak ezt a levelet. Kérdés esetén erre a levélre válaszolva elérsz minket.</p>
+    <p>Köszönjük!<br>{{ businessName }}</p>
+</div>
+<p style="text-align:center;color:#9ca3af;font-size:12px;margin-top:20px;">{{ businessName }} · Küldte a Kalenda</p>
+</body>
+</html>

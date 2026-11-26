@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head><meta charset="utf-8"></head>
+<body style="font-family:-apple-system,Segoe UI,Arial,sans-serif;background:#eaf4fc;margin:0;padding:24px;color:#0a3d57;">
+<div style="max-width:560px;margin:0 auto;background:#fff;border-radius:16px;padding:32px;">
+    <h2 style="margin-top:0;">Bizonylat nélkül maradt {{ count }} tétel</h2>
+    <p>
+        Szia! A(z) <strong>{{ businessName }}</strong> számlázásában az elmúlt {{ windowDays }} napban
+        <strong>{{ count }} tételről</strong> (összesen <strong>{{ total }} Ft</strong>) nem készült
+        számla vagy nyugta. Az automatikus kiállítás nem sikerült, ezért kézzel pótolhatod.
+    </p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:16px 0;font-size:14px;">
+        {% for item in items %}
+            <tr style="border-bottom:1px solid #d9e8f5;">
+                <td style="padding:8px 0;">{{ item.customer }}</td>
+                <td style="padding:8px 8px;color:#577387;">{{ item.description }}</td>
+                <td style="padding:8px 0;text-align:right;white-space:nowrap;">{{ item.amount }} Ft</td>
+            </tr>
+        {% endfor %}
+    </table>
+    {% if more > 0 %}<p style="color:#577387;font-size:14px;">… és még {{ more }} tétel.</p>{% endif %}
+    <p style="text-align:center;margin:24px 0;">
+        <a href="{{ link }}" style="display:inline-block;background:#086288;color:#fff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:10px;">Hiányzó bizonylatok megnyitása</a>
+    </p>
+    <p style="color:#577387;font-size:13px;">
+        A leggyakoribb ok a számlázási beállításokban van (lejárt API-kulcs, hiányzó számla- vagy nyugtatömb, hiányzó e-mail-cím nyugtához).
+        Javítsd az okot a Számlázás oldalon, majd állítsd ki a tételeket. Ezt az összefoglalót minden reggel megkapod, amíg van hiányzó tétel.
+    </p>
+</div>
+</body>
+</html>

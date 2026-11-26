@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Passes;
 
 use App\Activity\ActivityLogger;
+use App\Invoicing\InvoiceJobs;
 use App\Mail\EmailFormat;
 use App\Register\CashRegister;
 use App\Subscription\Plans;
@@ -33,6 +34,7 @@ final class PassSales
         private readonly CashRegister $register,
         private readonly Plans $plans,
         private readonly ActivityLogger $activity,
+        private readonly InvoiceJobs $invoiceJobs,
         #[Autowire('%app.name%')] private readonly string $appName,
         #[Autowire('%app.frontend_url%')] private readonly string $frontendUrl,
         #[Autowire('%app.mail_from_address%')] private readonly string $fromAddress,
@@ -101,6 +103,8 @@ final class PassSales
             // A vásárlói visszaigazoló csak akkor megy, ha tényleg a vevő címe (különben a vállalkozás kapná a saját eladásáról).
             $this->markPaidSilently($id, $paymentMethod, (int) $type['validity_days']);
             $this->sendGiftEmail($id);
+            // A vevő címe nélküli pultos eladás nem megy át a markPaid-on: a bizonylat innen indul.
+            $this->invoiceJobs->createPassInvoice($id, $paymentMethod);
         }
 
         $pass = $this->passes->findById($id) ?? [];
@@ -125,6 +129,8 @@ final class PassSales
         if (!$transitioned) {
             return;
         }
+        // Automatikus számla / nyugta a kifizetett bérletről (a hiba nem akasztja meg a vásárlást).
+        $this->invoiceJobs->createPassInvoice($passId, $paymentMethod);
 
         $pass = $this->passes->findById($passId);
         $type = $pass === null ? null : $this->passes->typeById((int) $pass['pass_type_id']);

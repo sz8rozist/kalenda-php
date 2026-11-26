@@ -6,6 +6,7 @@ namespace App\Register;
 
 use App\Activity\ActivityLogger;
 use App\Http\ApiException;
+use App\Invoicing\InvoiceJobs;
 use App\Invoicing\InvoicingService;
 use Psr\Clock\ClockInterface;
 use Psr\Log\LoggerInterface;
@@ -26,6 +27,7 @@ final class CashRegister
         private readonly RegisterRepository $repo,
         private readonly ClockInterface $clock,
         private readonly InvoicingService $invoicing,
+        private readonly InvoiceJobs $invoiceJobs,
         private readonly LoggerInterface $logger,
         private readonly ActivityLogger $activity,
     ) {
@@ -79,14 +81,7 @@ final class CashRegister
         ]);
 
         // A helyszínen átvett összegről automatikusan bizonylat készül (ha a számlázás be van állítva); hiba esetén a tétel megmarad.
-        try {
-            $business = $this->invoicing->business((int) $appointment['business_id']);
-            if ($business !== null && $this->invoicing->isAuto($business)) {
-                $this->invoicing->issueForAppointment((int) $appointment['id'], (int) $payment['amount_huf'], $method, (int) $payment['id']);
-            }
-        } catch (\Throwable $e) {
-            $this->logger->error('Az automatikus bizonylat kiállítása sikertelen (foglalás {id}).', ['id' => $appointment['id'], 'exception' => $e]);
-        }
+        $this->invoiceJobs->createAppointmentInvoice((int) $appointment['id'], (int) $payment['amount_huf'], $method, (int) $payment['id']);
 
         return $payment;
     }

@@ -14,8 +14,8 @@ use Psr\Log\LoggerInterface;
 /**
  * Egyetlen belépési pont a számla / nyugta-kiállításhoz: ezen megy át MINDEN hívó – a fizetéskor automatikusan induló bizonylatok
  * és a vállalkozó kézi gombjai is. Itt él a sztornó, a PDF-letöltés és a NAV-állapot. A szolgáltatót (Billingo / Számlázz.hu) a
- * vállalkozás beállítása adja; a már kiállított bizonylaton a saját szolgáltatója marad. A bérlet- és termékeladás-bizonylat és a
- * kintlévőség-emlékeztető a következő körben jön.
+ * vállalkozás beállítása adja; a már kiállított bizonylaton a saját szolgáltatója marad. Itt élnek a bérlet- és termékeladás-bizonylatok
+ * és a beváltáskor számlázott többcélú utalvány is.
  */
 final class InvoicingService
 {
@@ -72,13 +72,13 @@ final class InvoicingService
 
     /**
      * Mennyiről kell még bizonylat. Bérletes foglalásnál az alapszolgáltatásról a bérlet vásárlásakor már készült bizonylat,
-     * itt csak a kiegészítők ára.
+     * itt csak a kiegészítők ára (kivéve a beváltáskor számlázott, többcélú utalványt: ott a teljes ár).
      *
      * @param array<string, mixed> $appointment
      */
     public function remainingInvoiceableAmount(array $appointment): int
     {
-        $invoiceable = $appointment['customer_pass_id'] !== null ? (int) ($appointment['addons_price_huf'] ?? 0) : (int) ($appointment['total_price_huf'] ?? 0);
+        $invoiceable = $appointment['customer_pass_id'] !== null && !$this->isVoucherInvoicedOnRedemption($appointment) ? (int) ($appointment['addons_price_huf'] ?? 0) : (int) ($appointment['total_price_huf'] ?? 0);
 
         return max(0, $invoiceable - $this->repo->activeSum((int) $appointment['id']));
     }
@@ -236,6 +236,176 @@ final class InvoicingService
         $customer = $this->repo->resolveCustomer(trim($customerName) === '' ? 'Magánszemély' : $customerName, $customerEmail, $this->stamp());
 
         return $this->issueStandalone($business, $customer, [['name' => $description, 'qty' => 1.0, 'unit_price_huf' => $amountHuf, 'vat' => $vat]], $amountHuf, $method);
+    }
+
+    /**
+     * Többcélú utalvánnyal (voucher_vat_mode = on_redemption) fedezett foglalás: az eladáskor nem készült ÁFÁ-s bizonylat, ezért
+     * beváltáskor teljes áron számlázandó.
+     *
+     * @param array<string, mixed> $appointment
+     */
+    public function isVoucherInvoicedOnRedemption(array $appointment): bool
+    {
+        if ($appointment['customer_pass_id'] === null) {
+            return false;
+        }
+        if ($this->db->fetchOne('SELECT voucher_vat_mode FROM businesses WHERE id = ?', [$appointment['business_id']]) !== 'on_redemption') {
+            return false;
+        }
+
+        return $this->db->fetchOne('SELECT t.kind FROM customer_passes p JOIN pass_types t ON t.id = p.pass_type_id WHERE p.id = ?', [$appointment['customer_pass_id']]) === 'voucher';
+    }
+
+    /** Többcélú utalvány, amit a vállalkozás a beváltáskor számláz (eladáskor nincs bizonylat). @param array<string, mixed> $business @param array<string, mixed>|null $type */
+    public static function passInvoicedOnRedemption(array $business, ?array $type): bool
+    {
+        return ($business['voucher_vat_mode'] ?? '') === 'on_redemption' && $type !== null && $type['kind'] === 'voucher';
+    }
+
+    /**
+     * Bizonylat egy megvásárolt bérlethez / utalványhoz – mindig csak EGY lehet (a vásárlás egy körben, teljes összegben történik).
+     * Többcélú utalványnál (on_redemption) eladáskor nem készül bizonylat – a beváltott szolgáltatást számlázzuk.
+     *
+     * @return array{document_id: ?int, number: string}|null null, ha nincs mit / hova számlázni; külső API-hibánál kivétel
+     */
+    public function issueForPass(int $passId, int $amountHuf, string $paymentMethod): ?array
+    {
+        $pass = $this->db->fetchAssociative('SELECT * FROM customer_passes WHERE id = ?', [$passId]);
+        if ($pass === false) {
+            return null;
+        }
+        // A fizetési mód a listákhoz akkor is kell, ha bizonylat nem készül.
+        if (($pass['payment_method'] ?? '') === '') {
+            $this->db->update('customer_passes', ['payment_method' => $paymentMethod, 'updated_at' => $this->stamp()], ['id' => $passId]);
+        }
+        $business = $this->repo->business((int) $pass['business_id']);
+        $type = $this->db->fetchAssociative('SELECT * FROM pass_types WHERE id = ?', [$pass['pass_type_id']]) ?: null;
+        if ($business === null || !$this->isReady($business) || $amountHuf <= 0 || self::passInvoicedOnRedemption($business, $type)) {
+            return null;
+        }
+
+        return $this->db->transactional(function () use ($passId, $amountHuf, $paymentMethod, $business, $type): ?array {
+            $fresh = $this->db->fetchAssociative('SELECT * FROM customer_passes WHERE id = ? FOR UPDATE', [$passId]);
+            if ($fresh === false || $fresh['billingo_document_id'] !== null || ($fresh['billingo_invoice_number'] ?? '') !== '') {
+                return null; // már kiállítva
+            }
+            $customer = $this->resolvePassCustomer($fresh);
+            $provider = self::providerName($business);
+            $receipt = $business['document_type'] === 'receipt';
+            $result = $this->create($business, $receipt ? 'receipt' : 'invoice', $customer, [[
+                'name' => $type['name'] ?? 'Bérlet/utalvány', 'quantity' => 1, 'gross_unit_price_huf' => $amountHuf, 'unit' => 'alkalom', 'vat' => null,
+            ]], $paymentMethod, false, [], []);
+
+            $this->db->update('customer_passes', [
+                'billingo_document_id' => $result['document_id'], 'billingo_invoice_number' => $result['number'] === '' ? null : $result['number'],
+                'invoice_provider' => $provider, 'invoice_kind' => $receipt ? 'receipt' : 'invoice', 'updated_at' => $this->stamp(),
+            ], ['id' => $passId]);
+            $this->notifications->notify(
+                (int) $business['id'],
+                'invoice_issued',
+                ($receipt ? 'Nyugta' : 'Számla') . ' kiállítva' . ($result['number'] !== '' ? ' (' . $result['number'] . ')' : '') . ' – ' . ($type['name'] ?? '') . ', ' . EmailFormat::number($amountHuf) . ' Ft',
+                '/business/' . $business['id'] . '/passes',
+            );
+
+            return $result;
+        });
+    }
+
+    /**
+     * A bérlethez nincs mindig Customer-rekord (a vásárló csak e-mailt ad): itt keressük / hozzuk létre, és hozzárendeljük.
+     *
+     * @param array<string, mixed> $pass
+     *
+     * @return array<string, mixed>
+     */
+    private function resolvePassCustomer(array $pass): array
+    {
+        if ($pass['customer_id'] !== null) {
+            $existing = $this->repo->customer((int) $pass['customer_id']);
+            if ($existing !== null) {
+                return $existing;
+            }
+        }
+        $email = (string) $pass['purchaser_email'];
+        $customer = $this->repo->resolveCustomer($email, $email, $this->stamp());
+        $this->db->update('customer_passes', ['customer_id' => $customer['id'], 'updated_at' => $this->stamp()], ['id' => $pass['id']]);
+
+        return $customer;
+    }
+
+    /**
+     * Bizonylat egy helyszínen rögzített termékeladáshoz – egy körben, teljes összegben. Csendben kilép, ha az eladáshoz nincs vevő:
+     * a helyszíni eladás nem kötelez vevő rögzítésére, csak ha bizonylatot is akar.
+     *
+     * @return array{document_id: ?int, number: string}|null
+     */
+    public function issueForSale(int $saleId, int $amountHuf, string $paymentMethod): ?array
+    {
+        $sale = $this->db->fetchAssociative('SELECT * FROM product_sales WHERE id = ?', [$saleId]);
+        if ($sale === false) {
+            return null;
+        }
+        if (($sale['payment_method'] ?? '') === '') {
+            $this->db->update('product_sales', ['payment_method' => $paymentMethod, 'updated_at' => $this->stamp()], ['id' => $saleId]);
+        }
+        $business = $this->repo->business((int) $sale['business_id']);
+        $customer = $sale['customer_id'] === null ? null : $this->repo->customer((int) $sale['customer_id']);
+        if ($business === null || !$this->isReady($business) || $amountHuf <= 0 || $customer === null) {
+            return null;
+        }
+
+        return $this->db->transactional(function () use ($saleId, $amountHuf, $paymentMethod, $business, $customer): ?array {
+            $fresh = $this->db->fetchAssociative('SELECT * FROM product_sales WHERE id = ? FOR UPDATE', [$saleId]);
+            if ($fresh === false || $fresh['billingo_document_id'] !== null || ($fresh['billingo_invoice_number'] ?? '') !== '') {
+                return null; // már kiállítva
+            }
+            $product = $this->db->fetchAssociative('SELECT * FROM products WHERE id = ?', [$fresh['product_id']]) ?: null;
+            $provider = self::providerName($business);
+            $receipt = $business['document_type'] === 'receipt';
+            $itemName = ($product['name'] ?? 'Termék') . ((int) $fresh['quantity'] > 1 ? ' (' . $fresh['quantity'] . ' db)' : '');
+            $result = $this->create($business, $receipt ? 'receipt' : 'invoice', $customer, [[
+                'name' => $itemName, 'quantity' => 1, 'gross_unit_price_huf' => $amountHuf, 'unit' => 'alkalom', 'vat' => $product['vat'] ?? null,
+            ]], $paymentMethod, false, [], []);
+
+            $this->db->update('product_sales', [
+                'billingo_document_id' => $result['document_id'], 'billingo_invoice_number' => $result['number'] === '' ? null : $result['number'],
+                'invoice_provider' => $provider, 'invoice_kind' => $receipt ? 'receipt' : 'invoice', 'updated_at' => $this->stamp(),
+            ], ['id' => $saleId]);
+            $this->notifications->notify(
+                (int) $business['id'],
+                'invoice_issued',
+                ($receipt ? 'Nyugta' : 'Számla') . ' kiállítva' . ($result['number'] !== '' ? ' (' . $result['number'] . ')' : '') . ' – ' . ($product['name'] ?? '') . ', ' . EmailFormat::number($amountHuf) . ' Ft',
+                '/business/' . $business['id'] . '/products',
+            );
+
+            return $result;
+        });
+    }
+
+    /** Bérlet-bizonylat sztornózása. @param array<string, mixed> $pass */
+    public function cancelPassDocument(array $pass, ?string $reason = null): void
+    {
+        $this->cancelItemDocument('customer_passes', $pass, $reason);
+    }
+
+    /** Termékeladás-bizonylat sztornózása. @param array<string, mixed> $sale */
+    public function cancelSaleDocument(array $sale, ?string $reason = null): void
+    {
+        $this->cancelItemDocument('product_sales', $sale, $reason);
+    }
+
+    /** @param array<string, mixed> $row */
+    private function cancelItemDocument(string $table, array $row, ?string $reason): void
+    {
+        if ($row['invoice_cancelled_at'] !== null || (($row['billingo_invoice_number'] ?? '') === '' && $row['billingo_document_id'] === null)) {
+            return;
+        }
+        $business = $this->repo->business((int) $row['business_id']) ?? throw new InvoiceProviderException('A vállalkozás nem található.');
+        $provider = $row['invoice_provider'] ?? self::providerName($business);
+        $kind = $row['invoice_kind'] ?? ($business['document_type'] === 'receipt' ? 'receipt' : 'invoice');
+        $result = $this->cancelWithProvider($business, $provider, $kind, $row['billingo_document_id'] === null ? null : (int) $row['billingo_document_id'], $row['billingo_invoice_number']);
+        $this->db->update($table, ['invoice_cancelled_at' => $this->stamp(), 'invoice_cancel_number' => $result['number'] === '' ? null : $result['number'], 'updated_at' => $this->stamp()], ['id' => $row['id']]);
+        $this->notifyCancelled((int) $business['id'], $row['billingo_invoice_number'], $reason, '/business/' . $business['id'] . '/invoices?tab=auto');
     }
 
     /** Foglalás-bizonylat sztornózása. Már sztornózottnál nem csinál semmit. @param array<string, mixed> $invoice */

@@ -10,6 +10,7 @@ use App\Dto\Request\ProductSaveRequest;
 use App\Dto\Request\ProductSellRequest;
 use App\Http\ApiDates;
 use App\Http\ApiException;
+use App\Invoicing\InvoicingService;
 use App\Register\CashRegister;
 use App\Security\CurrentUser;
 use App\Subscription\Plans;
@@ -31,6 +32,7 @@ final class ProductService
         private readonly Connection $db,
         private readonly ClockInterface $clock,
         private readonly ActivityLogger $activity,
+        private readonly InvoicingService $invoicing,
     ) {
     }
 
@@ -157,6 +159,18 @@ final class ProductService
             return $saleId;
         });
 
+        // A bizonylat hibája ne vigye el az eladást – a „hiányzó bizonylatok” listából később újrapróbálható.
+        $documentError = null;
+        try {
+            $invoicingBusiness = $this->invoicing->business($businessId);
+            if ($invoicingBusiness !== null && $this->invoicing->isAuto($invoicingBusiness)) {
+                $fresh = $this->repo->findSale($saleId) ?? [];
+                $this->invoicing->issueForSale($saleId, (int) ($fresh['total_huf'] ?? 0), ($fresh['payment_method'] ?? '') !== '' ? (string) $fresh['payment_method'] : 'cash');
+            }
+        } catch (\Throwable $e) {
+            $documentError = $e->getMessage();
+        }
+
         $sale = $this->repo->findSale($saleId) ?? [];
         $product = $this->repo->findProduct($businessId, (int) $sale['product_id']) ?? [];
         unset($business);
@@ -168,7 +182,7 @@ final class ProductService
                 'payment_method' => $sale['payment_method'], 'invoice_number' => $sale['billingo_invoice_number'],
                 'sold_at' => ApiDates::utc(new \DateTimeImmutable($sale['sold_at'])),
             ],
-            'document_error' => null,
+            'document_error' => $documentError,
         ];
     }
 

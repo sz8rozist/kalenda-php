@@ -6,7 +6,7 @@ namespace App\Payments;
 
 use App\Booking\AppointmentMails;
 use App\Booking\AppointmentRepository;
-use App\Invoicing\InvoicingService;
+use App\Invoicing\InvoiceJobs;
 use Doctrine\DBAL\Connection;
 use Psr\Log\LoggerInterface;
 use Psr\Clock\ClockInterface;
@@ -24,7 +24,7 @@ final class PaymentConfirmation
         private readonly StripePayments $stripePayments,
         private readonly AppointmentMails $mails,
         private readonly ClockInterface $clock,
-        private readonly InvoicingService $invoicing,
+        private readonly InvoiceJobs $invoiceJobs,
         private readonly LoggerInterface $logger,
     ) {
     }
@@ -89,14 +89,7 @@ final class PaymentConfirmation
     /** Automatikus bizonylat a befizetett előlegről (ha be van állítva); a hiba nem akasztja meg a megerősítést. @param array<string, mixed> $appointment */
     private function issueInvoice(array $appointment): void
     {
-        try {
-            $business = $this->invoicing->business((int) $appointment['business_id']);
-            if ($business !== null && $this->invoicing->isAuto($business)) {
-                $this->invoicing->issueForAppointment((int) $appointment['id'], (int) ($appointment['payment_amount_huf'] ?? 0), 'online', null);
-            }
-        } catch (\Throwable $e) {
-            $this->logger->error('Az automatikus bizonylat kiállítása sikertelen (foglalás {id}).', ['id' => $appointment['id'], 'exception' => $e]);
-        }
+        $this->invoiceJobs->createAppointmentInvoice((int) $appointment['id'], null, 'online', null);
     }
 
     public static function text(mixed $value): ?string

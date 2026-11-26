@@ -30,6 +30,7 @@ final class InvoiceService
         private readonly InvoicingService $invoicing,
         private readonly BillingoClient $billingo,
         private readonly SzamlazzHuClient $szamlazz,
+        private readonly Receivables $receivables,
         private readonly BusinessAccess $access,
         private readonly Plans $plans,
         private readonly LaravelCrypt $crypt,
@@ -229,6 +230,15 @@ final class InvoiceService
         $this->access->owned($businessId);
         $this->find($businessId, $id);
         $this->repo->updateStandalone($id, ['paid_at' => null, 'payment_method' => null], $this->stamp());
+
+        return $this->presentFresh($businessId, $id);
+    }
+
+    /** Fizetési emlékeztető a vevőnek (kézi). @return array<string, mixed> */
+    public function remind(int $businessId, int $id): array
+    {
+        $this->access->owned($businessId);
+        $this->receivables->sendReminder($this->find($businessId, $id));
 
         return $this->presentFresh($businessId, $id);
     }

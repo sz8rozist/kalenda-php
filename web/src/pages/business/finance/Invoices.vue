@@ -23,6 +23,35 @@ interface Invoice {
   payment_state: 'paid' | 'unpaid' | 'overdue' | 'cancelled'
   cancel_number: string | null
 }
+interface AutoDoc {
+  type: 'appointment' | 'standalone' | 'pass' | 'sale'
+  id: number
+  date: string | null
+  cancelled: boolean
+  cancel_number: string | null
+  kind: string
+  role: string
+  number: string | null
+  amount_huf: number
+  payment_method: string | null
+  customer: string | null
+  description: string | null
+}
+interface MissingDoc {
+  key: string
+  type: string
+  date: string
+  customer: string | null
+  description: string | null
+  amount_huf: number
+  payment_method: string | null
+}
+interface NavStatus {
+  supported: boolean
+  label: string
+  level: 'success' | 'pending' | 'info' | 'warning' | 'error'
+  messages: string[]
+}
 interface Listing {
   invoices: { content: Invoice[]; page: PageInfo }
   meta: { invoicing_ready: boolean; document_type: string; receivables: { outstanding_huf: number; outstanding_count: number; overdue_huf: number; overdue_count: number }; has_register: boolean; vat_codes: string[]; default_vat: string }
@@ -33,6 +62,12 @@ const businessId = route.params.businessId
 const base = `/businesses/${businessId}`
 
 const data = ref<Listing | null>(null)
+type Tab = 'invoices' | 'auto' | 'missing'
+const tab = ref<Tab>(['auto', 'missing'].includes(String(route.query.tab)) ? (route.query.tab as Tab) : 'invoices')
+const autoDocs = ref<AutoDoc[]>([])
+const missing = ref<MissingDoc[]>([])
+const nav = ref<Record<string, NavStatus>>({})
+const retrying = ref('')
 const payment = ref('')
 const customer = ref('')
 const pageNo = ref(0)
@@ -50,7 +85,54 @@ async function load() {
   if (customer.value) params.set('customer', customer.value)
   data.value = await api<Listing>(`${base}/invoices?${params}`)
 }
-onMounted(load)
+async function loadTab() {
+  if (tab.value === 'auto') autoDocs.value = await api<AutoDoc[]>(`${base}/invoices/auto-documents`)
+  else if (tab.value === 'missing') missing.value = await api<MissingDoc[]>(`${base}/invoices/missing-documents`)
+}
+onMounted(() => {
+  void load()
+  void loadTab()
+})
+watch(tab, loadTab)
+
+const TYPE_LABEL: Record<string, string> = { appointment: 'Foglalás', standalone: 'Önálló', pass: 'Bérlet / utalvány', sale: 'Termékeladás' }
+const docKey = (d: { type: string; id: number }) => `${d.type}:${d.id}`
+const pdfUrl = (d: { type: string; id: number }) => `/api/v1${base}/documents/${d.type}/${d.id}/pdf`
+
+async function cancelDoc(d: AutoDoc) {
+  const reason = window.prompt('Sztornó indoka (opcionális):')
+  if (reason === null) return
+  await run(() => api(`${base}/documents/${d.type}/${d.id}/cancel`, { method: 'POST', json: { reason: reason || null } }), 'A bizonylat sztornózva.')
+  await loadTab()
+}
+async function showNav(d: AutoDoc) {
+  try {
+    nav.value[docKey(d)] = await api<NavStatus>(`${base}/documents/${d.type}/${d.id}/nav-status`)
+  } catch (e) {
+    error.value = e instanceof Error ? e.message : 'A NAV-állapot nem kérdezhető le.'
+  }
+}
+async function retry(m: MissingDoc) {
+  retrying.value = m.key
+  message.value = ''
+  error.value = ''
+  try {
+    const res = await api<{ number: string | null }>(`${base}/documents/missing/retry`, { method: 'POST', json: { key: m.key } })
+    message.value = `A bizonylat kiállítva${res.number ? ' (' + res.number + ')' : ''}.`
+    await loadTab()
+  } catch (e) {
+    error.value = e instanceof Error ? e.message : 'A kiállítás nem sikerült.'
+  } finally {
+    retrying.value = ''
+  }
+}
+const remind = (i: Invoice) => run(() => api(`${base}/invoices/${i.id}/remind`, { method: 'POST' }), 'Az emlékeztető elküldve.')
+async function cancelInvoice(i: Invoice) {
+  const reason = window.prompt('Sztornó indoka (opcionális):')
+  if (reason === null) return
+  await run(() => api(`${base}/documents/standalone/${i.id}/cancel`, { method: 'POST', json: { reason: reason || null } }), 'A bizonylat sztornózva.')
+}
+const NAV_CLS: Record<string, string> = { success: 'text-ok', pending: 'text-muted', info: 'text-muted', warning: 'text-warn', error: 'text-danger' }
 let timer: ReturnType<typeof setTimeout> | undefined
 watch([payment, customer], () => {
   clearTimeout(timer)
@@ -129,6 +211,14 @@ const total = () => items.value.reduce((s, i) => s + Math.round((i.qty || 0) * (
   <template v-else>
     <p v-if="!data.meta.invoicing_ready" class="mb-5 rounded-xl bg-warn-soft px-4 py-3 text-sm font-semibold text-warn">A számlázás még nincs beállítva – kösd össze a számlázódat a Számlázási beállításoknál.</p>
 
+    <nav class="mb-6 flex gap-1 border-b border-line-soft" aria-label="Bizonylat-nézetek">
+      <button v-for="t in ([['invoices', 'Önálló számlák'], ['auto', 'Automatikus bizonylatok'], ['missing', 'Hiányzó bizonylatok']] as const)" :key="t[0]" type="button"
+        class="-mb-px cursor-pointer border-0 border-b-[3px] bg-transparent px-4 py-2.5 text-sm font-semibold" :class="tab === t[0] ? 'border-brand text-brand' : 'border-transparent text-muted'" @click="tab = t[0]">
+        {{ t[1] }}<span v-if="t[0] === 'missing' && missing.length" class="ml-1.5 rounded-full bg-danger-soft px-2 py-0.5 text-xs text-danger">{{ missing.length }}</span>
+      </button>
+    </nav>
+
+    <template v-if="tab === 'invoices'">
     <div class="mb-6 grid gap-3 sm:grid-cols-2">
       <div class="card !p-4"><div class="text-xs font-semibold text-muted">Kintlévőség</div><div class="font-display text-xl font-extrabold">{{ formatHuf(data.meta.receivables.outstanding_huf) }}</div><div class="text-xs text-muted">{{ data.meta.receivables.outstanding_count }} számla</div></div>
       <div class="card !p-4"><div class="text-xs font-semibold text-muted">Ebből lejárt</div><div class="font-display text-xl font-extrabold" :class="data.meta.receivables.overdue_count ? 'text-danger' : ''">{{ formatHuf(data.meta.receivables.overdue_huf) }}</div><div class="text-xs text-muted">{{ data.meta.receivables.overdue_count }} számla</div></div>
@@ -178,6 +268,8 @@ const total = () => items.value.reduce((s, i) => s + Math.round((i.qty || 0) * (
             <b class="text-base">{{ formatHuf(i.total_huf) }}</b>
             <a :href="`/api/v1${base}/invoices/${i.id}/pdf`" target="_blank" rel="noopener" class="text-brand no-underline">PDF</a>
             <template v-if="i.payment_state !== 'cancelled'">
+              <button v-if="i.payment_state !== 'paid' && i.customer?.email" type="button" class="cursor-pointer border-0 bg-transparent font-semibold text-brand" @click="remind(i)">Emlékeztető</button>
+              <button type="button" class="cursor-pointer border-0 bg-transparent font-semibold text-danger" @click="cancelInvoice(i)">Sztornó</button>
               <button v-if="i.payment_state === 'paid'" type="button" class="cursor-pointer border-0 bg-transparent font-semibold text-brand" @click="markUnpaid(i)">Visszavonás</button>
               <button v-else type="button" class="cursor-pointer border-0 bg-transparent font-semibold text-brand" @click="payingId = payingId === i.id ? null : i.id">Kifizetve</button>
             </template>
@@ -197,5 +289,53 @@ const total = () => items.value.reduce((s, i) => s + Math.round((i.qty || 0) * (
       <span class="text-muted">{{ data.invoices.page.number + 1 }} / {{ data.invoices.page.totalPages }}</span>
       <button type="button" class="btn-ghost" :disabled="pageNo + 1 >= data.invoices.page.totalPages" @click="pageNo++; load()">Következő →</button>
     </div>
+    </template>
+
+    <template v-else-if="tab === 'auto'">
+      <p class="mb-4 mt-0 text-sm text-muted">A foglalásokról, bérletekről és termékeladásokról automatikusan kiállított bizonylatok (a legutóbbi 100).</p>
+      <p v-if="autoDocs.length === 0" class="card text-muted">Még nincs automatikus bizonylat.</p>
+      <ul v-else class="m-0 grid list-none gap-3 p-0">
+        <li v-for="d in autoDocs" :key="docKey(d)" class="card !p-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <b>{{ d.number ?? '(sorszám nélkül)' }}</b>
+              <span class="ml-2 text-xs font-semibold text-muted">{{ TYPE_LABEL[d.type] }} · {{ d.kind === 'receipt' ? 'nyugta' : 'számla' }}{{ d.role === 'deposit' ? ' (előleg)' : d.role === 'final' ? ' (végszámla)' : '' }}</span>
+              <span v-if="d.cancelled" class="ml-2 rounded-full bg-surface-2 px-2 py-0.5 text-xs font-semibold text-muted">sztornózva{{ d.cancel_number ? ' (' + d.cancel_number + ')' : '' }}</span>
+              <div class="text-sm text-muted">{{ d.customer }} · {{ d.description }} · {{ d.date ? dateOf(d.date) : '' }}</div>
+            </div>
+            <div class="flex flex-wrap items-center gap-4 text-sm font-semibold">
+              <b class="text-base">{{ formatHuf(d.amount_huf) }}</b>
+              <a :href="pdfUrl(d)" target="_blank" rel="noopener" class="text-brand no-underline">PDF</a>
+              <button type="button" class="cursor-pointer border-0 bg-transparent font-semibold text-brand" @click="showNav(d)">NAV</button>
+              <button v-if="!d.cancelled" type="button" class="cursor-pointer border-0 bg-transparent font-semibold text-danger" @click="cancelDoc(d)">Sztornó</button>
+            </div>
+          </div>
+          <p v-if="nav[docKey(d)]" class="mb-0 mt-3 border-t border-line-soft pt-3 text-sm font-semibold" :class="NAV_CLS[nav[docKey(d)]!.level]">
+            {{ nav[docKey(d)]!.label }}
+            <span v-for="m in nav[docKey(d)]!.messages" :key="m" class="block font-normal">{{ m }}</span>
+          </p>
+        </li>
+      </ul>
+    </template>
+
+    <template v-else>
+      <p class="mb-4 mt-0 text-sm text-muted">Átvett pénz, amiről az utolsó 60 napban nem készült számla vagy nyugta. Javítsd a számlázási beállításokat, majd állítsd ki a tételeket.</p>
+      <p v-if="missing.length === 0" class="card text-muted">Nincs hiányzó bizonylat. 🎉</p>
+      <ul v-else class="m-0 grid list-none gap-3 p-0">
+        <li v-for="m in missing" :key="m.key" class="card !p-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <b>{{ m.description }}</b>
+              <span class="ml-2 text-xs font-semibold text-muted">{{ TYPE_LABEL[m.type] }}</span>
+              <div class="text-sm text-muted">{{ m.customer }} · {{ dateOf(m.date) }}{{ m.payment_method ? ' · ' + (METHOD_LABEL[m.payment_method] ?? m.payment_method) : '' }}</div>
+            </div>
+            <div class="flex items-center gap-4 text-sm font-semibold">
+              <b class="text-base">{{ formatHuf(m.amount_huf) }}</b>
+              <button type="button" class="btn-primary !h-9 !px-4 !text-sm" :disabled="retrying === m.key" @click="retry(m)">Kiállítás</button>
+            </div>
+          </div>
+        </li>
+      </ul>
+    </template>
   </template>
 </template>

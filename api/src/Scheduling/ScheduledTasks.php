@@ -10,6 +10,9 @@ use App\Booking\AppointmentStatusChanged;
 use App\Inventory\MaterialUsage;
 use App\Loyalty\LoyaltyProgram;
 use App\Reviews\ReviewRequests;
+use App\Invoicing\MissingDocumentsDigest;
+use App\Invoicing\Receivables;
+use App\Invoicing\VoucherInvoiceOnComplete;
 use App\Push\PushNotifier;
 use App\Subscription\Plans;
 use App\Timesheet\TimesheetService;
@@ -32,6 +35,7 @@ final class ScheduledTasks
     public const NAMES = [
         'send-appointment-reminders', 'complete-past-appointments', 'expire-unpaid-appointments', 'send-review-requests',
         'expire-waitlist-offers', 'generate-recurring-expenses', 'notify-stale-open-shifts', 'prune-activity-logs', 'send-daily-summaries',
+        'send-invoice-payment-reminders', 'notify-missing-documents',
     ];
 
     public function __construct(
@@ -45,6 +49,9 @@ final class ScheduledTasks
         private readonly TimesheetService $timesheet,
         private readonly Plans $plans,
         private readonly PushNotifier $push,
+        private readonly Receivables $receivables,
+        private readonly MissingDocumentsDigest $missingDocuments,
+        private readonly VoucherInvoiceOnComplete $vouchers,
         private readonly EventDispatcherInterface $events,
         private readonly ClockInterface $clock,
         private readonly LoggerInterface $logger,
@@ -64,6 +71,8 @@ final class ScheduledTasks
             'notify-stale-open-shifts' => $this->timesheet->notifyStaleOpenShifts(),
             'prune-activity-logs' => $this->pruneActivityLogs(),
             'send-daily-summaries' => $this->sendDailySummaries(),
+            'send-invoice-payment-reminders' => $this->receivables->sendDueReminders(),
+            'notify-missing-documents' => $this->missingDocuments->sendDigest(),
             default => throw new \InvalidArgumentException('Ismeretlen feladat: ' . $name),
         };
     }
@@ -113,6 +122,8 @@ final class ScheduledTasks
         $count = $this->db->executeStatement("UPDATE appointments SET status = 'completed', updated_at = ? WHERE status = 'confirmed' AND ends_at < ?", [$now, $now]);
         $this->materials->consumePending();
         $this->loyalty->awardPending();
+        // Az utalvánnyal fedezett, beváltáskor számlázott foglalások bizonylata (a tömeges lezárás nem süt el eseményt).
+        $this->vouchers->invoicePending();
 
         return $count;
     }

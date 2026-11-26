@@ -85,6 +85,12 @@ final class InvoicingController extends AbstractController
         return new JsonResponse($this->service->markUnpaid($business, $invoice));
     }
 
+    #[Route('/invoices/{invoice}/remind', requirements: ['invoice' => '\d+'], methods: ['POST'])]
+    public function remind(int $business, int $invoice): JsonResponse
+    {
+        return new JsonResponse($this->service->remind($business, $invoice));
+    }
+
     #[Route('/invoices/receivable-settings', methods: ['PUT'])]
     public function receivableSettings(int $business, Request $request): JsonResponse
     {
