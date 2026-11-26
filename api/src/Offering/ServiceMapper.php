@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Offering;
 
+use App\Media\MediaService;
+
 /** A szolgáltatás a felületnek (Java ServiceResponse). A recept (materials, margin) a készlet-fázisban jön. */
 final class ServiceMapper
 {
@@ -30,7 +32,7 @@ final class ServiceMapper
             'is_rental' => (bool) $row['is_rental'],
             'max_duration_minutes' => $row['max_duration_minutes'] === null ? null : (int) $row['max_duration_minutes'],
             'duration_step_minutes' => $row['duration_step_minutes'] === null ? null : (int) $row['duration_step_minutes'],
-            'image_url' => null,
+            'image_url' => MediaService::url($row['image_path'] ?? null),
         ];
         if ($appointmentsCount !== null) {
             $data['appointments_count'] = $appointmentsCount;

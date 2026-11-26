@@ -15,6 +15,8 @@ export default defineConfig({
       '/api': { target: apiTarget, changeOrigin: false },
       '/sanctum': { target: apiTarget, changeOrigin: false },
       '/leiratkozas': { target: apiTarget, changeOrigin: false },
+      // A feltöltött nyilvános képek (logó, borító, fotók)
+      '/uploads': { target: apiTarget, changeOrigin: false },
     },
   },
 })

@@ -2,6 +2,7 @@
 import ColorField from '@/components/ColorField.vue'
 import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
+import ImageUpload from '@/components/ImageUpload.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import ServiceRecipe from '@/components/ServiceRecipe.vue'
 import { useForm } from '@/composables/useForm'
@@ -31,12 +32,14 @@ const form = useForm({
   duration_step_minutes: 30 as number | null,
 })
 const loading = ref(editing)
+const imageUrl = ref<string | null>(null)
 const business = useBusinessStore()
 const modes = computed(() => ({ group: !!business.current?.group_sessions_enabled, rental: !!business.current?.rentals_enabled }))
 
 onMounted(async () => {
   if (!editing) return
   const s = await api<Service>(`/businesses/${businessId}/services/${serviceId}`)
+  imageUrl.value = s.image_url
   Object.assign(form.values, {
     name: s.name,
     description: s.description ?? '',
@@ -80,6 +83,7 @@ async function save() {
   <form v-else class="card max-w-[640px]" novalidate @submit.prevent="save">
     <FormMessage :text="form.message.value" />
 
+    <ImageUpload v-if="editing" v-model="imageUrl" label="Kép" :endpoint="`/businesses/${businessId}/booking-page/services/${serviceId}/image`" hint="A foglalási oldalon jelenik meg. A képet azonnal menti a rendszer." />
     <FormField label="Szolgáltatás neve" for="name" :error="form.error('name')">
       <input id="name" v-model="form.values.name" class="input" placeholder="pl. Női hajvágás" />
     </FormField>

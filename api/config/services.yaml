@@ -30,12 +30,28 @@ parameters:
     app.fcm_credentials: '%env(default::FCM_CREDENTIALS)%'
     app.fcm_default_base: 'https://fcm.googleapis.com'
     app.fcm_api_base: '%env(default:app.fcm_default_base:FCM_API_BASE)%'
+    # Képtár: MEDIA_STORAGE = s3 (MinIO / S3; az endpoint path-style) vagy local (a STORAGE_PATH/media mappa)
+    app.storage_path: '%env(default:app.storage_default:STORAGE_PATH)%'
+    app.storage_default: '%kernel.project_dir%/var/storage'
+    app.media_storage: '%env(default:app.media_storage_default:MEDIA_STORAGE)%'
+    app.media_storage_default: 'local'
+    app.media_s3_endpoint: '%env(default:app.media_s3_endpoint_default:MEDIA_S3_ENDPOINT)%'
+    app.media_s3_endpoint_default: 'http://rustfs:9000'
+    app.media_s3_bucket: '%env(default:app.media_s3_bucket_default:MEDIA_S3_BUCKET)%'
+    app.media_s3_bucket_default: 'kalenda-public'
+    app.media_s3_region: '%env(default:app.media_s3_region_default:MEDIA_S3_REGION)%'
+    app.media_s3_region_default: 'us-east-1'
+    app.media_s3_access_key: '%env(default::MEDIA_S3_ACCESS_KEY)%'
+    app.media_s3_secret_key: '%env(default::MEDIA_S3_SECRET_KEY)%'
     # Mobil verzió-kapu: APP_MIN_VERSION alatti app frissítésre kényszerül (üresen nincs kényszer)
     app.mobile_min_version: '%env(default::APP_MIN_VERSION)%'
     app.mobile_android_store_url: '%env(default::APP_ANDROID_STORE_URL)%'
     app.mobile_ios_store_url: '%env(default::APP_IOS_STORE_URL)%'
 
 services:
+    App\Media\MediaStorage:
+        factory: ['@App\Media\MediaStorageFactory', 'create']
+
     # default configuration for services in *this* file
     _defaults:
         autowire: true      # Automatically injects dependencies in your services.

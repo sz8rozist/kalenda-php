@@ -9,6 +9,7 @@ use App\Auth\UserAccounts;
 use App\Booking\AppointmentMails;
 use App\Business\Roles;
 use App\Entity\User;
+use App\Media\MediaService;
 use App\Http\ApiException;
 use App\Repository\UserRepository;
 use Doctrine\DBAL\Connection;
@@ -31,6 +32,7 @@ final class StaffManagement
         private readonly Roles $roles,
         private readonly ClockInterface $clock,
         private readonly AppointmentMails $mails,
+        private readonly MediaService $media,
     ) {
     }
 
@@ -115,6 +117,8 @@ final class StaffManagement
             $this->em->clear();
             $this->accounts->delete($loginUserId);
         }
+
+        $this->media->delete($staff['photo_path'] ?? null);
 
         return ['deleted_appointments' => $deleted, 'notified_customers' => $notified];
     }

@@ -8,6 +8,7 @@ use App\Business\BusinessMapper;
 use App\Business\Deposits;
 use App\Entity\Business;
 use App\Http\ApiException;
+use App\Media\MediaService;
 use App\Offering\ServiceRepository;
 use App\Repository\BusinessRepository;
 use App\Staff\StaffRepository;
@@ -73,7 +74,7 @@ final class PublicBusinesses
             'deposit_type' => $this->deposits->effectiveType($business, $s),
             'deposit_percentage' => $this->deposits->effectivePercentage($business, $s),
             'deposit_label' => $this->deposits->label($business, $s),
-            'image_url' => null,
+            'image_url' => MediaService::url($s['image_path'] ?? null),
         ], $activeServices);
 
         $people = array_values(array_filter(
@@ -87,7 +88,7 @@ final class PublicBusinesses
             'bio' => $s['bio'],
             'color' => $s['color'],
             'service_ids' => array_values(array_intersect($serviceIdsByStaff[(int) $s['id']] ?? [], $activeServiceIds)),
-            'photo_url' => null,
+            'photo_url' => MediaService::url($s['photo_path'] ?? null),
         ], $people);
 
         // Szolgáltatásonként választható kiegészítők (service_id => lista).
@@ -131,6 +132,8 @@ final class PublicBusinesses
             'close_at' => $h['is_closed'] ? null : substr((string) $h['close_at'], 0, 5),
         ], $this->db->fetchAllAssociative('SELECT * FROM business_hours WHERE business_id = ? ORDER BY day_of_week', [$id]));
 
+        $images = $this->db->fetchAssociative('SELECT logo_path, cover_path, extra_info FROM businesses WHERE id = ?', [$id]) ?: [];
+
         return [
             'name' => $business->getName(),
             'slug' => $business->getSlug(),
@@ -142,9 +145,9 @@ final class PublicBusinesses
             'timezone' => $business->getTimezone(),
             'is_solo' => $business->isSolo(),
             'booking_url' => $this->businessMapper->bookingUrl($business),
-            'logo_url' => null,
-            'cover_url' => null,
-            'extra_info' => ($this->db->fetchOne('SELECT extra_info FROM businesses WHERE id = ?', [$id]) ?: null),
+            'logo_url' => MediaService::url($images['logo_path'] ?? null),
+            'cover_url' => MediaService::url($images['cover_path'] ?? null),
+            'extra_info' => $images['extra_info'] ?? null,
             'opening_hours' => $hours,
             'services' => $serviceRows,
             'staff' => $staffRows,

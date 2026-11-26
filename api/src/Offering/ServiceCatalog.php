@@ -10,6 +10,7 @@ use App\Dto\Request\ServiceRequest;
 use App\Entity\Business;
 use App\Http\ApiException;
 use App\Inventory\ServiceRecipes;
+use App\Media\MediaService;
 use App\Subscription\Plans;
 use Doctrine\DBAL\Connection;
 use Psr\Clock\ClockInterface;
@@ -25,6 +26,7 @@ final class ServiceCatalog
         private readonly Plans $plans,
         private readonly ClockInterface $clock,
         private readonly ServiceRecipes $recipes,
+        private readonly MediaService $media,
     ) {
     }
 
@@ -115,7 +117,7 @@ final class ServiceCatalog
     public function delete(int $businessId, int $id): array
     {
         $this->access->owned($businessId);
-        $this->find($businessId, $id);
+        $service = $this->find($businessId, $id);
 
         if ($this->services->isReferenced($id)) {
             $this->services->update($id, ['is_active' => 0], $this->stamp());
@@ -127,6 +129,7 @@ final class ServiceCatalog
             ];
         }
         $this->services->delete($id);
+        $this->media->delete($service['image_path'] ?? null);
 
         return ['deleted' => true, 'message' => 'Szolgáltatás törölve.'];
     }

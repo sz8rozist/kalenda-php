@@ -2,11 +2,13 @@
 # bejegyzéseit elhagyta a FilesystemIterator-nál (az útvonalak és a szolgáltatások fele eltűnt a konténerben).
 FROM php:8.4-cli
 
-RUN apt-get update && apt-get install -y --no-install-recommends git unzip libicu-dev libzip-dev \
-    && docker-php-ext-install -j"$(nproc)" pdo_mysql intl zip opcache bcmath \
+RUN apt-get update && apt-get install -y --no-install-recommends git unzip libicu-dev libzip-dev libpng-dev libjpeg-dev libwebp-dev \
+    && docker-php-ext-configure gd --with-jpeg --with-webp \
+    && docker-php-ext-install -j"$(nproc)" pdo_mysql intl zip opcache bcmath gd exif \
     && rm -rf /var/lib/apt/lists/*
 
-RUN echo "date.timezone=Europe/Budapest" > /usr/local/etc/php/conf.d/zz-timezone.ini
+RUN echo "date.timezone=Europe/Budapest" > /usr/local/etc/php/conf.d/zz-timezone.ini \
+    && printf "upload_max_filesize=10M\npost_max_size=12M\n" > /usr/local/etc/php/conf.d/zz-uploads.ini
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 

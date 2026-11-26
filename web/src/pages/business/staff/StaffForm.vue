@@ -2,6 +2,7 @@
 import ColorField from '@/components/ColorField.vue'
 import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
+import ImageUpload from '@/components/ImageUpload.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import { useForm } from '@/composables/useForm'
 import { api } from '@/lib/api'
@@ -17,10 +18,12 @@ const editing = staffId !== undefined
 
 const form = useForm({ name: '', email: '', phone: '', bio: '', color: '#3b82f6', is_active: true })
 const loading = ref(editing)
+const photoUrl = ref<string | null>(null)
 
 onMounted(async () => {
   if (!editing) return
   const s = await api<Staff>(`/businesses/${businessId}/staff/${staffId}`)
+  photoUrl.value = s.photo_url
   Object.assign(form.values, { name: s.name, email: s.email ?? '', phone: s.phone ?? '', bio: s.bio ?? '', color: s.color, is_active: s.is_active })
   loading.value = false
 })
@@ -41,6 +44,7 @@ async function save() {
   <p v-if="loading" class="text-muted">Betöltés…</p>
   <form v-else class="card max-w-[640px]" novalidate @submit.prevent="save">
     <FormMessage :text="form.message.value" />
+    <ImageUpload v-if="editing" v-model="photoUrl" round label="Fotó" :endpoint="`/businesses/${businessId}/booking-page/staff/${staffId}/photo`" hint="A foglalási oldalon jelenik meg. A képet azonnal menti a rendszer." />
     <FormField label="Név" for="name" :error="form.error('name')"><input id="name" v-model="form.values.name" class="input" /></FormField>
     <div class="grid gap-4 sm:grid-cols-2">
       <FormField label="E-mail" for="email" :error="form.error('email')" hint="A meghívóhoz kell."><input id="email" v-model="form.values.email" class="input" type="email" /></FormField>

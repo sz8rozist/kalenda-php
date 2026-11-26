@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Staff;
 
+use App\Media\MediaService;
+
 /** A munkatárs a felületnek (Java StaffResponse). A bér-adatok (pay_*) a bér-fázisé, a naptár-feed token a naptár-szinkroné – ide nem kerülnek. */
 final class StaffMapper
 {
@@ -25,7 +27,7 @@ final class StaffMapper
             'color' => $row['color'],
             'is_active' => (bool) $row['is_active'],
             'kind' => $row['kind'],
-            'photo_url' => null,
+            'photo_url' => MediaService::url($row['photo_path'] ?? null),
             'has_account' => $row['user_id'] !== null,
             'service_ids' => $serviceIds,
         ];

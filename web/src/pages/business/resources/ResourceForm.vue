@@ -2,6 +2,7 @@
 import ColorField from '@/components/ColorField.vue'
 import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
+import ImageUpload from '@/components/ImageUpload.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import { useForm } from '@/composables/useForm'
 import { api } from '@/lib/api'
@@ -19,12 +20,14 @@ const form = useForm({ name: '', bio: '', color: '#10b981', is_active: true })
 const rentals = ref<Service[]>([])
 const selected = ref<number[]>([])
 const loading = ref(true)
+const photoUrl = ref<string | null>(null)
 
 onMounted(async () => {
   const services = await api<Service[]>(`/businesses/${businessId}/services`)
   rentals.value = services.filter((s) => s.is_rental)
   if (editing) {
     const r = await api<Staff>(`/businesses/${businessId}/staff/${staffId}`)
+    photoUrl.value = r.photo_url
     Object.assign(form.values, { name: r.name, bio: r.bio ?? '', color: r.color, is_active: r.is_active })
     selected.value = r.service_ids.filter((id) => rentals.value.some((s) => s.id === id))
   }
@@ -50,6 +53,7 @@ async function save() {
   <p v-if="loading" class="text-muted">Betöltés…</p>
   <form v-else class="card max-w-[640px]" novalidate @submit.prevent="save">
     <FormMessage :text="form.message.value || form.error('service_ids.0')" />
+    <ImageUpload v-if="editing" v-model="photoUrl" label="Fotó" :endpoint="`/businesses/${businessId}/booking-page/staff/${staffId}/photo`" hint="A foglalási oldalon jelenik meg. A képet azonnal menti a rendszer." />
     <FormField label="Név" for="name" :error="form.error('name')"><input id="name" v-model="form.values.name" class="input" placeholder="pl. 1-es pálya" /></FormField>
     <FormField label="Leírás" for="bio" :error="form.error('bio')" hint="opcionális – a foglalási oldalon jelenik meg">
       <textarea id="bio" v-model="form.values.bio" class="input !h-24 py-3" />

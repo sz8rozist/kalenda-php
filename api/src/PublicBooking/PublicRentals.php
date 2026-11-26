@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\PublicBooking;
 
 use App\Business\Deposits;
+use App\Media\MediaService;
 use App\Offering\Rentals;
 use App\Offering\ServiceRepository;
 use App\Staff\StaffRepository;
@@ -44,7 +45,7 @@ final class PublicRentals
             $rows = [];
             foreach ($resources as $r) {
                 if (in_array((int) $service['id'], $links[(int) $r['id']] ?? [], true)) {
-                    $rows[] = ['id' => (int) $r['id'], 'name' => $r['name'], 'description' => $r['bio'], 'color' => $r['color'], 'photo_url' => null];
+                    $rows[] = ['id' => (int) $r['id'], 'name' => $r['name'], 'description' => $r['bio'], 'color' => $r['color'], 'photo_url' => MediaService::url($r['photo_path'] ?? null)];
                 }
             }
             if ($rows === []) {

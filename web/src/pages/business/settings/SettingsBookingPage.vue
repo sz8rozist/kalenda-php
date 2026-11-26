@@ -1,12 +1,15 @@
 <script setup lang="ts">
 import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
+import ImageUpload from '@/components/ImageUpload.vue'
 import { useForm } from '@/composables/useForm'
 import { api } from '@/lib/api'
 import { useBusinessStore } from '@/stores/business'
 import { onMounted, ref } from 'vue'
 
 interface BookingPage {
+  logo_url: string | null
+  cover_url: string | null
   description: string | null
   extra_info: string | null
   group_sessions_enabled: boolean
@@ -18,6 +21,8 @@ const store = useBusinessStore()
 const b = store.current!
 const form = useForm({ description: '', extra_info: '', group_sessions_enabled: false, rentals_enabled: false })
 const bookingUrl = ref('')
+const logoUrl = ref<string | null>(null)
+const coverUrl = ref<string | null>(null)
 const loading = ref(true)
 const saved = ref(false)
 
@@ -30,6 +35,8 @@ onMounted(async () => {
     rentals_enabled: page.rentals_enabled,
   })
   bookingUrl.value = page.booking_url
+  logoUrl.value = page.logo_url
+  coverUrl.value = page.cover_url
   loading.value = false
 })
 
@@ -56,6 +63,9 @@ async function save() {
     <p class="mb-5 mt-0 text-sm text-muted">
       Foglalási oldalad: <a :href="bookingUrl" target="_blank" rel="noopener" class="font-semibold text-brand">{{ bookingUrl }}</a>
     </p>
+
+    <ImageUpload v-model="logoUrl" label="Logó" :endpoint="`/businesses/${b.id}/booking-page/logo`" field="logo_url" hint="Négyzetes kép ajánlott (jpg, png vagy webp, legfeljebb 5 MB)." />
+    <ImageUpload v-model="coverUrl" label="Borítókép" :endpoint="`/businesses/${b.id}/booking-page/cover`" field="cover_url" hint="Széles kép ajánlott (kb. 2000 × 900 px)." />
 
     <FormField label="Bemutatkozás" for="description" :error="form.error('description')" hint="A foglalási oldal tetején jelenik meg.">
       <textarea id="description" v-model="form.values.description" class="input !h-28 py-3" />

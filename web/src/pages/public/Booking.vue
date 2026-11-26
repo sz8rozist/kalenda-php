@@ -147,7 +147,9 @@ async function submit() {
   <p v-if="!business && !loadError" class="text-muted">Betöltés…</p>
 
   <template v-if="business">
+    <img v-if="business.cover_url" :src="business.cover_url" :alt="business.name" class="mb-4 h-48 w-full rounded-2xl object-cover" />
     <section class="card mb-6">
+      <img v-if="business.logo_url" :src="business.logo_url" :alt="business.name" class="mb-3 size-16 rounded-xl border border-line-soft object-contain" />
       <h1 class="m-0 font-display text-[30px] font-extrabold">{{ business.name }}</h1>
       <p v-if="business.description" class="mb-0 mt-2 text-ink-2">{{ business.description }}</p>
       <p class="mb-0 mt-2 text-sm text-muted">{{ [business.address, business.city, business.phone].filter(Boolean).join(' · ') }}</p>
