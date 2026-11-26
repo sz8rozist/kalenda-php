@@ -1,0 +1,943 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Method App\\Admin\\AdminService\:\:toggle\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Admin/AdminService.php
+
+		-
+			message: '#^Method App\\Admin\\AdminService\:\:updateFeedback\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Admin/AdminService.php
+
+		-
+			message: '#^Method App\\Booking\\AppointmentPolicy\:\:canBeModified\(\) has parameter \$appointment with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Booking/AppointmentPolicy.php
+
+		-
+			message: '#^Method App\\Booking\\AppointmentPolicy\:\:customerDeadlineAt\(\) has parameter \$appointment with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Booking/AppointmentPolicy.php
+
+		-
+			message: '#^Method App\\Booking\\AppointmentPolicy\:\:isPastCustomerDeadline\(\) has parameter \$appointment with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Booking/AppointmentPolicy.php
+
+		-
+			message: '#^Method App\\Booking\\AppointmentRepository\:\:addonsFor\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Booking/AppointmentRepository.php
+
+		-
+			message: '#^Method App\\Booking\\AppointmentRepository\:\:calendarRows\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Booking/AppointmentRepository.php
+
+		-
+			message: '#^Method App\\Booking\\AppointmentRepository\:\:customersOfBusiness\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Booking/AppointmentRepository.php
+
+		-
+			message: '#^Method App\\Booking\\AppointmentRepository\:\:firstOrCreateCustomer\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Booking/AppointmentRepository.php
+
+		-
+			message: '#^Method App\\Booking\\AppointmentRepository\:\:inRangeForStaff\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Booking/AppointmentRepository.php
+
+		-
+			message: '#^Method App\\Booking\\AppointmentRepository\:\:incomePayments\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Booking/AppointmentRepository.php
+
+		-
+			message: '#^Method App\\Booking\\AppointmentRepository\:\:liveFromForStaff\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Booking/AppointmentRepository.php
+
+		-
+			message: '#^Method App\\Booking\\AppointmentService\:\:customers\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Booking/AppointmentService.php
+
+		-
+			message: '#^Method App\\Booking\\CalendarInvites\:\:googleCalendarUrl\(\) has parameter \$ctx with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Booking/CalendarInvites.php
+
+		-
+			message: '#^Method App\\Booking\\CalendarInvites\:\:icsUrl\(\) has parameter \$appointment with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Booking/CalendarInvites.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<App\\Dto\\Request\\BusinessHourRow\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: src/Business/BusinessHoursService.php
+
+		-
+			message: '#^Method App\\Business\\BusinessService\:\:create\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Business/BusinessService.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<App\\Dto\\Request\\BusinessServiceRow\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: src/Business/BusinessSetup.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<App\\Dto\\Request\\BusinessStaffRow\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: src/Business/BusinessSetup.php
+
+		-
+			message: '#^Method App\\Campaigns\\CampaignService\:\:ensureDraft\(\) has parameter \$campaign with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Campaigns/CampaignService.php
+
+		-
+			message: '#^Method App\\Campaigns\\CampaignService\:\:preview\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Campaigns/CampaignService.php
+
+		-
+			message: '#^Method App\\Campaigns\\CampaignService\:\:sendTest\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Campaigns/CampaignService.php
+
+		-
+			message: '#^Property App\\Controller\\MarketingUnsubscribeController\:\:\$clock is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: src/Controller/MarketingUnsubscribeController.php
+
+		-
+			message: '#^Method App\\Customers\\CustomerProfiles\:\:profileFor\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Customers/CustomerProfiles.php
+
+		-
+			message: '#^Method App\\Customers\\CustomerProfiles\:\:setMarketingConsent\(\) has parameter \$profile with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Customers/CustomerProfiles.php
+
+		-
+			message: '#^Left side of \|\| is always false\.$#'
+			identifier: booleanOr.leftAlwaysFalse
+			count: 1
+			path: src/Customers/CustomerService.php
+
+		-
+			message: '#^Method App\\Customers\\CustomerService\:\:appointments\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Customers/CustomerService.php
+
+		-
+			message: '#^Attribute class Symfony\\Component\\Validator\\Constraints\\NotEmpty does not exist\.$#'
+			identifier: attribute.notFound
+			count: 1
+			path: src/Dto/Request/CreateBusinessRequest.php
+
+		-
+			message: '#^Attribute class Symfony\\Component\\Validator\\Constraints\\NotEmpty does not exist\.$#'
+			identifier: attribute.notFound
+			count: 1
+			path: src/Dto/Request/ServiceAddonRequest.php
+
+		-
+			message: '#^Method App\\Expenses\\ExpenseService\:\:export\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Expenses/ExpenseService.php
+
+		-
+			message: '#^Method App\\Expenses\\ExpenseService\:\:receipt\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Expenses/ExpenseService.php
+
+		-
+			message: '#^Method App\\Expenses\\ExpenseService\:\:recurrence\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Expenses/ExpenseService.php
+
+		-
+			message: '#^Method App\\Expenses\\ExpenseService\:\:uploadReceipt\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Expenses/ExpenseService.php
+
+		-
+			message: '#^Method App\\GroupSessions\\GroupSessionRepository\:\:activeCounts\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/GroupSessions/GroupSessionRepository.php
+
+		-
+			message: '#^Method App\\GroupSessions\\GroupSessionRepository\:\:findForUpdate\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/GroupSessions/GroupSessionRepository.php
+
+		-
+			message: '#^Method App\\GroupSessions\\GroupSessionRepository\:\:search\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/GroupSessions/GroupSessionRepository.php
+
+		-
+			message: '#^Method App\\GroupSessions\\GroupSessionRepository\:\:upcoming\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/GroupSessions/GroupSessionRepository.php
+
+		-
+			message: '#^Method App\\Inventory\\InventoryRepository\:\:lowStockOf\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Inventory/InventoryRepository.php
+
+		-
+			message: '#^Method App\\Inventory\\InventoryRepository\:\:pendingConsumptionIds\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Inventory/InventoryRepository.php
+
+		-
+			message: '#^Method App\\Inventory\\ProductService\:\:delete\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Inventory/ProductService.php
+
+		-
+			message: '#^Method App\\Inventory\\ProductService\:\:sell\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Inventory/ProductService.php
+
+		-
+			message: '#^Method App\\Inventory\\PurchasingService\:\:deleteSupplier\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Inventory/PurchasingService.php
+
+		-
+			message: '#^Method App\\Inventory\\PurchasingService\:\:saveSupplier\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Inventory/PurchasingService.php
+
+		-
+			message: '#^Method App\\Inventory\\PurchasingService\:\:suggestions\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Inventory/PurchasingService.php
+
+		-
+			message: '#^Method App\\Inventory\\ServiceRecipes\:\:cost\(\) has parameter \$m with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Inventory/ServiceRecipes.php
+
+		-
+			message: '#^Method App\\Inventory\\ServiceRecipes\:\:replace\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Inventory/ServiceRecipes.php
+
+		-
+			message: '#^Method App\\Inventory\\ServiceRecipes\:\:units\(\) has parameter \$m with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Inventory/ServiceRecipes.php
+
+		-
+			message: '#^Method App\\Invoicing\\BillingoClient\:\:cancel\(\) has parameter \$business with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Invoicing/BillingoClient.php
+
+		-
+			message: '#^Method App\\Invoicing\\BillingoClient\:\:cancel\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Invoicing/BillingoClient.php
+
+		-
+			message: '#^Method App\\Invoicing\\BillingoClient\:\:publicUrl\(\) has parameter \$business with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Invoicing/BillingoClient.php
+
+		-
+			message: '#^Parameter \#1 \$array of function array_walk_recursive is passed by reference, so it expects variables only\.$#'
+			identifier: argument.byRef
+			count: 1
+			path: src/Invoicing/BillingoClient.php
+
+		-
+			message: '#^Method App\\Invoicing\\DocumentService\:\:appointmentInvoicePdf\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Invoicing/DocumentService.php
+
+		-
+			message: '#^Method App\\Invoicing\\InvoiceService\:\:appointmentBusiness\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: src/Invoicing/InvoiceService.php
+
+		-
+			message: '#^Method App\\Invoicing\\InvoiceService\:\:billingoBlocks\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Invoicing/InvoiceService.php
+
+		-
+			message: '#^Method App\\Invoicing\\InvoiceService\:\:issue\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Invoicing/InvoiceService.php
+
+		-
+			message: '#^Method App\\Invoicing\\InvoiceService\:\:issueForAppointment\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Invoicing/InvoiceService.php
+
+		-
+			message: '#^Method App\\Invoicing\\InvoiceService\:\:markUnpaid\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Invoicing/InvoiceService.php
+
+		-
+			message: '#^Method App\\Invoicing\\InvoiceService\:\:remind\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Invoicing/InvoiceService.php
+
+		-
+			message: '#^Method App\\Invoicing\\InvoicingRepository\:\:business\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Invoicing/InvoicingRepository.php
+
+		-
+			message: '#^Method App\\Invoicing\\InvoicingRepository\:\:resolveCustomer\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Invoicing/InvoicingRepository.php
+
+		-
+			message: '#^Method App\\Invoicing\\InvoicingService\:\:business\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Invoicing/InvoicingService.php
+
+		-
+			message: '#^Method App\\Invoicing\\InvoicingService\:\:cancelAppointmentInvoice\(\) has parameter \$invoice with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Invoicing/InvoicingService.php
+
+		-
+			message: '#^Method App\\Invoicing\\InvoicingService\:\:cancelPassDocument\(\) has parameter \$pass with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Invoicing/InvoicingService.php
+
+		-
+			message: '#^Method App\\Invoicing\\InvoicingService\:\:cancelSaleDocument\(\) has parameter \$sale with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Invoicing/InvoicingService.php
+
+		-
+			message: '#^Method App\\Invoicing\\InvoicingService\:\:isReady\(\) has parameter \$business with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Invoicing/InvoicingService.php
+
+		-
+			message: '#^Method App\\Invoicing\\InvoicingService\:\:passInvoicedOnRedemption\(\) has parameter \$business with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Invoicing/InvoicingService.php
+
+		-
+			message: '#^Method App\\Invoicing\\InvoicingService\:\:passInvoicedOnRedemption\(\) has parameter \$type with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Invoicing/InvoicingService.php
+
+		-
+			message: '#^Method App\\Invoicing\\InvoicingService\:\:providerConfigured\(\) has parameter \$business with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Invoicing/InvoicingService.php
+
+		-
+			message: '#^Method App\\Invoicing\\InvoicingService\:\:providerName\(\) has parameter \$business with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Invoicing/InvoicingService.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between string and false will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: src/Invoicing/SzamlazzHuClient.php
+
+		-
+			message: '#^Method App\\Loyalty\\LoyaltyRepository\:\:leaderboard\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Loyalty/LoyaltyRepository.php
+
+		-
+			message: '#^Method App\\Loyalty\\LoyaltyRepository\:\:pendingAwardIds\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Loyalty/LoyaltyRepository.php
+
+		-
+			message: '#^Method App\\Loyalty\\LoyaltyService\:\:redeem\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Loyalty/LoyaltyService.php
+
+		-
+			message: '#^Call to function is_int\(\) with int will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Offering/ServiceAddonCatalog.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<int\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: src/Offering/ServiceAddonCatalog.php
+
+		-
+			message: '#^Method App\\Offering\\ServiceRepository\:\:appointmentCounts\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Offering/ServiceRepository.php
+
+		-
+			message: '#^Method App\\Offering\\ServiceRepository\:\:idsInBusiness\(\) has parameter \$ids with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Offering/ServiceRepository.php
+
+		-
+			message: '#^Method App\\Offering\\ServiceRepository\:\:idsInBusiness\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Offering/ServiceRepository.php
+
+		-
+			message: '#^Method App\\Passes\\PassRedemption\:\:find\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Passes/PassRedemption.php
+
+		-
+			message: '#^Method App\\Passes\\PassRepository\:\:findByCodeForUpdate\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Passes/PassRepository.php
+
+		-
+			message: '#^Method App\\Passes\\PassRepository\:\:sold\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Passes/PassRepository.php
+
+		-
+			message: '#^Method App\\Passes\\PassSales\:\:voucherUrl\(\) has parameter \$pass with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Passes/PassSales.php
+
+		-
+			message: '#^Method App\\Passes\\PassTypeService\:\:sold\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Passes/PassTypeService.php
+
+		-
+			message: '#^Method App\\Passes\\PassTypeService\:\:toggle\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Passes/PassTypeService.php
+
+		-
+			message: '#^Method App\\Passes\\PublicPassService\:\:isSessionPaid\(\) has parameter \$pass with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Passes/PublicPassService.php
+
+		-
+			message: '#^Method App\\Payments\\PaymentConfirmation\:\:issueInvoice\(\) has parameter \$appointment with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Payments/PaymentConfirmation.php
+
+		-
+			message: '#^Method App\\Payments\\PaymentConfirmation\:\:markAppointmentPaid\(\) has parameter \$session with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Payments/PaymentConfirmation.php
+
+		-
+			message: '#^Property App\\Payments\\PaymentConfirmation\:\:\$logger is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: src/Payments/PaymentConfirmation.php
+
+		-
+			message: '#^Method App\\Payments\\PaymentSettingsService\:\:canAccept\(\) has parameter \$row with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Payments/PaymentSettingsService.php
+
+		-
+			message: '#^Method App\\Payments\\PaymentSettingsService\:\:dashboardLink\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Payments/PaymentSettingsService.php
+
+		-
+			message: '#^Method App\\Payments\\StripeBilling\:\:activeSubscription\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Payments/StripeBilling.php
+
+		-
+			message: '#^Method App\\Payments\\StripeBilling\:\:createBillingPortalSession\(\) has parameter \$business with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Payments/StripeBilling.php
+
+		-
+			message: '#^Method App\\Payments\\StripeBilling\:\:createBillingPortalSession\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Payments/StripeBilling.php
+
+		-
+			message: '#^Method App\\Payments\\StripeBilling\:\:getOrCreateCustomer\(\) has parameter \$business with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Payments/StripeBilling.php
+
+		-
+			message: '#^Method App\\Payments\\StripeBilling\:\:retrieveSubscriptionCheckoutSession\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Payments/StripeBilling.php
+
+		-
+			message: '#^Method App\\Payments\\StripeClient\:\:getRaw\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Payments/StripeClient.php
+
+		-
+			message: '#^Method App\\Payments\\StripeConnect\:\:createExpressDashboardLink\(\) has parameter \$business with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Payments/StripeConnect.php
+
+		-
+			message: '#^Method App\\Payments\\StripeConnect\:\:createExpressDashboardLink\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Payments/StripeConnect.php
+
+		-
+			message: '#^Method App\\Payments\\StripeConnect\:\:createOnboardingLink\(\) has parameter \$business with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Payments/StripeConnect.php
+
+		-
+			message: '#^Method App\\Payments\\StripeConnect\:\:createOnboardingLink\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Payments/StripeConnect.php
+
+		-
+			message: '#^Method App\\Payments\\StripeConnect\:\:getOrCreateAccount\(\) has parameter \$business with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Payments/StripeConnect.php
+
+		-
+			message: '#^Method App\\Payments\\StripeConnect\:\:syncAccountStatus\(\) has parameter \$business with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Payments/StripeConnect.php
+
+		-
+			message: '#^Method App\\Payments\\StripePayments\:\:manageUrl\(\) has parameter \$appointment with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Payments/StripePayments.php
+
+		-
+			message: '#^Method App\\Payments\\StripePayments\:\:retrieveCheckoutSession\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Payments/StripePayments.php
+
+		-
+			message: '#^Method App\\Payments\\StripePayments\:\:retrievePaymentIntent\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Payments/StripePayments.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between mixed~\(0\|0\.0\|''''\|''0''\|array\{\}\|false\|null\) and '''' will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: src/Payments/StripePayments.php
+
+		-
+			message: '#^Method App\\Payments\\StripeWebhookService\:\:checkoutSessionCompleted\(\) has parameter \$session with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Payments/StripeWebhookService.php
+
+		-
+			message: '#^Method App\\Payments\\StripeWebhookService\:\:connectAccountUpdated\(\) has parameter \$account with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Payments/StripeWebhookService.php
+
+		-
+			message: '#^Method App\\Payments\\SubscriptionService\:\:checkout\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Payments/SubscriptionService.php
+
+		-
+			message: '#^Method App\\Payments\\SubscriptionService\:\:portal\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Payments/SubscriptionService.php
+
+		-
+			message: '#^Method App\\Payments\\SubscriptionService\:\:resume\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Payments/SubscriptionService.php
+
+		-
+			message: '#^Method App\\PublicBooking\\PublicBookingService\:\:depositFor\(\) has parameter \$service with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/PublicBooking/PublicBookingService.php
+
+		-
+			message: '#^Method App\\Quotes\\QuoteService\:\:convert\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Quotes/QuoteService.php
+
+		-
+			message: '#^Method App\\Register\\CashRegister\:\:amountDue\(\) has parameter \$appointment with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Register/CashRegister.php
+
+		-
+			message: '#^Method App\\Register\\CashRegister\:\:payablePrice\(\) has parameter \$a with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Register/CashRegister.php
+
+		-
+			message: '#^Property App\\Register\\CashRegister\:\:\$logger is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: src/Register/CashRegister.php
+
+		-
+			message: '#^Method App\\Register\\RegisterService\:\:day\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Register/RegisterService.php
+
+		-
+			message: '#^Method App\\Register\\RegisterService\:\:payAppointment\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Register/RegisterService.php
+
+		-
+			message: '#^Method App\\Register\\RegisterService\:\:record\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Register/RegisterService.php
+
+		-
+			message: '#^Method App\\Reports\\AccountingReportService\:\:zip\(\) has parameter \$report with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Reports/AccountingReportService.php
+
+		-
+			message: '#^Method App\\Reports\\CashflowService\:\:history\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Reports/CashflowService.php
+
+		-
+			message: '#^Method App\\Reports\\ReportsRepository\:\:closedByStatus\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Reports/ReportsRepository.php
+
+		-
+			message: '#^Method App\\Reports\\ReportsRepository\:\:liveAppointments\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Reports/ReportsRepository.php
+
+		-
+			message: '#^Method App\\Reports\\ReportsRepository\:\:passSoldByKind\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Reports/ReportsRepository.php
+
+		-
+			message: '#^Method App\\Reports\\ReportsRepository\:\:productSalesByVat\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Reports/ReportsRepository.php
+
+		-
+			message: '#^Method App\\Reports\\ReportsRepository\:\:registerIncomeByMethod\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Reports/ReportsRepository.php
+
+		-
+			message: '#^Method App\\Reviews\\ReviewRequests\:\:candidates\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Reviews/ReviewRequests.php
+
+		-
+			message: '#^Method App\\Security\\BearerTokenAuthenticator\:\:onAuthenticationFailure\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: src/Security/BearerTokenAuthenticator.php
+
+		-
+			message: '#^Method App\\Security\\BearerTokenAuthenticator\:\:supports\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: src/Security/BearerTokenAuthenticator.php
+
+		-
+			message: '#^Method App\\Staff\\Leaves\:\:cancelRequestOf\(\) has parameter \$staff with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Staff/Leaves.php
+
+		-
+			message: '#^Method App\\Staff\\Leaves\:\:cancelRequestOf\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Staff/Leaves.php
+
+		-
+			message: '#^Method App\\Staff\\Leaves\:\:list\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Staff/Leaves.php
+
+		-
+			message: '#^Method App\\Staff\\Leaves\:\:requestAsStaff\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Staff/Leaves.php
+
+		-
+			message: '#^Method App\\Staff\\Leaves\:\:requestsOfStaff\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Staff/Leaves.php
+
+		-
+			message: '#^Method App\\Staff\\StaffCatalog\:\:delete\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Staff/StaffCatalog.php
+
+		-
+			message: '#^Method App\\Staff\\StaffCatalog\:\:invite\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Staff/StaffCatalog.php
+
+		-
+			message: '#^Method App\\Staff\\StaffCatalog\:\:revokeAccess\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Staff/StaffCatalog.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<App\\Dto\\Request\\StaffHourRow\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: src/Staff/StaffCatalog.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<int\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: src/Staff/StaffCatalog.php
+
+		-
+			message: '#^Method App\\Staff\\StaffRepository\:\:serviceIds\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Staff/StaffRepository.php
+
+		-
+			message: '#^Method App\\Staff\\StaffRepository\:\:syncServices\(\) has parameter \$serviceIds with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Staff/StaffRepository.php
+
+		-
+			message: '#^Method App\\StaffPortal\\StaffPortalService\:\:present\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/StaffPortal/StaffPortalService.php
+
+		-
+			message: '#^Method App\\StaffPortal\\StaffPortalService\:\:regenerateCalendarToken\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/StaffPortal/StaffPortalService.php
+
+		-
+			message: '#^Method App\\StaffPortal\\StaffPortalService\:\:staff\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/StaffPortal/StaffPortalService.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<string\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: src/StaffPortal/StaffPortalService.php
+
+		-
+			message: '#^Method App\\Subscription\\Plans\:\:subscription\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Subscription/Plans.php
+
+		-
+			message: '#^Method App\\Subscription\\Plans\:\:trialDaysLeft\(\) has parameter \$subscription with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Subscription/Plans.php
+
+		-
+			message: '#^Method App\\Timesheet\\TimesheetRepository\:\:staleUnnotified\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Timesheet/TimesheetRepository.php
+
+		-
+			message: '#^Expression on left side of \?\? is always null\.$#'
+			identifier: nullCoalesce.expr
+			count: 1
+			path: src/Timesheet/TimesheetService.php
+
+		-
+			message: '#^Method App\\Timesheet\\TimesheetService\:\:bookExpenses\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Timesheet/TimesheetService.php
+
+		-
+			message: '#^Method App\\Timesheet\\TimesheetService\:\:clockInSelf\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Timesheet/TimesheetService.php
+
+		-
+			message: '#^Method App\\Timesheet\\TimesheetService\:\:clockState\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Timesheet/TimesheetService.php
+
+		-
+			message: '#^Method App\\Timesheet\\TimesheetService\:\:export\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Timesheet/TimesheetService.php
+
+		-
+			message: '#^Method App\\Timesheet\\TimesheetService\:\:monthlySummary\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Timesheet/TimesheetService.php
+
+		-
+			message: '#^Offset ''closed_by'' does not exist on array\{\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: src/Timesheet/TimesheetService.php
+
+		-
+			message: '#^Offset ''id'' does not exist on array\{\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: src/Timesheet/TimesheetService.php
+
+		-
+			message: '#^Method App\\Waitlist\\WaitlistRepository\:\:findActive\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Waitlist/WaitlistRepository.php
