@@ -20,8 +20,17 @@ declare module 'vue-router' {
 export const router = createRouter({
   history: createWebHistory(),
   routes: [
-    // A kezdőoldal (landing) a 6. fázisban jön; addig belépés vagy a saját kezdőoldal.
-    { path: '/', redirect: () => (useAuthStore().user ? useAuthStore().homePath : '/login') },
+    // Kezdőoldal vendégeknek; a belépett felhasználó a saját kezdőlapjára kerül.
+    {
+      path: '/',
+      component: () => import('@/pages/Landing.vue'),
+      meta: { title: 'Időpontfoglalás és vállalkozásirányítás' },
+      beforeEnter: () => (useAuthStore().user ? useAuthStore().homePath : true),
+    },
+    { path: '/aszf', component: () => import('@/pages/legal/Aszf.vue'), meta: { title: 'Általános Szerződési Feltételek' } },
+    { path: '/adatkezeles', component: () => import('@/pages/legal/Privacy.vue'), meta: { title: 'Adatkezelési tájékoztató' } },
+    { path: '/suti', component: () => import('@/pages/legal/Cookies.vue'), meta: { title: 'Süti-tájékoztató' } },
+    { path: '/impresszum', component: () => import('@/pages/legal/Impressum.vue'), meta: { title: 'Impresszum' } },
     {
       path: '/',
       component: () => import('@/layouts/AuthLayout.vue'),
