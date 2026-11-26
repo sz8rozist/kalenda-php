@@ -118,6 +118,7 @@ export const router = createRouter({
         { path: 'quotes', component: () => import('@/pages/business/finance/Quotes.vue'), meta: { title: 'Árajánlatok' } },
         { path: 'invoices', component: () => import('@/pages/business/finance/Invoices.vue'), meta: { title: 'Számlák' } },
         { path: 'invoicing', component: () => import('@/pages/business/finance/InvoicingSettings.vue'), meta: { title: 'Számlázási beállítások' } },
+        { path: 'reports/payouts', component: () => import('@/pages/business/finance/Payouts.vue'), meta: { title: 'Stripe-kifizetések' } },
         { path: 'reports/cashflow', component: () => import('@/pages/business/finance/Cashflow.vue'), meta: { title: 'Cash-flow' } },
         { path: 'reports/accounting', component: () => import('@/pages/business/finance/AccountingReport.vue'), meta: { title: 'Könyvelői riport' } },
         { path: 'activity-log', component: () => import('@/pages/business/ActivityLog.vue'), meta: { title: 'Tevékenységnapló' } },

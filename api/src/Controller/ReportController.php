@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Http\ApiException;
+use App\Payments\PayoutService;
 use App\Reports\ReportService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -15,8 +17,20 @@ use Symfony\Component\Routing\Attribute\Route;
 #[Route('/api/v1/businesses/{business}/reports', requirements: ['business' => '\d+'])]
 final class ReportController extends AbstractController
 {
-    public function __construct(private readonly ReportService $service)
+    public function __construct(private readonly ReportService $service, private readonly PayoutService $payouts)
     {
+    }
+
+    /** A bankszámlára érkezett Stripe-utalások, tételesen a foglalásokhoz / bérletekhez párosítva. A `payout` a részletezett kifizetés. */
+    #[Route('/payouts', methods: ['GET'])]
+    public function payouts(int $business, Request $request): JsonResponse
+    {
+        $payout = $request->query->get('payout');
+        if ($payout !== null && mb_strlen((string) $payout) > 100) {
+            throw ApiException::field('payout', 'A mező mérete legfeljebb 100 karakter lehet.');
+        }
+
+        return new JsonResponse($this->payouts->overview($business, $payout === null || $payout === '' ? null : (string) $payout));
     }
 
     /** ?month=ÉÉÉÉ-HH; alapértelmezés az előző (lezárt) hónap. */
