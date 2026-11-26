@@ -11,6 +11,8 @@ use App\Dto\Request\RegisterRecordPaymentRequest;
 use App\Dto\Request\RegisterReopenRequest;
 use App\Http\ApiDates;
 use App\Http\ApiException;
+use App\Invoicing\InvoiceProviderException;
+use App\Invoicing\InvoicingService;
 use App\Security\CurrentUser;
 use App\Subscription\Plans;
 use Psr\Clock\ClockInterface;
@@ -28,6 +30,7 @@ final class RegisterService
         private readonly Plans $plans,
         private readonly CurrentUser $currentUser,
         private readonly ClockInterface $clock,
+        private readonly InvoicingService $invoicing,
     ) {
     }
 
@@ -61,8 +64,7 @@ final class RegisterService
                 'id' => (int) $c['id'], 'date' => $c['date'], 'counted_cash_huf' => (int) $c['counted_cash_huf'],
                 'difference_huf' => (int) $c['difference_huf'], 'totals' => $this->totals($c),
             ], $this->repo->recentClosures($businessId, 10)),
-            // Bizonylat-kiállítás: a számlázás fázisában kapcsolódik be.
-            'invoicing_ready' => false,
+            'invoicing_ready' => $this->invoicing->isReady($this->invoicing->business($businessId) ?? []),
             'vat_codes' => self::VAT_CODES,
             'default_vat' => (string) ($this->repo->businessSettings($businessId)['billingo_vat'] ?? '') ?: 'AAM',
         ];
@@ -86,8 +88,8 @@ final class RegisterService
         if ($date !== null && $date > $today) {
             throw ApiException::field('date', 'A dátum nem lehet jövőbeli.');
         }
-        if ($request->issueDocument === true) {
-            throw ApiException::field('issue_document', 'A bizonylat-kiállítás (számlázás) még nem érhető el.');
+        if ($request->issueDocument === true && trim((string) $request->customerName) === '') {
+            throw ApiException::field('customer_name', 'A mező megadása kötelező.');
         }
         $kind = (string) $request->kind;
         // Befizetés / kivét mindig készpénz – a kassza fiókjáról szól.
@@ -95,12 +97,23 @@ final class RegisterService
         // Múltbeli napra (utólagos rögzítés) a nap végére, ma a mostani időre.
         $paidAt = $date === null || $date === $today ? $this->clock->now()->format('Y-m-d H:i:s') : $date . ' 23:59:00';
 
+        // A zárt napot a bizonylat kiállítása ELŐTT ellenőrizzük – különben kimenne egy bizonylat egy tételhez, ami nem rögzíthető.
+        $this->register->ensureDayOpen($businessId, substr($paidAt, 0, 10));
+        $document = null;
+        if ($kind === 'income' && $request->issueDocument === true) {
+            try {
+                $document = $this->invoicing->issueOtherIncome($businessId, (string) $request->customerName, $request->customerEmail, $request->description ?? 'Egyéb bevétel', (int) $request->amountHuf, $request->vat, $method);
+            } catch (InvoiceProviderException $e) {
+                throw new ApiException(502, 'A bizonylat kiállítása nem sikerült, a tétel nem lett rögzítve: ' . $e->getMessage());
+            }
+        }
         $payment = $this->register->record([
             'business_id' => $businessId, 'kind' => $kind, 'method' => $method, 'amount_huf' => $request->amountHuf,
+            'standalone_invoice_id' => $document['id'] ?? null,
             'description' => $request->description, 'recorded_by' => $this->currentUser->user()->getId(), 'paid_at' => $paidAt,
         ]);
 
-        return ['payment' => $this->payment($payment, false), 'document' => null];
+        return ['payment' => $this->payment($payment, false), 'document' => $document === null ? null : ['id' => (int) $document['id'], 'number' => $document['number'], 'kind' => $document['kind']]];
     }
 
     /** @return array<string, mixed> */

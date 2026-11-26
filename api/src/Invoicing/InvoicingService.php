@@ -1,0 +1,339 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Invoicing;
+
+use App\Business\BusinessNotifications;
+use App\Mail\EmailFormat;
+use App\Subscription\Plans;
+use Doctrine\DBAL\Connection;
+use Psr\Clock\ClockInterface;
+use Psr\Log\LoggerInterface;
+
+/**
+ * Egyetlen belépési pont a számla / nyugta-kiállításhoz: ezen megy át MINDEN hívó – a fizetéskor automatikusan induló bizonylatok
+ * és a vállalkozó kézi gombjai is. Itt él a sztornó és a PDF-letöltés. Átmeneti: csak a Billingo támogatott (a Számlázz.hu, a
+ * bérlet- és termékeladás-bizonylat, a NAV-állapot és a kintlévőség-emlékeztető a következő körben jön).
+ */
+final class InvoicingService
+{
+    public function __construct(
+        private readonly InvoicingRepository $repo,
+        private readonly BillingoClient $billingo,
+        private readonly BusinessNotifications $notifications,
+        private readonly Plans $plans,
+        private readonly Connection $db,
+        private readonly ClockInterface $clock,
+        private readonly LoggerInterface $logger,
+    ) {
+    }
+
+    /** A vállalkozás sora a visszafejtett számlázó-kulcsokkal (csak szerver-oldali használatra). @return array<string, mixed>|null */
+    public function business(int $businessId): ?array
+    {
+        return $this->repo->business($businessId);
+    }
+
+    /** Be van-e kapcsolva, benne van-e a csomagban, és be van-e állítva a szolgáltató. @param array<string, mixed> $business */
+    public function isReady(array $business): bool
+    {
+        return (bool) $business['billingo_enabled'] && $this->plans->hasFeature((int) $business['id'], 'own_invoicing') && self::providerConfigured($business);
+    }
+
+    /**
+     * Automatikus bizonylatolás: a számlázás kész, a vállalkozás nem kézi módot választott, és az online fizetés be van kapcsolva.
+     *
+     * @param array<string, mixed> $business
+     */
+    public function isAuto(array $business): bool
+    {
+        return (bool) $business['online_payments_enabled'] && $business['invoice_mode'] !== 'manual' && $this->isReady($business);
+    }
+
+    /** @param array<string, mixed> $business */
+    public static function providerConfigured(array $business): bool
+    {
+        // Csak a Billingo támogatott: a Számlázz.hu-t választó vállalkozásnál a számlázás „nincs kész”.
+        return ($business['invoice_provider'] ?? 'billingo') === 'billingo' && ($business['billingo_api_key'] ?? '') !== '' && (int) ($business['billingo_block_id'] ?? 0) !== 0;
+    }
+
+    /**
+     * Mennyiről kell még bizonylat. Bérletes foglalásnál az alapszolgáltatásról a bérlet vásárlásakor már készült bizonylat,
+     * itt csak a kiegészítők ára.
+     *
+     * @param array<string, mixed> $appointment
+     */
+    public function remainingInvoiceableAmount(array $appointment): int
+    {
+        $invoiceable = $appointment['customer_pass_id'] !== null ? (int) ($appointment['addons_price_huf'] ?? 0) : (int) ($appointment['total_price_huf'] ?? 0);
+
+        return max(0, $invoiceable - $this->repo->activeSum((int) $appointment['id']));
+    }
+
+    /**
+     * Bizonylat egy foglaláshoz a MOST elszámolandó összegről – a foglaláskor fizetett előleg, VAGY a helyszínen kiegyenlített
+     * hátralék: mindkettőről KÜLÖN bizonylat megy ki. Azt, hogy előleg (van még hátralék) vagy végleges, a foglaláson eddig
+     * kiállított (nem sztornózott) bizonylatok összege dönti el. Foglalásonként zárolva fut.
+     *
+     * @param ?string $kind receipt / invoice – kézi kiállításnál a tulajdonos választhat; null = a vállalkozás bizonylattípusa
+     *
+     * @return array<string, mixed>|null null, ha nincs beállítva / nincs mit számlázni (ez NEM hiba) – külső API-hibánál kivétel
+     */
+    public function issueForAppointment(int $appointmentId, int $requestedAmount, string $paymentMethod, ?int $paymentId, ?string $kind = null): ?array
+    {
+        return $this->db->transactional(function () use ($appointmentId, $requestedAmount, $paymentMethod, $paymentId, $kind): ?array {
+            $appointment = $this->db->fetchAssociative('SELECT * FROM appointments WHERE id = ? FOR UPDATE', [$appointmentId]);
+            $business = $appointment === false ? null : $this->repo->business((int) $appointment['business_id']);
+            if ($appointment === false || $business === null || !$this->isReady($business) || $requestedAmount <= 0) {
+                return null;
+            }
+            $customer = $appointment['customer_id'] === null ? null : $this->repo->customer((int) $appointment['customer_id']);
+            if ($customer === null) {
+                $this->logger->warning('Számlázás: foglaláshoz nincs vevő, bizonylat kihagyva (foglalás #{id}).', ['id' => $appointmentId]);
+
+                return null;
+            }
+            if ($paymentId !== null && $this->repo->existsActiveForPayment($appointmentId, $paymentId)) {
+                return null;
+            }
+            $remaining = $this->remainingInvoiceableAmount($appointment);
+            if ($remaining <= 0) {
+                return null;
+            }
+            $amount = min($requestedAmount, $remaining);
+            $deposit = $amount < $remaining;
+            $receipt = in_array($kind, ['receipt', 'invoice'], true) ? $kind === 'receipt' : $business['document_type'] === 'receipt';
+            $earlier = $this->repo->activeForAppointment($appointmentId);
+            $hadEarlier = array_sum(array_map(static fn (array $i) => (int) $i['amount_huf'], $earlier)) > 0;
+            $role = $deposit ? 'deposit' : ($hadEarlier ? 'final' : 'full');
+            $advances = !$receipt && $role === 'final'
+                ? array_values(array_filter($earlier, static fn (array $i) => $i['role'] === 'deposit' && $i['kind'] === 'invoice' && $i['provider'] === 'billingo'))
+                : [];
+            $advanceIds = array_values(array_filter(array_map(static fn (array $i) => $i['external_id'] === null ? null : (int) $i['external_id'], $advances)));
+            $finalOfAdvance = !$deposit && $advanceIds !== [];
+            $service = $appointment['service_id'] === null ? null : $this->repo->serviceName((int) $appointment['service_id']);
+            $itemName = ($service ?? 'Szolgáltatás') . ' (' . (new \DateTimeImmutable($appointment['starts_at']))->format('Y.m.d. H:i') . ')'
+                . ($deposit ? ' – előleg' : (!$finalOfAdvance && $hadEarlier ? ' – hátralék' : ''));
+
+            $result = $this->create($business, $receipt ? 'receipt' : 'invoice', $customer, [[
+                'name' => $itemName, 'quantity' => 1, 'gross_unit_price_huf' => $finalOfAdvance ? (int) ($appointment['total_price_huf'] ?? 0) : $amount, 'unit' => 'alkalom', 'vat' => null,
+            ]], $paymentMethod, $deposit, $advanceIds);
+
+            $stamp = $this->stamp();
+            $id = $this->repo->insertAppointmentInvoice([
+                'appointment_id' => $appointmentId, 'payment_id' => $paymentId, 'kind' => $receipt ? 'receipt' : 'invoice', 'role' => $role,
+                'payment_method' => $paymentMethod, 'amount_huf' => $amount, 'provider' => 'billingo',
+                'external_id' => $result['document_id'], 'number' => $result['number'] === '' ? null : $result['number'],
+            ], $stamp);
+            $this->db->update('appointments', [
+                'billingo_document_id' => $result['document_id'], 'billingo_invoice_number' => $result['number'] === '' ? null : $result['number'], 'updated_at' => $stamp,
+            ], ['id' => $appointmentId]);
+
+            $label = $receipt ? 'Nyugta' : ($role === 'deposit' ? 'Előlegszámla' : ($role === 'final' && $advances !== [] ? 'Végszámla' : 'Számla'));
+            $this->notifications->notify(
+                (int) $business['id'],
+                'invoice_issued',
+                $label . ' kiállítva' . ($result['number'] !== '' ? ' (' . $result['number'] . ')' : '') . ' – ' . $customer['name'] . ', ' . EmailFormat::number($amount) . ' Ft',
+                '/business/' . $business['id'] . '/appointments/' . $appointmentId,
+            );
+
+            return $this->repo->findAppointmentInvoice($id);
+        });
+    }
+
+    /**
+     * Szabad (foglaláshoz nem kötött) számla vagy nyugta – a vállalkozó állítja össze a tételeket. EXPLICIT felhasználói akció,
+     * ezért hibát dob, ha a számlázás nincs beállítva.
+     *
+     * @param array<string, mixed>       $business
+     * @param array<string, mixed>       $customer
+     * @param list<array<string, mixed>> $items    name, qty, unit_price_huf, vat
+     * @param ?string                    $paidWith már kifizetett tétel fizetési módja
+     *
+     * @return array<string, mixed>
+     */
+    public function issueStandalone(array $business, array $customer, array $items, int $totalHuf, ?string $paidWith, ?int $dueDays = null): array
+    {
+        if (!$this->isReady($business)) {
+            throw new InvoiceProviderException('A számlázás nincs beállítva ennél a vállalkozásnál.');
+        }
+        $receipt = $business['document_type'] === 'receipt';
+        $now = $this->clock->now();
+        $paid = $paidWith !== null || $receipt;
+        $result = $this->create($business, $receipt ? 'receipt' : 'invoice', $customer, array_map(static fn (array $i) => [
+            'name' => $i['name'], 'quantity' => $i['qty'], 'gross_unit_price_huf' => $i['unit_price_huf'], 'unit' => 'db', 'vat' => $i['vat'] ?? null,
+        ], $items), $paid ? ($paidWith ?? 'cash') : null, false, []);
+
+        $terms = (int) ($business['payment_terms_days'] ?? 0);
+        $id = $this->repo->insertStandalone([
+            'business_id' => $business['id'], 'customer_id' => $customer['id'], 'items' => json_encode($items, JSON_UNESCAPED_UNICODE), 'total_huf' => $totalHuf,
+            'provider' => 'billingo', 'external_id' => (string) $result['document_id'], 'number' => $result['number'] === '' ? null : $result['number'],
+            'kind' => $receipt ? 'receipt' : 'invoice', 'issued_at' => $now->format('Y-m-d H:i:s'),
+            'paid_at' => $paid ? $now->format('Y-m-d H:i:s') : null, 'payment_method' => $paid ? $paidWith : null,
+            // Kintlévőség: a nyugtát a helyszínen fizetik, a számlának alapértelmezett fizetési határideje van.
+            'due_date' => $paid ? null : $now->modify('+' . ($dueDays ?? ($terms === 0 ? 8 : $terms)) . ' days')->format('Y-m-d'),
+        ], $this->stamp());
+        $this->notifications->notify(
+            (int) $business['id'],
+            'invoice_issued',
+            ($receipt ? 'Nyugta' : 'Számla') . ' kiállítva' . ($result['number'] !== '' ? ' (' . $result['number'] . ')' : '') . ' – ' . $customer['name'] . ', ' . EmailFormat::number($totalHuf) . ' Ft',
+            '/business/' . $business['id'] . '/invoices',
+        );
+
+        return $this->repo->findStandalone((int) $business['id'], $id) ?? [];
+    }
+
+    /**
+     * Egy pénztári tételhez tartozó bizonylat(ok) sztornózása (a tétel törlésekor). Igaz, ha volt mit sztornózni.
+     *
+     * @param array<string, mixed> $payment
+     */
+    public function cancelDocumentsForPayment(array $payment, ?string $reason = null): bool
+    {
+        $cancelled = false;
+        if ($payment['appointment_id'] !== null) {
+            foreach ($this->repo->activeForAppointment((int) $payment['appointment_id']) as $invoice) {
+                if ($invoice['payment_id'] !== null && (int) $invoice['payment_id'] === (int) $payment['id']) {
+                    $this->cancelAppointmentInvoice($invoice, $reason);
+                    $cancelled = true;
+                }
+            }
+        }
+        if ($payment['standalone_invoice_id'] !== null) {
+            $invoice = $this->repo->findStandalone((int) $payment['business_id'], (int) $payment['standalone_invoice_id']);
+            if ($invoice !== null && $invoice['cancelled_at'] === null) {
+                $this->cancelStandalone($invoice, $reason);
+                $cancelled = true;
+            }
+        }
+
+        return $cancelled;
+    }
+
+    /**
+     * „Egyéb bevétel bizonylattal” a Pénztárból: egy tételes, már kifizetett önálló bizonylat.
+     *
+     * @return array<string, mixed>
+     */
+    public function issueOtherIncome(int $businessId, string $customerName, ?string $customerEmail, string $description, int $amountHuf, ?string $vat, string $method): array
+    {
+        $business = $this->repo->business($businessId) ?? throw new InvoiceProviderException('A vállalkozás nem található.');
+        $customer = $this->repo->resolveCustomer(trim($customerName) === '' ? 'Magánszemély' : $customerName, $customerEmail, $this->stamp());
+
+        return $this->issueStandalone($business, $customer, [['name' => $description, 'qty' => 1.0, 'unit_price_huf' => $amountHuf, 'vat' => $vat]], $amountHuf, $method);
+    }
+
+    /** Foglalás-bizonylat sztornózása. Már sztornózottnál nem csinál semmit. @param array<string, mixed> $invoice */
+    public function cancelAppointmentInvoice(array $invoice, ?string $reason = null): void
+    {
+        if ($invoice['cancelled_at'] !== null) {
+            return;
+        }
+        $appointment = $this->db->fetchAssociative('SELECT * FROM appointments WHERE id = ?', [$invoice['appointment_id']]);
+        $business = $appointment === false ? null : $this->repo->business((int) $appointment['business_id']);
+        if ($business === null) {
+            throw new InvoiceProviderException('A foglalás vállalkozása nem található.');
+        }
+        $result = $this->cancelWithProvider($business, $invoice['external_id'] === null ? null : (int) $invoice['external_id']);
+        $this->repo->updateAppointmentInvoice((int) $invoice['id'], ['cancelled_at' => $this->stamp(), 'cancel_number' => $result['number'] === '' ? null : $result['number']], $this->stamp());
+        $this->notifyCancelled((int) $business['id'], $invoice['number'], $reason, '/business/' . $business['id'] . '/appointments/' . $invoice['appointment_id']);
+    }
+
+    /** A foglalás összes érvényes bizonylatának sztornózása (visszatérítés). A végszámlát az előlegszámla ELŐTT. */
+    public function cancelAllForAppointment(int $appointmentId, ?string $reason = null): int
+    {
+        $invoices = $this->repo->activeForAppointment($appointmentId);
+        usort($invoices, static fn (array $a, array $b) => ($a['role'] === 'deposit' ? 1 : 0) <=> ($b['role'] === 'deposit' ? 1 : 0));
+        foreach ($invoices as $invoice) {
+            $this->cancelAppointmentInvoice($invoice, $reason);
+        }
+
+        return count($invoices);
+    }
+
+    /** @param array<string, mixed> $invoice */
+    public function cancelStandalone(array $invoice, ?string $reason = null): void
+    {
+        if ($invoice['cancelled_at'] !== null) {
+            return;
+        }
+        $business = $this->repo->business((int) $invoice['business_id']) ?? throw new InvoiceProviderException('A vállalkozás nem található.');
+        $result = $this->cancelWithProvider($business, ctype_digit((string) $invoice['external_id']) ? (int) $invoice['external_id'] : null);
+        $this->repo->updateStandalone((int) $invoice['id'], ['cancelled_at' => $this->stamp(), 'cancel_number' => $result['number'] === '' ? null : $result['number']], $this->stamp());
+        $this->notifyCancelled((int) $business['id'], $invoice['number'], $reason, '/business/' . $business['id'] . '/invoices');
+    }
+
+    /** Bizonylat letöltése: a Billingo nyilvános linkje (átirányítunk rá). @param array<string, mixed> $invoice */
+    public function documentUrl(int $businessId, ?int $externalId): string
+    {
+        $business = $this->repo->business($businessId) ?? throw new InvoiceProviderException('A vállalkozás nem található.');
+        if (!self::providerConfigured($business)) {
+            throw new InvoiceProviderException('A bizonylatot kiállító számlázó nincs beállítva.');
+        }
+        if ($externalId === null) {
+            throw new InvoiceProviderException('A bizonylatnak nincs Billingo-azonosítója.');
+        }
+
+        return $this->billingo->publicUrl($business, $externalId);
+    }
+
+    /**
+     * @param array<string, mixed> $business
+     *
+     * @return array{document_id: ?int, number: string}
+     */
+    private function cancelWithProvider(array $business, ?int $externalId): array
+    {
+        if (!self::providerConfigured($business)) {
+            throw new InvoiceProviderException('A bizonylatot kiállító számlázó (Billingo) nincs beállítva – a sztornóhoz szükség van a kulcsára.');
+        }
+        if ($externalId === null) {
+            throw new InvoiceProviderException('A bizonylatnak nincs Billingo-azonosítója, ezért nem sztornózható automatikusan.');
+        }
+
+        return $this->billingo->cancel($business, $externalId);
+    }
+
+    /**
+     * A bizonylat kiállítása a Billingóban: a vevő (partner) megkeresése / létrehozása, majd a dokumentum.
+     *
+     * @param array<string, mixed>       $business
+     * @param array<string, mixed>       $customer
+     * @param list<array<string, mixed>> $lines
+     * @param list<int>                  $advanceIds
+     *
+     * @return array{document_id: int, number: string}
+     */
+    private function create(array $business, string $kind, array $customer, array $lines, ?string $paidWith, bool $deposit, array $advanceIds): array
+    {
+        $businessId = (int) $business['id'];
+        $profile = $this->repo->profile($businessId, (int) $customer['id']);
+        $email = ($profile['billing_email'] ?? '') !== '' ? $profile['billing_email'] : $customer['email'];
+        $document = [
+            'name' => $customer['name'], 'email' => $email, 'phone' => $customer['phone'],
+            'post_code' => $profile['billing_post_code'] ?? null, 'city' => $profile['billing_city'] ?? null,
+            'address' => $profile['billing_address'] ?? null, 'tax_number' => $profile['billing_tax_number'] ?? null,
+        ];
+        $partnerId = $this->repo->partnerId($businessId, (int) $customer['id']);
+        if ($partnerId === null) {
+            $partnerId = $this->billingo->createPartner((string) $business['billingo_api_key'], $document);
+            $this->repo->savePartnerId($businessId, (int) $customer['id'], $partnerId, $this->stamp());
+        }
+
+        return $this->billingo->create([
+            'business' => $business, 'kind' => $kind, 'customer' => $document, 'lines' => $lines, 'paid_with' => $paidWith,
+            'deposit' => $deposit, 'advance_document_ids' => $advanceIds,
+        ], $partnerId);
+    }
+
+    private function notifyCancelled(int $businessId, ?string $number, ?string $reason, string $url): void
+    {
+        $this->notifications->notify($businessId, 'invoice_cancelled', 'Bizonylat sztornózva' . ($number ? ' (' . $number . ')' : '') . ($reason ? ' – ' . $reason : ''), $url);
+    }
+
+    private function stamp(): string
+    {
+        return $this->clock->now()->format('Y-m-d H:i:s');
+    }
+}

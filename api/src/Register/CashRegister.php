@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Register;
 
 use App\Http\ApiException;
+use App\Invoicing\InvoicingService;
 use Psr\Clock\ClockInterface;
+use Psr\Log\LoggerInterface;
 
 /**
  * Mini-ERP: pénztár / napi zárás. A napi összesítő három forrásból áll: a kasszán rögzített mozgások (fizetési módonként);
@@ -21,6 +23,8 @@ final class CashRegister
     public function __construct(
         private readonly RegisterRepository $repo,
         private readonly ClockInterface $clock,
+        private readonly InvoicingService $invoicing,
+        private readonly LoggerInterface $logger,
     ) {
     }
 
@@ -63,18 +67,41 @@ final class CashRegister
             throw ApiException::field('register', 'Ennél a foglalásnál nincs helyszínen fizetendő összeg.');
         }
 
-        return $this->record([
+        $payment = $this->record([
             'business_id' => $appointment['business_id'], 'kind' => 'income', 'method' => $method, 'amount_huf' => $amount ?? $due,
             'appointment_id' => $appointment['id'], 'staff_id' => $appointment['staff_id'],
             'description' => $this->repo->serviceName((int) $appointment['service_id']), 'recorded_by' => $userId,
         ]);
+
+        // A helyszínen átvett összegről automatikusan bizonylat készül (ha a számlázás be van állítva); hiba esetén a tétel megmarad.
+        try {
+            $business = $this->invoicing->business((int) $appointment['business_id']);
+            if ($business !== null && $this->invoicing->isAuto($business)) {
+                $this->invoicing->issueForAppointment((int) $appointment['id'], (int) $payment['amount_huf'], $method, (int) $payment['id']);
+            }
+        } catch (\Throwable $e) {
+            $this->logger->error('Az automatikus bizonylat kiállítása sikertelen (foglalás {id}).', ['id' => $appointment['id'], 'exception' => $e]);
+        }
+
+        return $payment;
     }
 
     /** @param array<string, mixed> $payment */
     public function deletePayment(array $payment): ?string
     {
         $this->ensureDayOpen((int) $payment['business_id'], substr((string) $payment['paid_at'], 0, 10));
+        // Ha a tételről már bizonylat készült, azt előbb sztornózzuk – ha a sztornó nem sikerül, a tétel sem törlődik, különben a
+        // bizonylat pénz nélkül maradna érvényes.
+        $cancelled = false;
+        try {
+            $cancelled = $this->invoicing->cancelDocumentsForPayment($payment, 'törölt pénztári tétel');
+        } catch (\Throwable $e) {
+            throw ApiException::field('register', 'A tételhez tartozó bizonylat sztornója nem sikerült, ezért a tétel nem törlődött: ' . $e->getMessage());
+        }
         $this->repo->deletePayment((int) $payment['id']);
+        if ($cancelled) {
+            return 'A tételhez tartozó bizonylat sztornózva.';
+        }
         if ($payment['customer_pass_id'] !== null || $payment['product_sale_id'] !== null) {
             // Az eladás maga (bérlet / termék) megmarad.
             return 'Az eladás megmaradt – ha az eladás sem történt meg, azt külön kezeld.';

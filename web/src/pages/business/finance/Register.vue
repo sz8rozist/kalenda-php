@@ -21,7 +21,7 @@ const error = ref('')
 const countedCash = ref<number | null>(null)
 const closeNote = ref('')
 
-const entry = useForm({ kind: 'income', method: 'cash', amount_huf: null as number | null, description: '' })
+const entry = useForm({ kind: 'income', method: 'cash', amount_huf: null as number | null, description: '', issue_document: false, customer_name: '', customer_email: '', vat: '' })
 
 async function load() {
   day.value = await api<RegisterDay>(`${base}?date=${date.value}`)
@@ -50,11 +50,14 @@ async function addEntry() {
   message.value = ''
   const v = entry.values
   const ok = await entry.submit(async () => {
-    await api(`${base}/payments`, { method: 'POST', json: { kind: v.kind, method: v.method, amount_huf: v.amount_huf, description: v.description || null, date: date.value } })
+    await api(`${base}/payments`, { method: 'POST', json: { kind: v.kind, method: v.method, amount_huf: v.amount_huf, description: v.description || null, date: date.value, issue_document: v.issue_document, customer_name: v.customer_name || null, customer_email: v.customer_email || null, vat: v.vat || null } })
   })
   if (ok) {
     entry.values.amount_huf = null
     entry.values.description = ''
+    entry.values.issue_document = false
+    entry.values.customer_name = ''
+    entry.values.customer_email = ''
     await load()
   }
 }
@@ -139,6 +142,14 @@ const reopen = () => (window.confirm('Feloldod a zárást?') ? run(() => api(`${
             <FormField label="Összeg (Ft)" for="amount" :error="entry.error('amount_huf')"><input id="amount" v-model.number="entry.values.amount_huf" class="input" type="number" min="1" /></FormField>
             <FormField label="Megjegyzés" for="desc" :error="entry.error('description')"><input id="desc" v-model="entry.values.description" class="input" /></FormField>
           </div>
+          <template v-if="day.invoicing_ready && entry.values.kind === 'income'">
+            <label class="mb-3 flex items-center gap-2 text-sm"><input v-model="entry.values.issue_document" type="checkbox" class="size-[18px] accent-brand" /> Bizonylat (számla / nyugta) kiállítása</label>
+            <div v-if="entry.values.issue_document" class="grid gap-x-4 sm:grid-cols-3">
+              <FormField label="Vevő neve" for="icn" :error="entry.error('customer_name')"><input id="icn" v-model="entry.values.customer_name" class="input" /></FormField>
+              <FormField label="Vevő e-mail" for="ice" :error="entry.error('customer_email')"><input id="ice" v-model="entry.values.customer_email" class="input" type="email" /></FormField>
+              <FormField label="ÁFA" for="ivat" :error="entry.error('vat')"><select id="ivat" v-model="entry.values.vat" class="input"><option value="">Alapért. ({{ day.default_vat }})</option><option v-for="c in day.vat_codes" :key="c" :value="c">{{ c }}</option></select></FormField>
+            </div>
+          </template>
           <button type="submit" class="btn-primary" :disabled="entry.busy.value">Rögzítés</button>
         </form>
 

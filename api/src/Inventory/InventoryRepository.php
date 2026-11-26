@@ -6,6 +6,7 @@ namespace App\Inventory;
 
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
+use Symfony\Component\Uid\Uuid;
 
 /** A készlet-modul táblái: termékek, eladások, beszállítók, beszerzési rendelések, szolgáltatás-receptek, anyagfogyás (SQL csak itt). */
 final class InventoryRepository
@@ -116,7 +117,7 @@ final class InventoryRepository
 
     public function insertCustomer(string $email, string $name, string $stamp): int
     {
-        $this->db->insert('customers', ['email' => $email, 'name' => $name, 'created_at' => $stamp, 'updated_at' => $stamp]);
+        $this->db->insert('customers', ['uuid' => Uuid::v4()->toRfc4122(), 'email' => $email, 'name' => $name, 'created_at' => $stamp, 'updated_at' => $stamp]);
 
         return (int) $this->db->lastInsertId();
     }

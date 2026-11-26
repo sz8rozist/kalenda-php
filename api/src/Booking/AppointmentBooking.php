@@ -7,12 +7,14 @@ namespace App\Booking;
 use App\Dto\Request\AppointmentCreateRequest;
 use App\Http\ApiException;
 use App\Business\BusinessNotifications;
+use App\Invoicing\InvoicingService;
 use App\Offering\Rentals;
 use App\Offering\ServiceRepository;
 use App\Payments\StripePayments;
 use App\Staff\StaffRepository;
 use Doctrine\DBAL\Connection;
 use Psr\Clock\ClockInterface;
+use Psr\Log\LoggerInterface;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 /**
@@ -35,6 +37,8 @@ final class AppointmentBooking
         private readonly AppointmentMails $mails,
         private readonly StripePayments $stripePayments,
         private readonly BusinessNotifications $notifications,
+        private readonly InvoicingService $invoicing,
+        private readonly LoggerInterface $logger,
     ) {
     }
 
@@ -167,6 +171,12 @@ final class AppointmentBooking
             $refunded = $this->stripePayments->refundAppointmentPayment($appointment, $amount);
             if ($refunded) {
                 $values += ['payment_status' => 'refunded', 'refunded_at' => $this->stamp(), 'refund_amount_huf' => $amount];
+                // A visszatérített összegről szóló bizonylatok sztornója; a hiba nem akadályozza a lemondást.
+                try {
+                    $this->invoicing->cancelAllForAppointment((int) $appointment['id'], 'visszatérítés – lemondás');
+                } catch (\Throwable $e) {
+                    $this->logger->error('A foglalás bizonylatának sztornója sikertelen (foglalás {id}).', ['id' => $appointment['id'], 'exception' => $e]);
+                }
             } else {
                 // A lemondás mindenképp megtörténik, de jelezzük, hogy a visszatérítés emberi beavatkozást igényel.
                 $this->notifications->notify(

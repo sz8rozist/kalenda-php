@@ -14,6 +14,10 @@ parameters:
     app.session_lifetime_minutes: '%env(int:SESSION_LIFETIME)%'
     app.stripe_feature_enabled: '%env(bool:STRIPE_FEATURE_ENABLED)%'
     app.mail_from_address: '%env(MAIL_FROM_ADDRESS)%'
+    # A számlázó-kulcsok titkosítása a Laravel Crypt formátumában (az APP_KEY a régi rendszerével azonos kell legyen)
+    app.key: '%env(default::APP_KEY)%'
+    app.billingo_default_base: 'https://api.billingo.hu'
+    app.billingo_api_base: '%env(default:app.billingo_default_base:BILLINGO_API_BASE)%'
     app.online_payments_enabled: '%env(bool:ONLINE_PAYMENTS_ENABLED)%'
     # Stripe (az éles kulcsok csak a .env.local / szerver-környezetben; hiányuk esetén az online fizetés nem érhető el)
     app.stripe_default_base: 'https://api.stripe.com'

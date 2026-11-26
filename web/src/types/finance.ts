@@ -43,6 +43,9 @@ export interface RegisterDay {
     closure: RegisterClosure | null
   }
   recent_closures: { id: number; date: string; counted_cash_huf: number; difference_huf: number }[]
+  invoicing_ready: boolean
+  vat_codes: string[]
+  default_vat: string
 }
 
 export interface Expense {
