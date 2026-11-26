@@ -117,6 +117,7 @@ export const router = createRouter({
         { path: 'payment-settings', component: () => import('@/pages/business/finance/PaymentSettings.vue'), meta: { title: 'Online fizetés' } },
         { path: 'subscription', component: () => import('@/pages/business/Subscription.vue'), meta: { title: 'Előfizetés' } },
         { path: 'subscription/success', component: () => import('@/pages/business/Subscription.vue'), meta: { title: 'Előfizetés' } },
+        { path: 'calendar-sync', component: () => import('@/pages/business/CalendarSync.vue'), meta: { title: 'Naptár-szinkron' } },
         { path: 'quotes', component: () => import('@/pages/business/finance/Quotes.vue'), meta: { title: 'Árajánlatok' } },
         { path: 'invoices', component: () => import('@/pages/business/finance/Invoices.vue'), meta: { title: 'Számlák' } },
         { path: 'invoicing', component: () => import('@/pages/business/finance/InvoicingSettings.vue'), meta: { title: 'Számlázási beállítások' } },

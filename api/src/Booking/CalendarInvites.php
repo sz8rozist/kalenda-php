@@ -125,6 +125,71 @@ final class CalendarInvites
         return $updatedAt === null ? 0 : (new \DateTimeImmutable($updatedAt))->getTimestamp();
     }
 
+    /**
+     * Teljes naptár-feed (Google / Apple Naptár feliratkozáshoz): a megadott foglalások és a szabadságok / zárvatartások (egész napos
+     * eseményként). A UID stabil, a SEQUENCE az updated_at-ből jön – a kliens így frissít.
+     *
+     * @param list<array<string, mixed>> $contexts   AppointmentContextLoader::load() eredményei
+     * @param list<array<string, mixed>> $leaves     szabadságok (staff_id null = az egész vállalkozás zárva)
+     * @param array<int, array<string, mixed>> $staffById munkatársak id szerint (a szabadság feliratához)
+     */
+    public function buildFeed(string $calendarName, array $contexts, array $leaves, array $staffById, string $timezone, bool $includeStaffName): string
+    {
+        $stamp = $this->clock->now()->setTimezone(new \DateTimeZone('UTC'))->format('Ymd\THis\Z');
+        $lines = [
+            'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Foglalas//HU', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:' . self::escape($calendarName),
+            'X-WR-TIMEZONE:' . $timezone,
+            // Frissítési javaslat a kliensnek (nem mind tiszteli).
+            'X-PUBLISHED-TTL:PT1H', 'REFRESH-INTERVAL;VALUE=DURATION:PT1H',
+        ];
+        foreach ($contexts as $ctx) {
+            $a = $ctx['appointment'];
+            $summary = trim(
+                ($includeStaffName && !empty($ctx['staff']['name']) ? '[' . $ctx['staff']['name'] . '] ' : '')
+                . ($ctx['customer']['name'] ?? 'Foglalás') . ' – ' . ($ctx['service']['name'] ?? ''),
+                ' –',
+            );
+            $description = [];
+            if (trim((string) ($ctx['customer']['phone'] ?? '')) !== '') {
+                $description[] = 'Tel: ' . $ctx['customer']['phone'];
+            }
+            if (trim((string) ($ctx['customer']['email'] ?? '')) !== '') {
+                $description[] = 'Email: ' . $ctx['customer']['email'];
+            }
+            if (trim((string) ($a['notes'] ?? '')) !== '') {
+                $description[] = 'Megjegyzes: ' . $a['notes'];
+            }
+            $description[] = 'Statusz: ' . $a['status'];
+            array_push(
+                $lines,
+                'BEGIN:VEVENT', 'UID:' . $a['uuid'] . '@foglalas', 'DTSTAMP:' . $stamp,
+                'DTSTART;TZID=' . $timezone . ':' . self::local($a['starts_at']), 'DTEND;TZID=' . $timezone . ':' . self::local($a['ends_at']),
+                'SEQUENCE:' . $this->sequence($a['updated_at'] ?? null), 'SUMMARY:' . self::escape($summary),
+                'DESCRIPTION:' . self::escape(implode('\n', $description), true),
+                'STATUS:' . ($a['status'] === 'pending' ? 'TENTATIVE' : 'CONFIRMED'), 'END:VEVENT',
+            );
+        }
+        foreach ($leaves as $leave) {
+            $summary = $leave['staff_id'] !== null
+                ? "\u{1F334} Szabadság" . ($includeStaffName && isset($staffById[(int) $leave['staff_id']]) ? ' – ' . $staffById[(int) $leave['staff_id']]['name'] : '')
+                : "\u{1F3E2} Zárva";
+            if (trim((string) ($leave['reason'] ?? '')) !== '') {
+                $summary .= ' (' . $leave['reason'] . ')';
+            }
+            array_push(
+                $lines,
+                'BEGIN:VEVENT', 'UID:leave-' . $leave['id'] . '@foglalas', 'DTSTAMP:' . $stamp,
+                // Egész napos: VALUE=DATE, a DTEND kizáró, ezért +1 nap.
+                'DTSTART;VALUE=DATE:' . (new \DateTimeImmutable($leave['date_from']))->format('Ymd'),
+                'DTEND;VALUE=DATE:' . (new \DateTimeImmutable($leave['date_to']))->modify('+1 day')->format('Ymd'),
+                'SEQUENCE:' . $this->sequence($leave['updated_at'] ?? null), 'SUMMARY:' . self::escape($summary), 'TRANSP:TRANSPARENT', 'END:VEVENT',
+            );
+        }
+        $lines[] = 'END:VCALENDAR';
+
+        return implode("\r\n", array_map(self::fold(...), $lines)) . "\r\n";
+    }
+
     /** Szöveg-escape az RFC 5545 szerint ( \ ; , és sortörés ). */
     private static function escape(string $text, bool $keepEscapedNewlines = false): string
     {

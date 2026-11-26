@@ -40,6 +40,11 @@ framework:
             policy: fixed_window
             limit: 10
             interval: '1 minute'
+        # Naptár-feed (a naptárkliensek időnként lekérik; a token a hitelesítés)
+        calendar_feed:
+            policy: fixed_window
+            limit: 30
+            interval: '1 minute'
         # Belépési kísérletek e-mail + IP párosonként (csak a sikertelenek számítanak)
         login_attempts:
             policy: fixed_window

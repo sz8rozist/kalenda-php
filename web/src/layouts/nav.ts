@@ -82,7 +82,7 @@ export const BUSINESS_NAV: NavGroup[] = [
       { label: 'Nyitvatartás', path: 'hours', icon: Clock },
       { label: 'Online fizetés', path: 'payment-settings', icon: CreditCard },
       { label: 'Számlázás', path: 'invoicing', icon: Receipt },
-      { label: 'Naptár-szinkron', path: 'calendar-sync', icon: RefreshCw, soon: true },
+      { label: 'Naptár-szinkron', path: 'calendar-sync', icon: RefreshCw },
       { label: 'Beágyazás', path: 'embed', icon: Code2, soon: true },
       { label: 'Tevékenységnapló', path: 'activity-log', icon: History },
       { label: 'Előfizetés és csomagok', path: 'subscription/plans', icon: Star, soon: true },

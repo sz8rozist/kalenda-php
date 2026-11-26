@@ -16,6 +16,8 @@ export default defineConfig({
       '/sanctum': { target: apiTarget, changeOrigin: false },
       '/leiratkozas': { target: apiTarget, changeOrigin: false },
       // A feltöltött nyilvános képek (logó, borító, fotók)
+      // Naptár-feed (.ics feliratkozás)
+      '/calendar-feed': { target: apiTarget, changeOrigin: false },
       '/uploads': { target: apiTarget, changeOrigin: false },
     },
   },

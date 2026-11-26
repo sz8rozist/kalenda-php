@@ -8,6 +8,7 @@ use App\Booking\AppointmentBooking;
 use App\Booking\AppointmentMapper;
 use App\Booking\AppointmentRepository;
 use App\Booking\Availability;
+use App\Booking\CalendarFeedService;
 use App\Dto\Request\PortalClockOutRequest;
 use App\Dto\Request\PortalLeaveRequestCreateRequest;
 use App\Dto\Request\PortalRescheduleRequest;
@@ -41,6 +42,7 @@ final class StaffPortalService
         private readonly TimesheetService $timesheet,
         private readonly Plans $plans,
         private readonly ClockInterface $clock,
+        private readonly CalendarFeedService $feeds,
     ) {
     }
 
@@ -200,6 +202,12 @@ final class StaffPortalService
 
     // ─── Profil ──────────────────────────────────────────────
 
+    /** Új naptár-feed token: a korábbi link megszűnik. */
+    public function regenerateCalendarToken(): array
+    {
+        return ['calendar_feed_url' => $this->feeds->regenerateStaff((int) $this->staff()['id'])];
+    }
+
     /** @return array<string, mixed> */
     public function profile(): array
     {
@@ -275,6 +283,6 @@ final class StaffPortalService
     {
         return [
             'id' => (int) $staff['id'], 'name' => $staff['name'], 'email' => $staff['email'], 'phone' => $staff['phone'], 'bio' => $staff['bio'], 'color' => $staff['color'],
-        ] + ($withFeed ? ['calendar_feed_url' => null] : []);
+        ] + ($withFeed ? ['calendar_feed_url' => $this->feeds->staffUrl((int) $staff['id'])] : []);
     }
 }

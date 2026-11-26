@@ -16,6 +16,7 @@ final class Throttle
         private readonly RateLimiterFactory $passwordResetLimiter,
         private readonly RateLimiterFactory $publicLimiter,
         private readonly RateLimiterFactory $publicWriteLimiter,
+        private readonly RateLimiterFactory $calendarFeedLimiter,
     ) {
     }
 
@@ -23,6 +24,12 @@ final class Throttle
     public function public(Request $request): void
     {
         $this->hit($this->publicLimiter, $request);
+    }
+
+    /** Naptár-feed lekérések (IP-nként percenként 30). */
+    public function calendarFeed(Request $request): void
+    {
+        $this->hit($this->calendarFeedLimiter, $request);
     }
 
     /** Nyilvános írás: foglalás, módosítás, lemondás. */

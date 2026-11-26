@@ -127,6 +127,12 @@ final class StaffPortalController extends AbstractController
         return new JsonResponse($this->service->profile());
     }
 
+    #[Route('/profile/calendar-token', methods: ['POST'])]
+    public function regenerateCalendarToken(): JsonResponse
+    {
+        return new JsonResponse($this->service->regenerateCalendarToken());
+    }
+
     #[Route('/profile', methods: ['PATCH'])]
     public function updateProfile(#[MapRequestPayload] PortalUpdateProfileRequest $dto, Request $request): JsonResponse
     {
