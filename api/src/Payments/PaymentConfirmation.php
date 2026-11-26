@@ -35,6 +35,12 @@ final class PaymentConfirmation
         $this->markPaid($appointmentId, self::text($session['payment_intent'] ?? null), self::text($session['id'] ?? null));
     }
 
+    /** Foglalási előleg kifizetve a mobil PaymentSheet-tel (PaymentIntent) – ugyanaz az egyszeri, idempotens pont. */
+    public function markAppointmentPaidByIntent(int $appointmentId, string $paymentIntentId): void
+    {
+        $this->markPaid($appointmentId, $paymentIntentId, null);
+    }
+
     /**
      * Visszatérés a Stripe Checkoutból (success_url). Csak UX-gyorsítás – a hiteles forrás a webhook. A böngészőből jövő
      * session_id-ben nem bízunk: csak az a munkamenet fogadható el, amit ehhez a foglaláshoz indítottunk, és amelynek a

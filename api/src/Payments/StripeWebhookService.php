@@ -13,7 +13,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Stripe webhook-események feldolgozása (szerver-szerver, nincs auth – az aláírás a hitelesítés). A HITELES forrás: akkor is
  * megerősíti a fizetést, ha az ügyfél a Checkout után nem jutott vissza a success_url-re. Ide tartozik a platform előfizetés (Stripe
- * Billing) életciklusa is; a mobil PaymentIntent a mobil PaymentSheet körben kapcsolódik be.
+ * Billing) életciklusa is; a mobil PaymentSheet PaymentIntent-jét is itt rögzítjük.
  */
 final class StripeWebhookService
 {
@@ -40,8 +40,29 @@ final class StripeWebhookService
             'invoice.payment_succeeded' => $this->subscriptionInvoicePaid($data),
             'checkout.session.completed' => $this->checkoutSessionCompleted($data),
             'account.updated' => $this->connectAccountUpdated($data),
+            'payment_intent.succeeded' => $this->paymentIntentSucceeded($data),
             default => $this->logger->info('Unhandled Stripe event: {type}', ['type' => $type]),
         };
+    }
+
+    /**
+     * A mobil PaymentSheet előlege (a Checkoutos fizetés a checkout.session.completed-ben érkezik; az ahhoz tartozó PaymentIntent más
+     * „type” metaadatot visel, ezért itt nem számít). Ugyanaz az idempotens pont, mint a visszaigazolásnál.
+     *
+     * @param array<string, mixed> $intent
+     */
+    private function paymentIntentSucceeded(array $intent): void
+    {
+        if (PaymentConfirmation::text($intent['metadata']['type'] ?? null) !== StripePayments::TYPE_DEPOSIT_INTENT) {
+            return;
+        }
+        $id = self::parseId(PaymentConfirmation::text($intent['metadata']['appointment_id'] ?? null));
+        if ($id === null) {
+            $this->logger->warning('Stripe webhook: appointment_id nem található a PaymentIntent metaadatban ({id}).', ['id' => $intent['id'] ?? '']);
+
+            return;
+        }
+        $this->confirmation->markAppointmentPaidByIntent($id, (string) ($intent['id'] ?? ''));
     }
 
     /** A checkout.session.completed többféle dolgot jelenthet – a metadata „type”-ja különbözteti meg. @param array<string, mixed> $session */

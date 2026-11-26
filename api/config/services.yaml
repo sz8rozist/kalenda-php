@@ -17,6 +17,8 @@ parameters:
     # A számlázó-kulcsok titkosítása a Laravel Crypt formátumában (az APP_KEY a régi rendszerével azonos kell legyen)
     app.key: '%env(default::APP_KEY)%'
     # Platform-előfizetés (Stripe Billing): a csomagok Stripe-árai, és a platform saját Billingo-fiókja az előfizetési számlákhoz
+    # Mobil PaymentSheet: a Stripe publikus kulcsa (az app ezzel nyitja meg a lapot)
+    app.stripe_publishable_key: '%env(default::STRIPE_PUBLISHABLE_KEY)%'
     app.stripe_price_basic: '%env(default::STRIPE_PRICE_BASIC)%'
     app.stripe_price_professional: '%env(default::STRIPE_PRICE_PROFESSIONAL)%'
     app.billingo_platform_api_key: '%env(default::BILLINGO_PLATFORM_API_KEY)%'

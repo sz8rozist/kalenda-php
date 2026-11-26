@@ -7,6 +7,7 @@ namespace App\Controller;
 use App\Dto\Request\PublicRescheduleRequest;
 use App\Http\ApiException;
 use App\Http\Throttle;
+use App\Payments\MobilePaymentService;
 use App\PublicBooking\ManageBookingService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -18,7 +19,7 @@ use Symfony\Component\Routing\Attribute\Route;
 #[Route('/api/v1/public')]
 final class ManageBookingController extends AbstractController
 {
-    public function __construct(private readonly ManageBookingService $service, private readonly Throttle $throttle)
+    public function __construct(private readonly ManageBookingService $service, private readonly Throttle $throttle, private readonly MobilePaymentService $mobilePayments)
     {
     }
 
@@ -70,6 +71,28 @@ final class ManageBookingController extends AbstractController
         }
 
         return new JsonResponse($this->service->confirmPayment($token, $sessionId));
+    }
+
+    /** A PaymentSheet indításához szükséges adatok (PaymentIntent titka, publikus kulcs, Connect-fiók). */
+    #[Route('/bookings/{token}/payment/sheet', methods: ['POST'])]
+    public function paymentSheet(string $token, Request $request): JsonResponse
+    {
+        $this->throttle->publicWrite($request);
+
+        return new JsonResponse($this->mobilePayments->paymentSheet($token));
+    }
+
+    /** Visszaigazolás a sikeres PaymentSheet után; a szerver a Stripe-nál ellenőrzi. */
+    #[Route('/bookings/{token}/payment/confirm-intent', methods: ['POST'])]
+    public function confirmIntent(string $token, Request $request): JsonResponse
+    {
+        $this->throttle->publicWrite($request);
+        $intentId = $request->toArray()['payment_intent_id'] ?? null;
+        if (!is_string($intentId) || trim($intentId) === '' || mb_strlen($intentId) > 255) {
+            throw ApiException::field('payment_intent_id', 'A mező megadása kötelező.');
+        }
+
+        return new JsonResponse($this->mobilePayments->confirm($token, $intentId));
     }
 
     #[Route('/cancellations/{token}', methods: ['GET'])]

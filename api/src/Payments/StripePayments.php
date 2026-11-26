@@ -13,10 +13,13 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 /**
  * Foglalási előleg / bérletvásárlás Stripe Checkouttal, direct charge-dzsel: az ügyfél közvetlenül a vállalkozó Connect-fiókjára
  * fizet (a Checkout a Stripe-Account fejléccel készül), a platform jutalékot (application fee) von le. Visszatérítés is itt.
- * A mobil PaymentSheet (PaymentIntent) a 6. fázisban jön.
+ * Itt készül a mobil PaymentSheet PaymentIntent-je is.
  */
 final class StripePayments
 {
+    /** A mobil PaymentSheet PaymentIntent-jének metaadat-típusa (a Checkoutos fizetés PaymentIntent-je más típust visel). */
+    public const TYPE_DEPOSIT_INTENT = 'appointment_deposit_intent';
+
     private const NOT_CONFIGURED = 'Stripe nincs konfigurálva (STRIPE_SECRET hiányzik).';
     private const NOT_CONNECTED = 'Ez a vállalkozás még nem kötötte össze a Stripe-fiókját, ezért online fizetés jelenleg nem fogadható.';
 
@@ -101,6 +104,63 @@ final class StripePayments
         ], $business->getStripeAccountId());
 
         return ['url' => (string) ($session['url'] ?? ''), 'session_id' => (string) ($session['id'] ?? '')];
+    }
+
+    /**
+     * PaymentIntent a foglalás előlegéhez a mobil PaymentSheet-hez (direct charge, mint a Checkoutnál): a PaymentSheet a vállalkozó
+     * Connect-fiókjával (stripeAccount) és a visszaadott client_secret-tel nyílik meg. Kártya és a tárcák (Apple Pay / Google Pay) az
+     * automatikus fizetési módokkal érhetők el. A kifizetést a webhook (`payment_intent.succeeded`) vagy az app visszaigazolása rögzíti.
+     *
+     * @param array<string, mixed> $appointment
+     *
+     * @return array{client_secret: ?string, intent_id: ?string, account_id: ?string, error: ?string}
+     */
+    public function createAppointmentPaymentIntent(array $appointment, int $amountHuf): array
+    {
+        $none = ['client_secret' => null, 'intent_id' => null, 'account_id' => null];
+        if (!$this->stripe->isConfigured()) {
+            return $none + ['error' => self::NOT_CONFIGURED];
+        }
+        $business = $this->businesses->find((int) $appointment['business_id']);
+        if ($business === null || !$this->mapper->canAcceptOnlinePayments($business)) {
+            return $none + ['error' => self::NOT_CONNECTED];
+        }
+        try {
+            $email = $appointment['customer_id'] === null ? null : ($this->db->fetchOne('SELECT email FROM customers WHERE id = ?', [$appointment['customer_id']]) ?: null);
+            $form = [
+                // A Stripe-nak fillérben kell átadni (a HUF kéttizedes pénznem).
+                'amount' => $amountHuf * 100, 'currency' => 'huf', 'automatic_payment_methods' => ['enabled' => 'true'],
+                'application_fee_amount' => $this->connect->calculatePlatformFee($amountHuf) * 100,
+                'metadata' => ['appointment_id' => (string) $appointment['id'], 'type' => self::TYPE_DEPOSIT_INTENT],
+            ];
+            if ($email !== null && $email !== '') {
+                $form['receipt_email'] = $email;
+            }
+            $intent = $this->stripe->post('/v1/payment_intents', $form, $business->getStripeAccountId());
+
+            return ['client_secret' => $intent['client_secret'] ?? null, 'intent_id' => $intent['id'] ?? null, 'account_id' => $business->getStripeAccountId(), 'error' => null];
+        } catch (\Throwable $e) {
+            $this->logger->error('Stripe PaymentIntent létrehozási hiba', ['exception' => $e]);
+
+            return $none + ['error' => 'Nem sikerült elindítani a fizetést. Próbáld újra.'];
+        }
+    }
+
+    /** Egy PaymentIntent a vállalkozó Connect-fiókján; null, ha nem érhető el. @return array<string, mixed>|null */
+    public function retrievePaymentIntent(string $intentId, int $businessId): ?array
+    {
+        if (!$this->stripe->isConfigured()) {
+            return null;
+        }
+        try {
+            $account = $this->db->fetchOne('SELECT stripe_account_id FROM businesses WHERE id = ?', [$businessId]);
+
+            return $account ? $this->stripe->get('/v1/payment_intents/' . rawurlencode($intentId), null, (string) $account) : null;
+        } catch (\Throwable $e) {
+            $this->logger->error('Stripe PaymentIntent lekérdezési hiba', ['exception' => $e]);
+
+            return null;
+        }
     }
 
     /** Egy Checkout Session lekérdezése a vállalkozó Connect-fiókjáról (a visszatéréskor a tényleges fizetés ellenőrzéséhez). @return array<string, mixed>|null */
