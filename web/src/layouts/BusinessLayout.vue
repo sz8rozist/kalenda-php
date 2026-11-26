@@ -1,18 +1,36 @@
 <script setup lang="ts">
 import BrandLogo from '@/components/BrandLogo.vue'
-import { useRoute } from 'vue-router'
+import { useAuthStore } from '@/stores/auth'
+import { LogOut, UserRound } from 'lucide-vue-next'
+import { computed } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { BUSINESS_NAV } from './nav'
 
 const route = useRoute()
-const base = () => `/business/${route.params.businessId}`
+const router = useRouter()
+const auth = useAuthStore()
+
+const base = computed(() => `/business/${route.params.businessId}`)
+const solo = computed(() => auth.user?.business?.is_solo ?? true)
+
+// Csapat módban látszó menüpontok (a foglalási módokhoz kötöttek a 2. fázisban jönnek: Foglalási oldal beállításai)
+const nav = computed(() =>
+  BUSINESS_NAV.map((group) => ({ ...group, items: group.items.filter((i) => !i.teamOnly || !solo.value) })),
+)
+
+async function logout() {
+  await auth.logout()
+  await router.push('/login')
+}
 </script>
 
 <template>
   <div class="flex min-h-screen items-start">
-    <aside class="sticky top-0 h-screen w-[250px] shrink-0 overflow-y-auto bg-brand px-3.5 py-5 text-brand-soft">
-      <RouterLink :to="`${base()}/dashboard`" class="block px-2.5 pb-4 no-underline"><BrandLogo /></RouterLink>
-      <nav>
-        <template v-for="group in BUSINESS_NAV" :key="group.title">
+    <aside class="sticky top-0 flex h-screen w-[250px] shrink-0 flex-col bg-brand px-3.5 py-5 text-brand-soft">
+      <RouterLink :to="`${base}/dashboard`" class="block px-2.5 pb-4 no-underline"><BrandLogo /></RouterLink>
+
+      <nav class="min-h-0 flex-1 overflow-y-auto">
+        <template v-for="group in nav" :key="group.title">
           <div class="px-2.5 pb-1.5 pt-3.5 text-[11px] font-bold uppercase tracking-[0.8px] text-brand-light">{{ group.title }}</div>
           <template v-for="item in group.items" :key="item.path">
             <span
@@ -24,7 +42,7 @@ const base = () => `/business/${route.params.businessId}`
             </span>
             <RouterLink
               v-else
-              :to="`${base()}/${item.path}`"
+              :to="`${base}/${item.path}`"
               class="flex items-center gap-2.5 rounded-[10px] px-2.5 py-[9px] text-sm font-medium no-underline"
               active-class="!bg-white !font-bold !text-brand"
             >
@@ -33,6 +51,23 @@ const base = () => `/business/${route.params.businessId}`
           </template>
         </template>
       </nav>
+
+      <div class="mt-3 border-t border-white/15 pt-3">
+        <div class="px-2.5 pb-2">
+          <div class="truncate text-sm font-bold text-white">{{ auth.user?.name }}</div>
+          <div class="truncate text-xs text-brand-light">{{ auth.user?.business?.name }}</div>
+        </div>
+        <RouterLink
+          :to="`${base}/profile`"
+          class="flex items-center gap-2.5 rounded-[10px] px-2.5 py-[9px] text-sm font-medium no-underline"
+          active-class="!bg-white !font-bold !text-brand"
+        >
+          <UserRound :size="18" /> Fiókbeállítások
+        </RouterLink>
+        <button type="button" class="flex w-full cursor-pointer items-center gap-2.5 rounded-[10px] border-0 bg-transparent px-2.5 py-[9px] text-left text-sm font-medium text-brand-soft" @click="logout">
+          <LogOut :size="18" /> Kilépés
+        </button>
+      </div>
     </aside>
     <main class="min-w-0 flex-1 p-8"><RouterView /></main>
   </div>

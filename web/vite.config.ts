@@ -3,7 +3,7 @@ import vue from '@vitejs/plugin-vue'
 import { fileURLToPath, URL } from 'node:url'
 import { defineConfig } from 'vite'
 
-// A /api hívásokat a Symfony API-ra proxyzzuk (cookie-s session + CSRF ugyanarról az origin-ről)
+// A /api és /sanctum hívásokat a Symfony API-ra proxyzzuk (cookie-s session + XSRF ugyanarról az origin-ről)
 const apiTarget = process.env.API_URL ?? 'http://localhost:8000'
 
 export default defineConfig({
@@ -13,6 +13,7 @@ export default defineConfig({
     port: 5173,
     proxy: {
       '/api': { target: apiTarget, changeOrigin: false },
+      '/sanctum': { target: apiTarget, changeOrigin: false },
     },
   },
 })

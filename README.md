@@ -32,4 +32,15 @@ Innentől minden sémaváltozás új Doctrine-migráció. A jelszavak (bcrypt `$
 ## Állapot
 
 - ✔ 0. fázis – váz: Symfony + API Platform + Doctrine, Docker (MariaDB, Mailpit), baseline-séma, Vue + Tailwind váz, design tokenek, auth- és vállalkozói layout (menü)
-- ☐ 1. hitelesítés és vállalkozás · 2. szolgáltatások, munkatársak, nyitvatartás · 3. naptár és foglalás, nyilvános foglalás · 4. ügyfelek, hűség, kampány, bérlet · 5. pénzügy, készlet, bér, Stripe · 6. munkatársi portál, admin, mobil-API, ütemezők
+- ✔ 1a. fázis – hitelesítés: belépés (cookie-s session + XSRF, vagy `device_name`-mel bearer token), regisztráció, kilépés, `/me` (+ profil, jelszó, fiók törlése), elfelejtett / új jelszó (levél a Mailpitbe); Vue: belépés, regisztráció, jelszó-oldalak, profil, router-őrök, vállalkozói oldalsáv
+- ☐ 1b. vállalkozás-varázsló, vállalkozás-beállítások, irányítópult · 2. szolgáltatások, munkatársak, nyitvatartás · 3. naptár és foglalás, nyilvános foglalás · 4. ügyfelek, hűség, kampány, bérlet · 5. pénzügy, készlet, bér, Stripe · 6. munkatársi portál, admin, mobil-API, ütemezők, landing
+
+## Hitelesítés (API-szerződés – a Java backenddel azonos)
+
+| | |
+| --- | --- |
+| Web | `GET /sanctum/csrf-cookie` → `XSRF-TOKEN` cookie; módosító kéréseknél `X-XSRF-TOKEN` fejléc (hiba: 419). A kérés `Origin`/`Referer` hostja szerepeljen a `SANCTUM_STATEFUL_DOMAINS`-ben (alapból localhost-változatok + `FRONTEND_URL`). |
+| Mobil | `POST /api/v1/auth/login` `device_name`-mel → `{user, token}`; ezután `Authorization: Bearer {id}\|{token}` (Sanctum-kompatibilis `personal_access_tokens`) |
+| Végpontok | `POST auth/login · auth/register · auth/logout · auth/forgot-password · auth/reset-password`, `GET/PATCH/DELETE me`, `PUT me/password`, `DELETE me/registration` |
+| Hibák | `401 {message}`, `419`, `422 {message, errors:{mező:[üzenet]}}`, `429` |
+| Session | `sessions` tábla (PdoSessionHandler); süti 400 nap, érvényesség: `SESSION_LIFETIME` perc inaktivitás ("emlékezz rám"-mal nincs lejárat) |

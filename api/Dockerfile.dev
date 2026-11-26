@@ -4,8 +4,10 @@ RUN apk add --no-cache icu-libs libzip git unzip $PHPIZE_DEPS icu-dev libzip-dev
     && docker-php-ext-install -j"$(nproc)" pdo_mysql intl zip opcache bcmath \
     && apk del $PHPIZE_DEPS icu-dev libzip-dev
 
+RUN echo "date.timezone=Europe/Budapest" > /usr/local/etc/php/conf.d/zz-timezone.ini
+
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 WORKDIR /app
 EXPOSE 8000
-CMD ["sh", "-c", "composer install --no-interaction && php -S 0.0.0.0:8000 -t public"]
+CMD ["sh", "-c", "composer install --no-interaction --no-scripts; php -S 0.0.0.0:8000 -t public"]

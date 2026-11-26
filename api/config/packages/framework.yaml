@@ -1,9 +1,41 @@
 # see https://symfony.com/doc/current/reference/configuration/framework.html
 framework:
     secret: '%env(APP_SECRET)%'
+    default_locale: hu
 
-    # Note that the session will be started ONLY if you read or write from it.
-    session: true
+    # Cookie-s session az adatbázisban (sessions tábla). A süti tartós (400 nap, mint a Laravel "remember me"-nél);
+    # a tényleges érvényességet a SessionIdleSubscriber adja (SESSION_LIFETIME perc inaktivitás, "emlékezz rám"-mal nincs lejárat).
+    session:
+        handler_id: Symfony\Component\HttpFoundation\Session\Storage\Handler\PdoSessionHandler
+        name: kalenda_session
+        cookie_lifetime: 34560000
+        cookie_samesite: lax
+        cookie_secure: auto
+        gc_maxlifetime: 34560000
+
+    # A JSON mezőnevek snake_case-ek (mint a Java backendnél): deviceName <-> device_name
+    serializer:
+        name_converter: 'serializer.name_converter.camel_case_to_snake_case'
+
+    # Kérés-korlátok (a Java Throttles tükre): IP-nként percenként
+    rate_limiter:
+        login:
+            policy: fixed_window
+            limit: 20
+            interval: '1 minute'
+        register:
+            policy: fixed_window
+            limit: 6
+            interval: '1 minute'
+        password_reset:
+            policy: fixed_window
+            limit: 6
+            interval: '1 minute'
+        # Belépési kísérletek e-mail + IP párosonként (csak a sikertelenek számítanak)
+        login_attempts:
+            policy: fixed_window
+            limit: 5
+            interval: '1 minute'
 
     #esi: true
     #fragments: true
@@ -12,4 +44,5 @@ when@test:
     framework:
         test: true
         session:
+            handler_id: null
             storage_factory_id: session.storage.factory.mock_file

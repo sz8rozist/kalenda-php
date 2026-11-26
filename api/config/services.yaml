@@ -7,6 +7,13 @@
 # Put parameters here that don't need to change on each machine where the app is deployed
 # https://symfony.com/doc/current/best_practices.html#use-parameters-for-application-configuration
 parameters:
+    # A Laravel / Java .env kulcsai – az átállásnál ugyanaz a konfiguráció maradhat.
+    app.name: '%env(APP_NAME)%'
+    app.frontend_url: '%env(FRONTEND_URL)%'
+    app.stateful_domains: '%env(SANCTUM_STATEFUL_DOMAINS)%'
+    app.session_lifetime_minutes: '%env(int:SESSION_LIFETIME)%'
+    app.stripe_feature_enabled: '%env(bool:STRIPE_FEATURE_ENABLED)%'
+    app.mail_from_address: '%env(MAIL_FROM_ADDRESS)%'
 
 services:
     # default configuration for services in *this* file
@@ -18,6 +25,15 @@ services:
     # this creates a service per class whose id is the fully-qualified class name
     App\:
         resource: '../src/'
+        exclude:
+            - '../src/Entity/'
+            - '../src/Dto/'
+            - '../src/Kernel.php'
+
+    # Session az adatbázisban (a DATABASE_URL-ből; a sessions tábla a Version20261126000002 migrációban)
+    Symfony\Component\HttpFoundation\Session\Storage\Handler\PdoSessionHandler:
+        arguments:
+            - '%env(DATABASE_URL)%'
 
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones

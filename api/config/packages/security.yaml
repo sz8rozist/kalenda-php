@@ -1,38 +1,48 @@
 security:
-    # https://symfony.com/doc/current/security.html#registering-the-user-hashing-passwords
+    # A meglévő bcrypt ($2y$) hashek ellenőrizhetők; az új jelszavak is $2y$-ként íródnak.
     password_hashers:
-        Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface: 'auto'
+        App\Entity\User:
+            algorithm: bcrypt
+            cost: 12
 
-    # https://symfony.com/doc/current/security.html#loading-the-user-the-user-provider
     providers:
-        users_in_memory: { memory: null }
+        app_user_provider:
+            entity:
+                class: App\Entity\User
+                property: email
 
     firewalls:
         dev:
             # Ensure dev tools and static assets are always allowed
             pattern: ^/(_profiler(/|$)|(_wdt|assets|build)/)
             security: false
+
+        # Mobil: "Authorization: Bearer {id}|{token}" (Sanctum-kompatibilis personal_access_tokens) – állapot nélkül
+        bearer:
+            request_matcher: App\Security\BearerRequestMatcher
+            stateless: true
+            provider: app_user_provider
+            custom_authenticators:
+                - App\Security\BearerTokenAuthenticator
+            entry_point: App\Security\JsonEntryPoint
+            access_denied_handler: App\Security\JsonEntryPoint
+
+        # Web: cookie-s session + XSRF (ld. CsrfSubscriber). A bejelentkezést az AuthController végzi (WebSession).
         main:
             lazy: true
-            provider: users_in_memory
-
-            # Activate different ways to authenticate:
-            # https://symfony.com/doc/current/security.html#the-firewall
-
-            # https://symfony.com/doc/current/security/impersonating_user.html
-            # switch_user: true
+            provider: app_user_provider
+            entry_point: App\Security\JsonEntryPoint
+            access_denied_handler: App\Security\JsonEntryPoint
 
     # Note: Only the *first* matching rule is applied
+    # A rossz szerepkör itt is 401 (mint a Java backendnél); az admin-ellenőrzést a vezérlők végzik.
     access_control:
-        # - { path: ^/admin, roles: ROLE_ADMIN }
-        # - { path: ^/profile, roles: ROLE_USER }
+        - { path: '^/api/v1/(me|auth/logout|businesses|staff-portal|admin)(/|$)', roles: ROLE_USER }
 
 when@test:
     security:
         password_hashers:
-            # Password hashers are resource-intensive by design to ensure security.
-            # In tests, it's safe to reduce their cost to improve performance.
-            Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface:
+            App\Entity\User:
                 algorithm: auto
                 cost: 4 # Lowest possible value for bcrypt
                 time_cost: 3 # Lowest possible value for argon

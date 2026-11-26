@@ -1,0 +1,43 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http;
+
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\RateLimiter\RateLimiterFactory;
+
+/** Kérés-korlátok (Laravel "throttle:N,1"): IP-nként percenként; túllépésnél 429. */
+final class Throttle
+{
+    public function __construct(
+        private readonly RateLimiterFactory $loginLimiter,
+        private readonly RateLimiterFactory $registerLimiter,
+        private readonly RateLimiterFactory $passwordResetLimiter,
+    ) {
+    }
+
+    public function login(Request $request): void
+    {
+        $this->hit($this->loginLimiter, $request);
+    }
+
+    public function register(Request $request): void
+    {
+        $this->hit($this->registerLimiter, $request);
+    }
+
+    public function passwordReset(Request $request): void
+    {
+        $this->hit($this->passwordResetLimiter, $request);
+    }
+
+    private function hit(RateLimiterFactory $factory, Request $request): void
+    {
+        $limit = $factory->create($request->getClientIp() ?? 'unknown')->consume();
+        if (!$limit->isAccepted()) {
+            $seconds = max(1, $limit->getRetryAfter()->getTimestamp() - time());
+            throw new ApiException(429, 'Túl sok kérés. Próbáld újra később.', [], ['retry_after' => $seconds]);
+        }
+    }
+}
