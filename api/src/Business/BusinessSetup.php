@@ -42,6 +42,7 @@ final class BusinessSetup
         private readonly EntityManagerInterface $em,
         private readonly Connection $db,
         private readonly ClockInterface $clock,
+        private readonly Roles $roles,
     ) {
     }
 
@@ -146,7 +147,7 @@ final class BusinessSetup
                 }
             }
 
-            $this->assignRole((int) $user->getId(), 'owner');
+            $this->roles->assign((int) $user->getId(), Roles::OWNER);
 
             return $business;
         });
@@ -165,21 +166,6 @@ final class BusinessSetup
         ]);
 
         return (int) $this->db->lastInsertId();
-    }
-
-    /** Spatie `$user->assignRole(…)` – ha már megvan, nincs teendő. */
-    private function assignRole(int $userId, string $roleName): void
-    {
-        $roleId = $this->db->fetchOne('SELECT id FROM roles WHERE name = ? AND guard_name = ?', [$roleName, 'web']);
-        if ($roleId === false) {
-            $stamp = $this->clock->now()->format('Y-m-d H:i:s');
-            $this->db->insert('roles', ['name' => $roleName, 'guard_name' => 'web', 'created_at' => $stamp, 'updated_at' => $stamp]);
-            $roleId = $this->db->lastInsertId();
-        }
-        $this->db->executeStatement(
-            'INSERT IGNORE INTO model_has_roles (role_id, model_type, model_id) VALUES (?, ?, ?)',
-            [$roleId, User::MORPH_TYPE, $userId],
-        );
     }
 
     /** ASCII-re írt, kisbetűs, kötőjeles azonosító ("Szép Hajú Szalon" → "szep-haju-szalon"). */

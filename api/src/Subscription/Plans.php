@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Subscription;
 
+use App\Http\ApiException;
 use Doctrine\DBAL\Connection;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -81,6 +82,43 @@ final class Plans
     public static function name(string $key): string
     {
         return self::NAMES[$key] ?? $key;
+    }
+
+    /**
+     * Éles-e a fizetés. Amíg nem, a csomag-kikényszerítés minden pontja átenged mindent
+     * (ld. a Laravel SubscriptionService::billingIsLive).
+     */
+    public function billingIsLive(): bool
+    {
+        return $this->billingLive;
+    }
+
+    /** A "feature:…" middleware: ha a funkció nincs a csomagban, 403 + code: plan_required. */
+    public function requireFeature(int $businessId, string $feature): void
+    {
+        if ($this->hasFeature($businessId, $feature)) {
+            return;
+        }
+        $plan = self::cheapestPlanWith($feature);
+        throw new ApiException(
+            403,
+            $plan !== null ? sprintf('Ez a funkció a(z) %s csomagtól érhető el.', self::name($plan)) : 'Ez a funkció a jelenlegi csomagodban nem érhető el.',
+            [],
+            ['code' => 'plan_required', 'feature' => $feature, 'required_plan' => $plan],
+        );
+    }
+
+    /** Mennyiségi korlát (canAddStaff / canAddService): ha betelt, 403 + code: plan_limit. @param string $limit "staff" vagy "services" */
+    public function requireCapacity(int $businessId, string $limit, int $currentCount, string $message): void
+    {
+        if (!$this->billingLive) {
+            return;
+        }
+        $max = self::limits($this->planKey($businessId))[$limit] ?? 0;
+        $max = is_int($max) ? $max : 0;
+        if ($max !== -1 && $currentCount >= $max) {
+            throw new ApiException(403, $message, [], ['code' => 'plan_limit', 'limit' => $limit]);
+        }
     }
 
     /** A legolcsóbb csomag kulcsa, amelyben a funkció benne van (null: egyikben sem). */
