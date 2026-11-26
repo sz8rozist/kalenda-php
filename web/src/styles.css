@@ -50,6 +50,17 @@
   .btn-ghost {
     @apply inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border-[1.5px] border-line bg-white px-5 text-base font-bold text-ink transition-colors hover:bg-surface-2;
   }
+  /* Tiltott (nem elérhető) gombok: halvány, nem kattinthatónak látszó, hover nélkül */
+  .btn-primary:disabled,
+  .btn-ghost:disabled {
+    @apply cursor-not-allowed opacity-50;
+  }
+  .btn-primary:disabled {
+    @apply bg-muted hover:bg-muted;
+  }
+  .btn-ghost:disabled {
+    @apply bg-surface-2 text-muted hover:bg-surface-2;
+  }
   .card {
     @apply rounded-2xl border border-line-soft bg-white p-6;
   }
