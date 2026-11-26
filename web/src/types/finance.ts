@@ -115,3 +115,48 @@ export interface PurchaseOrder {
 }
 
 export const ORDER_STATUS: Record<string, string> = { draft: 'Piszkozat', ordered: 'Megrendelve', received: 'Bevételezve', cancelled: 'Sztornózva' }
+
+export interface TimesheetRow {
+  staff_id: number
+  name: string
+  color: string
+  is_active: boolean
+  pay_type: 'hourly' | 'monthly' | null
+  pay_rate_huf: number | null
+  hours_source: 'clock' | 'appointments'
+  planned_minutes: number
+  clocked_minutes: number
+  appointment_minutes: number
+  worked_minutes: number
+  shift_count: number
+  open_since: string | null
+  open_entry_id: number | null
+  open_is_stale: boolean
+  overtime_minutes: number
+  service_commission_percent: number | null
+  product_commission_percent: number | null
+  base_pay_huf: number | null
+  commission_huf: number | null
+  estimated_pay_huf: number | null
+}
+
+export interface TimeEntry {
+  id: number
+  staff: { id: number; name: string; color: string } | null
+  clock_in_at: string
+  clock_out_at: string | null
+  break_minutes: number
+  worked_minutes: number | null
+  is_stale: boolean
+  source: string
+  note: string | null
+}
+
+export interface TimesheetListing {
+  entries: { content: TimeEntry[]; page: PageInfo }
+  month: string
+  summary: { rows: TimesheetRow[]; totals: { planned_minutes: number; worked_minutes: number; estimated_pay_huf: number; missing_pay_setup: number; overtime_minutes: number; stale_open_count: number }; closed_at: string | null }
+  staff_options: { id: number; name: string; is_active: boolean }[]
+}
+
+export const hoursText = (minutes: number) => `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}`
