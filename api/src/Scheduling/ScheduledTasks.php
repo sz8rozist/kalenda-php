@@ -10,6 +10,7 @@ use App\Booking\AppointmentStatusChanged;
 use App\Inventory\MaterialUsage;
 use App\Loyalty\LoyaltyProgram;
 use App\Reviews\ReviewRequests;
+use App\Push\PushNotifier;
 use App\Subscription\Plans;
 use App\Timesheet\TimesheetService;
 use App\Waitlist\WaitlistOffers;
@@ -30,7 +31,7 @@ final class ScheduledTasks
     /** @var list<string> */
     public const NAMES = [
         'send-appointment-reminders', 'complete-past-appointments', 'expire-unpaid-appointments', 'send-review-requests',
-        'expire-waitlist-offers', 'generate-recurring-expenses', 'notify-stale-open-shifts', 'prune-activity-logs',
+        'expire-waitlist-offers', 'generate-recurring-expenses', 'notify-stale-open-shifts', 'prune-activity-logs', 'send-daily-summaries',
     ];
 
     public function __construct(
@@ -43,6 +44,7 @@ final class ScheduledTasks
         private readonly LoyaltyProgram $loyalty,
         private readonly TimesheetService $timesheet,
         private readonly Plans $plans,
+        private readonly PushNotifier $push,
         private readonly EventDispatcherInterface $events,
         private readonly ClockInterface $clock,
         private readonly LoggerInterface $logger,
@@ -61,6 +63,7 @@ final class ScheduledTasks
             'generate-recurring-expenses' => $this->generateRecurringExpenses(),
             'notify-stale-open-shifts' => $this->timesheet->notifyStaleOpenShifts(),
             'prune-activity-logs' => $this->pruneActivityLogs(),
+            'send-daily-summaries' => $this->sendDailySummaries(),
             default => throw new \InvalidArgumentException('Ismeretlen feladat: ' . $name),
         };
     }
@@ -181,6 +184,29 @@ final class ScheduledTasks
 
             return count($rows);
         });
+    }
+
+    /**
+     * Naponta reggel: push a vállalkozónak, hány nyitott időpontja van aznap és mikor kezdődik az első (ahol a vállalkozás nem
+     * kapcsolta ki: `daily_summary_push`). Az érintett vállalkozások számát adja.
+     */
+    public function sendDailySummaries(): int
+    {
+        $from = $this->clock->now()->format('Y-m-d 00:00:00');
+        $to = $this->clock->now()->modify('+1 day')->format('Y-m-d 00:00:00');
+        $rows = $this->db->fetchAllAssociative(
+            "SELECT a.business_id, COUNT(*) AS cnt, MIN(a.starts_at) AS first_at, b.name, b.user_id FROM appointments a JOIN businesses b ON b.id = a.business_id
+             WHERE a.starts_at >= ? AND a.starts_at < ? AND a.status IN ('pending', 'confirmed') AND b.daily_summary_push = 1 AND b.user_id IS NOT NULL
+             GROUP BY a.business_id, b.name, b.user_id",
+            [$from, $to],
+        );
+        foreach ($rows as $r) {
+            $this->push->toUsers([(int) $r['user_id']], 'Mai napod – ' . $r['name'], $r['cnt'] . ' időpontod van ma, az első ' . substr((string) $r['first_at'], 11, 5) . '-kor kezdődik.', [
+                'type' => 'daily_summary', 'business_id' => (string) $r['business_id'],
+            ]);
+        }
+
+        return count($rows);
     }
 
     /** Tevékenységnapló: az egy évnél régebbi bejegyzések törlése. */

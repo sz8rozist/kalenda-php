@@ -39,6 +39,7 @@ class Schedule implements ScheduleProviderInterface
                 $task('0 1 * * *', 'generate-recurring-expenses'),
                 $task('*/30 * * * *', 'notify-stale-open-shifts'),
                 $task('30 3 * * *', 'prune-activity-logs'),
+                $task('30 7 * * *', 'send-daily-summaries'),
             );
     }
 }

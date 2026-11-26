@@ -26,6 +26,14 @@ parameters:
     app.stripe_webhook_secret: '%env(default::STRIPE_WEBHOOK_SECRET)%'
     app.stripe_api_base: '%env(default:app.stripe_default_base:STRIPE_API_BASE)%'
     app.stripe_platform_fee_percent: '%env(float:default:app.stripe_default_fee:STRIPE_PLATFORM_FEE_PERCENT)%'
+    # Mobil push (Firebase Cloud Messaging): FCM_CREDENTIALS = a service account JSON fájl útvonala (vagy maga a JSON); üresen kikapcsolt
+    app.fcm_credentials: '%env(default::FCM_CREDENTIALS)%'
+    app.fcm_default_base: 'https://fcm.googleapis.com'
+    app.fcm_api_base: '%env(default:app.fcm_default_base:FCM_API_BASE)%'
+    # Mobil verzió-kapu: APP_MIN_VERSION alatti app frissítésre kényszerül (üresen nincs kényszer)
+    app.mobile_min_version: '%env(default::APP_MIN_VERSION)%'
+    app.mobile_android_store_url: '%env(default::APP_ANDROID_STORE_URL)%'
+    app.mobile_ios_store_url: '%env(default::APP_IOS_STORE_URL)%'
 
 services:
     # default configuration for services in *this* file

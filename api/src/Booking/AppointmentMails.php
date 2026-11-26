@@ -6,6 +6,7 @@ namespace App\Booking;
 
 use App\Business\BusinessNotifications;
 use App\Mail\EmailFormat;
+use App\Push\PushNotifier;
 use Psr\Log\LoggerInterface;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -24,6 +25,7 @@ final class AppointmentMails
         private readonly MailerInterface $mailer,
         private readonly CalendarInvites $invites,
         private readonly BusinessNotifications $notifications,
+        private readonly PushNotifier $push,
         private readonly LoggerInterface $logger,
         #[Autowire('%app.name%')] private readonly string $appName,
         #[Autowire('%app.frontend_url%')] private readonly string $frontendUrl,
@@ -88,6 +90,7 @@ final class AppointmentMails
             // Harang az alkalmazásban – az e-mail-címtől függetlenül; online fizetésnél a fizetés után érkezik (itt hívódik).
             $paid = $appointment['payment_status'] === 'paid' ? ' (online kifizetve)' : '';
             $this->notifications->notify((int) $appointment['business_id'], 'appointment_created', $this->subjectLine($ctx, 'Új foglalás') . $paid, $this->appointmentUrl($appointment));
+            $this->pushToBusiness($ctx, 'appointment_created', 'Új foglalás');
             if (($ctx['business']['email'] ?? '') !== '') {
                 $this->send('business-appointment-notification', $ctx, (string) $ctx['business']['email'], self::businessSubject($ctx), $this->variables($ctx), false);
             }
@@ -103,6 +106,7 @@ final class AppointmentMails
     {
         $ctx = $this->loader->load($appointment);
         $this->notifications->notify((int) $appointment['business_id'], 'appointment_rescheduled', $this->subjectLine($ctx, 'Áthelyezett foglalás'), $this->appointmentUrl($appointment));
+        $this->pushToBusiness($ctx, 'appointment_rescheduled', 'Áthelyezett foglalás');
         if (($ctx['business']['email'] ?? '') !== '') {
             $this->send('business-appointment-notification', $ctx, (string) $ctx['business']['email'], self::businessSubject($ctx), $this->variables($ctx), false);
         }
@@ -117,6 +121,22 @@ final class AppointmentMails
     {
         $ctx = $this->loader->load($appointment);
         $this->notifications->notify((int) $appointment['business_id'], 'appointment_cancelled', $this->subjectLine($ctx, 'Lemondott foglalás'), $this->appointmentUrl($appointment));
+        $this->pushToBusiness($ctx, 'appointment_cancelled', 'Lemondott foglalás');
+    }
+
+    /**
+     * Push a vállalkozónak és az érintett munkatársnak (a harang mellé); a data az app navigációjához kell.
+     *
+     * @param array<string, mixed> $ctx
+     */
+    private function pushToBusiness(array $ctx, string $type, string $title): void
+    {
+        $users = array_values(array_filter([$ctx['business']['user_id'] ?? null, $ctx['staff']['user_id'] ?? null], static fn ($id) => $id !== null));
+        $who = $ctx['customer']['name'] ?? 'vendég';
+        $body = ($ctx['service']['name'] ?? '') . ' – ' . EmailFormat::dateTimeWithDay(new \DateTimeImmutable($ctx['appointment']['starts_at']));
+        $this->push->toUsers($users, $title, $who . ' – ' . $body, [
+            'type' => $type, 'appointment_id' => (string) $ctx['appointment']['id'], 'business_id' => (string) $ctx['appointment']['business_id'],
+        ]);
     }
 
     /**

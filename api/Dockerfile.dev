@@ -1,8 +1,10 @@
-FROM php:8.4-cli-alpine
+# Debian (glibc) alapú dev-image: az Alpine (musl) PHP-ja a Docker-on-Windows bind mount-on a nagy könyvtárak (~45+ fájl)
+# bejegyzéseit elhagyta a FilesystemIterator-nál (az útvonalak és a szolgáltatások fele eltűnt a konténerben).
+FROM php:8.4-cli
 
-RUN apk add --no-cache icu-libs libzip git unzip $PHPIZE_DEPS icu-dev libzip-dev \
+RUN apt-get update && apt-get install -y --no-install-recommends git unzip libicu-dev libzip-dev \
     && docker-php-ext-install -j"$(nproc)" pdo_mysql intl zip opcache bcmath \
-    && apk del $PHPIZE_DEPS icu-dev libzip-dev
+    && rm -rf /var/lib/apt/lists/*
 
 RUN echo "date.timezone=Europe/Budapest" > /usr/local/etc/php/conf.d/zz-timezone.ini
 
