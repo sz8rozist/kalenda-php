@@ -60,3 +60,58 @@ export interface ExpenseListing {
   expenses: { content: Expense[]; page: PageInfo }
   categories: string[]
 }
+
+export interface Product {
+  id: number
+  name: string
+  description: string | null
+  sku: string | null
+  price_huf: number
+  vat: string | null
+  cost_price_huf: number | null
+  supplier_id: number | null
+  stock_quantity: number
+  open_fraction: number
+  package_size: number | null
+  package_unit: string | null
+  low_stock_threshold: number | null
+  is_low_stock: boolean
+  is_active: boolean
+  sales_count?: number
+}
+
+export interface Supplier {
+  id: number
+  name: string
+  contact_name: string | null
+  email: string | null
+  phone: string | null
+  tax_number: string | null
+  note: string | null
+  is_active: boolean
+  products_count?: number
+  purchase_orders_count?: number
+}
+
+export interface OrderLine {
+  id: number
+  product_id: number | null
+  description: string
+  quantity: number
+  received_quantity: number | null
+  unit_cost_huf: number
+}
+
+export interface PurchaseOrder {
+  id: number
+  number: string
+  status: 'draft' | 'ordered' | 'received' | 'cancelled'
+  order_date: string | null
+  expected_date: string | null
+  total_huf: number
+  note: string | null
+  supplier: { id: number; name: string } | null
+  items: OrderLine[]
+}
+
+export const ORDER_STATUS: Record<string, string> = { draft: 'Piszkozat', ordered: 'Megrendelve', received: 'Bevételezve', cancelled: 'Sztornózva' }

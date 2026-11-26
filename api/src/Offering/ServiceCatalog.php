@@ -9,6 +9,7 @@ use App\Business\BusinessMapper;
 use App\Dto\Request\ServiceRequest;
 use App\Entity\Business;
 use App\Http\ApiException;
+use App\Inventory\ServiceRecipes;
 use App\Subscription\Plans;
 use Doctrine\DBAL\Connection;
 use Psr\Clock\ClockInterface;
@@ -23,6 +24,7 @@ final class ServiceCatalog
         private readonly BusinessMapper $businessMapper,
         private readonly Plans $plans,
         private readonly ClockInterface $clock,
+        private readonly ServiceRecipes $recipes,
     ) {
     }
 
@@ -78,7 +80,10 @@ final class ServiceCatalog
     {
         $this->access->owned($businessId);
 
-        return ServiceMapper::toArray($this->find($businessId, $id), $this->services->appointmentCount($id));
+        $service = $this->find($businessId, $id);
+
+        // A recept és a fedezet csak a készletet tartalmazó csomagnál kerül a válaszba.
+        return ServiceMapper::toArray($service, $this->services->appointmentCount($id)) + $this->recipes->extra($businessId, $service);
     }
 
     /**

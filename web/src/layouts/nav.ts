@@ -46,8 +46,8 @@ export const BUSINESS_NAV: NavGroup[] = [
       { label: 'Szolgáltatások', path: 'services', icon: List },
       { label: 'Munkatársak', path: 'staff', icon: Users, teamOnly: true },
       { label: 'Pályák és termek', path: 'resources', icon: Landmark, mode: 'rental' },
-      { label: 'Termékek', path: 'products', icon: Box, soon: true },
-      { label: 'Beszerzés', path: 'purchasing', icon: Truck, soon: true },
+      { label: 'Termékek', path: 'products', icon: Box },
+      { label: 'Beszerzés', path: 'purchasing', icon: Truck },
     ],
   },
   {

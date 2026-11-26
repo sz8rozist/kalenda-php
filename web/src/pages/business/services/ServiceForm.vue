@@ -3,6 +3,7 @@ import ColorField from '@/components/ColorField.vue'
 import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import PageHeader from '@/components/PageHeader.vue'
+import ServiceRecipe from '@/components/ServiceRecipe.vue'
 import { useForm } from '@/composables/useForm'
 import { api } from '@/lib/api'
 import type { Service } from '@/types/offering'
@@ -126,4 +127,5 @@ async function save() {
       <RouterLink :to="`/business/${businessId}/services`" class="btn-ghost no-underline">Mégse</RouterLink>
     </div>
   </form>
+  <ServiceRecipe v-if="editing && !loading && business.current?.plan_features?.inventory" :business-id="businessId as string" :service-id="serviceId!" />
 </template>
