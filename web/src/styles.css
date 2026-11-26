@@ -1,0 +1,56 @@
+@import 'tailwindcss';
+
+/* Design tokenek – a _kalenda-design képernyőterveiből */
+@theme {
+  --font-sans: 'Figtree', system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque', 'Figtree', sans-serif;
+
+  --color-brand: #086288;        /* elsődleges teal (oldalsáv, gombok) */
+  --color-brand-dark: #064c6b;
+  --color-brand-soft: #e3f3ff;   /* világos háttér-kiemelés, oldalsáv szöveg */
+  --color-brand-light: #97d7ff;  /* oldalsáv szekciócímek */
+  --color-ink: #0a3d57;          /* fő szöveg */
+  --color-ink-2: #3d6177;
+  --color-muted: #577387;        /* másodlagos szöveg */
+  --color-line: #cfe0ee;         /* mezőszegélyek */
+  --color-line-soft: #d9e8f5;
+  --color-page: #f2f9ff;         /* oldalháttér */
+  --color-surface-2: #eaf4fc;
+  --color-ok: #1b6e3c;
+  --color-ok-soft: #dff3e6;
+  --color-warn: #7a4c00;
+  --color-warn-soft: #fff1d2;
+  --color-danger: #c62828;
+  --color-danger-soft: #fde8e8;
+}
+
+@layer base {
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    color: var(--color-ink);
+    background: var(--color-page);
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .input {
+    @apply h-12 w-full rounded-xl border-[1.5px] border-line bg-white px-3.5 text-base text-ink;
+  }
+  .label {
+    @apply mb-1.5 block text-sm font-semibold;
+  }
+  .btn-primary {
+    @apply inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-xl bg-brand px-5 text-base font-bold text-white transition-colors hover:bg-brand-dark;
+  }
+  .btn-ghost {
+    @apply inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border-[1.5px] border-line bg-white px-5 text-base font-bold text-ink transition-colors hover:bg-surface-2;
+  }
+  .card {
+    @apply rounded-2xl border border-line-soft bg-white p-6;
+  }
+}
