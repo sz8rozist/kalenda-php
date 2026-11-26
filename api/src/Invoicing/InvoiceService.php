@@ -29,6 +29,7 @@ final class InvoiceService
         private readonly InvoicingRepository $repo,
         private readonly InvoicingService $invoicing,
         private readonly BillingoClient $billingo,
+        private readonly SzamlazzHuClient $szamlazz,
         private readonly BusinessAccess $access,
         private readonly Plans $plans,
         private readonly LaravelCrypt $crypt,
@@ -56,13 +57,18 @@ final class InvoiceService
         $business = $this->repo->business($businessId) ?? [];
         $filled = static fn (?string $v): bool => $v !== null && $v !== '';
 
-        if ($request->provider === 'szamlazzhu') {
-            throw ApiException::field('provider', 'A Számlázz.hu összekötése még nem érhető el ebben a verzióban – válaszd a Billingót.');
+        $billingoProvider = $request->provider === 'billingo';
+        // Bekapcsolni csak teljes konfigurációval lehet – fél-kész beállítás némán elnyelt számlákat jelentene.
+        if ($request->enabled) {
+            if ($billingoProvider) {
+                if (!($filled($request->apiKey) || $filled($business['billingo_api_key'] ?? null)) || (int) $request->blockId === 0) {
+                    throw ApiException::field('enabled', 'A Billingo bekapcsolásához API-kulcs és kiválasztott számlatömb szükséges.');
+                }
+            } elseif (!($filled($request->agentKey) || $filled($business['szamlazzhu_agent_key'] ?? null))) {
+                throw ApiException::field('enabled', 'A Számlázz.hu bekapcsolásához Számla Agent kulcs szükséges.');
+            }
         }
-        if ($request->enabled && (!($filled($request->apiKey) || $filled($business['billingo_api_key'] ?? null)) || (int) $request->blockId === 0)) {
-            throw ApiException::field('enabled', 'A Billingo bekapcsolásához API-kulcs és kiválasztott számlatömb szükséges.');
-        }
-        if ($request->enabled && $request->documentType === 'receipt' && (int) $request->receiptBlockId === 0) {
+        if ($request->enabled && $billingoProvider && $request->documentType === 'receipt' && (int) $request->receiptBlockId === 0) {
             throw ApiException::field('enabled', 'Nyugta kiállításához válassz nyugtatömböt (a Billingóban külön nyugtatömb kell).');
         }
         if (!in_array((string) $request->vat, self::VAT_CODES, true)) {
@@ -100,6 +106,21 @@ final class InvoiceService
             return $this->billingo->documentBlocks((string) $key);
         } catch (\Throwable) {
             throw ApiException::field('api_key', 'A kulcs ellenőrzése sikertelen – ellenőrizd, hogy helyesen másoltad-e be.');
+        }
+    }
+
+    /** Számlázz.hu Agent-kulcs ellenőrzése (bizonylat kiállítása nélkül). */
+    public function testSzamlazz(int $businessId, ?string $agentKey): void
+    {
+        $this->authorizeSettings($businessId);
+        $key = $agentKey !== null && $agentKey !== '' ? $agentKey : ($this->repo->business($businessId)['szamlazzhu_agent_key'] ?? null);
+        if ($key === null || $key === '') {
+            throw ApiException::field('agent_key', 'Add meg a Számla Agent kulcsot.');
+        }
+        try {
+            $this->szamlazz->testAgentKey((string) $key);
+        } catch (\Throwable) {
+            throw ApiException::field('agent_key', 'A kulcs ellenőrzése sikertelen – ellenőrizd, hogy helyesen másoltad-e be.');
         }
     }
 
@@ -224,26 +245,6 @@ final class InvoiceService
         return ['payment_terms_days' => $paymentTermsDays, 'auto_payment_reminders' => $autoReminders];
     }
 
-    /** Bizonylat letöltése: a Billingo nyilvános linkje. */
-    public function standalonePdfUrl(int $businessId, int $id): string
-    {
-        $this->access->owned($businessId);
-        $invoice = $this->find($businessId, $id);
-
-        return $this->pdf($businessId, $invoice['external_id']);
-    }
-
-    public function appointmentInvoicePdfUrl(int $businessId, int $appointmentId, int $invoiceId): string
-    {
-        $this->access->owned($businessId);
-        $invoice = $this->repo->findAppointmentInvoice($invoiceId);
-        if ($invoice === null || (int) $invoice['appointment_id'] !== $appointmentId || $this->appointmentBusiness($appointmentId) !== $businessId) {
-            throw ApiException::notFound('Nem található.');
-        }
-
-        return $this->pdf($businessId, $invoice['external_id']);
-    }
-
     // ─── Foglalás-bizonylat ────────────────────────────────────────────────────
 
     /** Kézi bizonylat a foglalás hátralékáról – amikor a fizetés helyben történt. @return array<string, mixed> */
@@ -289,15 +290,6 @@ final class InvoiceService
     }
 
     // ─── Segédek ───────────────────────────────────────────────────────────────
-
-    private function pdf(int $businessId, ?string $externalId): string
-    {
-        try {
-            return $this->invoicing->documentUrl($businessId, $externalId !== null && ctype_digit($externalId) ? (int) $externalId : null);
-        } catch (InvoiceProviderException $e) {
-            throw new ApiException(502, $e->getMessage());
-        }
-    }
 
     private function appointmentBusiness(int $appointmentId): int
     {

@@ -8,10 +8,10 @@ use App\Dto\Request\InvoicingSettingsRequest;
 use App\Dto\Request\MarkPaidRequest;
 use App\Dto\Request\StandaloneInvoiceRequest;
 use App\Http\ApiException;
+use App\Invoicing\DocumentService;
 use App\Invoicing\InvoiceService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
@@ -23,7 +23,7 @@ final class InvoicingController extends AbstractController
 {
     private const METHODS = ['online', 'card', 'cash', 'transfer', 'other', 'voucher'];
 
-    public function __construct(private readonly InvoiceService $service)
+    public function __construct(private readonly InvoiceService $service, private readonly DocumentService $documents)
     {
     }
 
@@ -37,6 +37,16 @@ final class InvoicingController extends AbstractController
     public function updateSettings(int $business, #[MapRequestPayload] InvoicingSettingsRequest $dto): JsonResponse
     {
         return new JsonResponse($this->service->updateSettings($business, $dto));
+    }
+
+    /** Számlázz.hu Agent-kulcs ellenőrzése (bizonylat kiállítása nélkül; a mentett vagy a most megadott kulccsal). */
+    #[Route('/invoicing-settings/test-szamlazz', methods: ['POST'])]
+    public function testSzamlazz(int $business, Request $request): Response
+    {
+        $key = $request->getContent() === '' ? null : ($request->toArray()['agent_key'] ?? null);
+        $this->service->testSzamlazz($business, is_string($key) ? $key : null);
+
+        return new Response(null, Response::HTTP_NO_CONTENT);
     }
 
     /** Billingo kapcsolat-teszt + számlatömbök. */
@@ -86,11 +96,11 @@ final class InvoicingController extends AbstractController
         return new JsonResponse($this->service->updateReceivableSettings($business, $body['payment_terms_days'], $body['auto_payment_reminders']));
     }
 
-    /** A bizonylat PDF-je: átirányítás a számlázó nyilvános linkjére. */
+    /** A bizonylat PDF-je: a Billingónál átirányítás a nyilvános linkre, a Számlázz.hu-nál maga a fájl. */
     #[Route('/invoices/{invoice}/pdf', requirements: ['invoice' => '\d+'], methods: ['GET'])]
-    public function pdf(int $business, int $invoice): RedirectResponse
+    public function pdf(int $business, int $invoice): Response
     {
-        return new RedirectResponse($this->service->standalonePdfUrl($business, $invoice));
+        return DocumentController::fileResponse($this->documents->pdf($business, 'standalone', $invoice));
     }
 
     #[Route('/appointments/{appointment}/invoice', requirements: ['appointment' => '\d+'], methods: ['POST'])]
@@ -110,8 +120,8 @@ final class InvoicingController extends AbstractController
     }
 
     #[Route('/appointments/{appointment}/invoice/{invoice}/pdf', requirements: ['appointment' => '\d+', 'invoice' => '\d+'], methods: ['GET'])]
-    public function appointmentInvoicePdf(int $business, int $appointment, int $invoice): RedirectResponse
+    public function appointmentInvoicePdf(int $business, int $appointment, int $invoice): Response
     {
-        return new RedirectResponse($this->service->appointmentInvoicePdfUrl($business, $appointment, $invoice));
+        return DocumentController::fileResponse($this->documents->appointmentInvoicePdf($business, $appointment, $invoice));
     }
 }

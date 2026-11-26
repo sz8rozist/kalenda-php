@@ -17,6 +17,8 @@ parameters:
     # A számlázó-kulcsok titkosítása a Laravel Crypt formátumában (az APP_KEY a régi rendszerével azonos kell legyen)
     app.key: '%env(default::APP_KEY)%'
     app.billingo_default_base: 'https://api.billingo.hu'
+    app.szamlazz_default_base: 'https://www.szamlazz.hu'
+    app.szamlazz_api_base: '%env(default:app.szamlazz_default_base:SZAMLAZZ_API_BASE)%'
     app.billingo_api_base: '%env(default:app.billingo_default_base:BILLINGO_API_BASE)%'
     app.online_payments_enabled: '%env(bool:ONLINE_PAYMENTS_ENABLED)%'
     # Stripe (az éles kulcsok csak a .env.local / szerver-környezetben; hiányuk esetén az online fizetés nem érhető el)

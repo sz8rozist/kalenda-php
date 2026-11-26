@@ -184,6 +184,33 @@ final class BillingoClient
         return $url;
     }
 
+    /**
+     * A bizonylat NAV (Online Számla) beküldési állapota (GET /documents/{id}/online-szamla).
+     *
+     * @param array<string, mixed> $business
+     *
+     * @return array{status: ?string, transaction_id: ?string, messages: list<string>}
+     */
+    public function onlineSzamlaStatus(array $business, int $externalId): array
+    {
+        $json = $this->request('GET', '/v3/documents/' . $externalId . '/online-szamla', (string) $business['billingo_api_key'], null, 'Nem sikerült lekérni a NAV-állapotot');
+        $messages = [];
+        foreach (is_array($json['messages'] ?? null) ? $json['messages'] : [] as $m) {
+            if (is_array($m)) {
+                $text = (string) ($m['human_readable_message'] ?? $m['validation_error_code'] ?? '');
+                if (trim($text) !== '') {
+                    $messages[] = $text;
+                }
+            }
+        }
+
+        return [
+            'status' => isset($json['status']) ? (string) $json['status'] : null,
+            'transaction_id' => isset($json['transaction_id']) ? (string) $json['transaction_id'] : null,
+            'messages' => $messages,
+        ];
+    }
+
     /** Belső fizetési mód → Billingo PaymentMethod enum. */
     public static function paymentMethodCode(string $method): string
     {
