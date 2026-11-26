@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head><meta charset="utf-8"></head>
+<body style="font-family:-apple-system,Segoe UI,Arial,sans-serif;background:#eaf4fc;margin:0;padding:24px;color:#0a3d57;">
+<div style="max-width:520px;margin:0 auto;background:#fff;border-radius:16px;padding:32px;">
+    <h2 style="margin-top:0;">{{ isVoucher ? '🎁 Ajándékutalványod elkészült!' : '🎫 Bérleted elkészült!' }}</h2>
+    <p>Köszönjük a vásárlást! A beváltó-kódod:</p>
+
+    <div style="background:#e3f3ff;border:2px dashed #086288;border-radius:12px;padding:20px;text-align:center;margin:16px 0;">
+        <span style="font-size:28px;font-weight:800;letter-spacing:3px;color:#064c6b;">{{ code }}</span>
+    </div>
+
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:14px;color:#3d6177;">
+        <tr><td style="padding:4px 0;color:#577387;">Megnevezés</td><td align="right"><strong>{{ typeName }}</strong></td></tr>
+        {% if isPass %}
+            <tr><td style="padding:4px 0;color:#577387;">Alkalmak</td><td align="right"><strong>{{ sessionsRemaining }} alkalom</strong></td></tr>
+            {% if serviceName %}<tr><td style="padding:4px 0;color:#577387;">Szolgáltatás</td><td align="right"><strong>{{ serviceName }}</strong></td></tr>{% endif %}
+        {% else %}
+            <tr><td style="padding:4px 0;color:#577387;">Egyenleg</td><td align="right"><strong>{{ balance }} Ft</strong></td></tr>
+        {% endif %}
+        {% if expiresAt %}<tr><td style="padding:4px 0;color:#577387;">Érvényes</td><td align="right"><strong>{{ expiresAt }}-ig</strong></td></tr>{% endif %}
+    </table>
+
+    <p style="color:#577387;font-size:14px;margin-top:20px;">
+        Beváltás: foglaláskor add meg ezt a kódot a „Bérleted vagy utalványod van?” mezőben – a fedezett foglalásnál nem kérünk online fizetést.
+        {% if isVoucher %}A kód ajándékozható: akinek továbbadod, ő is beválthatja.{% endif %}
+    </p>
+
+    {% if recipientName or recipientEmail %}
+        <p style="font-size:14px;background:#fdf2f8;border-radius:8px;padding:12px;">
+            🎁 Ajándékba vetted{% if recipientName %} {{ recipientName }} részére{% endif %}.
+            {% if recipientEmail %}A megajándékozott e-mailben megkapja a kódot és a nyomtatható utalványt.
+            {% else %}A nyomtatható utalványt innen tudod kinyomtatni vagy továbbküldeni: <a href="{{ voucherUrl }}" style="color:#086288;">utalvány megnyitása</a>{% endif %}
+        </p>
+    {% endif %}
+
+    <a href="{{ bookingUrl }}" style="display:block;text-align:center;padding:14px;background:#086288;border-radius:12px;color:#fff;text-decoration:none;font-weight:bold;margin-top:8px;">
+        Időpontfoglalás
+    </a>
+</div>
+<p style="text-align:center;color:#9ca3af;font-size:12px;margin-top:20px;">{{ businessName }} · Küldte a Kalenda</p>
+</body>
+</html>

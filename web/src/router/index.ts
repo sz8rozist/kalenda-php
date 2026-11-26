@@ -42,6 +42,11 @@ export const router = createRouter({
       ],
     },
     {
+      path: '/utalvany/:uuid',
+      component: () => import('@/layouts/PublicLayout.vue'),
+      children: [{ path: '', component: () => import('@/pages/public/Voucher.vue'), meta: { title: 'Bérlet / utalvány' } }],
+    },
+    {
       path: '/velemeny/:token',
       component: () => import('@/layouts/PublicLayout.vue'),
       children: [{ path: '', component: () => import('@/pages/public/ReviewPage.vue'), meta: { title: 'Milyen volt?' } }],
@@ -88,6 +93,7 @@ export const router = createRouter({
         { path: 'campaigns', component: () => import('@/pages/business/campaigns/CampaignList.vue'), meta: { title: 'Kampányok' } },
         { path: 'campaigns/create', component: () => import('@/pages/business/campaigns/CampaignForm.vue'), meta: { title: 'Új kampány' } },
         { path: 'campaigns/:campaignId', component: () => import('@/pages/business/campaigns/CampaignForm.vue'), meta: { title: 'Kampány' } },
+        { path: 'passes', component: () => import('@/pages/business/passes/Passes.vue'), meta: { title: 'Bérletek és utalványok' } },
         { path: 'customers', component: () => import('@/pages/business/customers/CustomerList.vue'), meta: { title: 'Ügyfelek' } },
         { path: 'customers/:customerId', component: () => import('@/pages/business/customers/CustomerShow.vue'), meta: { title: 'Ügyfél' } },
         { path: 'staff', component: () => import('@/pages/business/staff/StaffList.vue'), meta: { title: 'Munkatársak' } },

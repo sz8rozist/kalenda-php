@@ -10,6 +10,7 @@ use App\Booking\AppointmentRepository;
 use App\Booking\Availability;
 use App\Business\Deposits;
 use App\Customers\CustomerProfiles;
+use App\Passes\PassRedemption;
 use App\Dto\Request\PublicBookRequest;
 use App\Dto\Request\PublicGroupBookRequest;
 use App\GroupSessions\GroupSessionRepository;
@@ -41,6 +42,7 @@ final class PublicBookingService
         private readonly ClockInterface $clock,
         private readonly GroupSessionRepository $groupSessions,
         private readonly CustomerProfiles $customerProfiles,
+        private readonly PassRedemption $passes,
     ) {
     }
 
@@ -68,10 +70,7 @@ final class PublicBookingService
         if ($request->date !== null && $request->date->format('Y-m-d') < $this->clock->now()->format('Y-m-d')) {
             throw ApiException::field('date', 'A dátum nem lehet múltbeli.');
         }
-        // Bérlet / utalvány: érvénytelen kódnál elutasítjuk – a néma figyelmen kívül hagyás váratlan fizetést jelentene.
-        if ($request->passCode !== null && $request->passCode !== '') {
-            throw ApiException::field('pass_code', 'A bérlet- és utalvány-beváltás jelenleg nem érhető el.');
-        }
+        $passCode = $request->passCode !== null && trim($request->passCode) !== '' ? $request->passCode : null;
 
         ['service' => $service, 'staff' => $staff] = $this->booking->resolveBookable($businessId, (int) $request->serviceId, (int) $request->staffId);
         if ($service['is_rental'] && !$business->isRentalsEnabled()) {
@@ -89,7 +88,8 @@ final class PublicBookingService
         $addonsMinutes = (int) array_sum(array_column($addons, 'duration_minutes'));
         $totalPrice = Rentals::price($service, $rentalMinutes) + $addonsPrice;
 
-        if ($this->deposits->amountFor($business, $service, $totalPrice) > 0) {
+        // A bérlettel / utalvánnyal fedezett foglalás nem kér online fizetést.
+        if ($passCode === null && $this->deposits->amountFor($business, $service, $totalPrice) > 0) {
             throw new ApiException(503, 'Az online előleg-fizetés jelenleg nem érhető el. Kérjük, próbáld később, vagy keresd a vállalkozást.');
         }
 
@@ -97,9 +97,10 @@ final class PublicBookingService
         $date = new \DateTimeImmutable((string) $request->date?->format('Y-m-d'));
         $time = (string) $request->time;
 
-        $created = $this->db->transactional(function () use ($businessId, $request, $service, $staff, $addons, $addonsPrice, $addonsMinutes, $rentalExtra, $totalPrice, $stamp, $date, $time): array {
+        $created = $this->db->transactional(function () use ($businessId, $request, $service, $staff, $addons, $addonsPrice, $addonsMinutes, $rentalExtra, $totalPrice, $stamp, $date, $time, $passCode): array {
             $customer = $this->appointments->firstOrCreateCustomer((string) $request->customerEmail, (string) $request->customerName, $request->customerPhone, $stamp);
             $this->recordMarketingConsent($businessId, (int) $customer['id'], $request->marketingConsent);
+            $pass = $this->lockPass($businessId, $passCode, $service);
 
             // A munkatárs sorának zárolása: két egyidejű foglalás ne kaphassa meg ugyanazt az idősávot (ellenőrzés és mentés között).
             $this->appointments->lockStaff((int) $staff['id']);
@@ -120,7 +121,13 @@ final class PublicBookingService
                 'total_price_huf' => max(0, $totalPrice),
                 'addons_price_huf' => $addonsPrice,
                 'payment_status' => 'not_required',
+                'customer_pass_id' => $pass['pass']['id'] ?? null,
             ], $stamp);
+
+            // Keret levonása MOST, a tranzakción belül – lemondáskor az esemény-figyelő adja vissza.
+            if ($pass !== null) {
+                $this->passes->consume($pass, $service);
+            }
 
             // Kiegészítők pillanatképe (név, ár, időtartam a foglaláskor).
             foreach ($addons as $addon) {
@@ -162,19 +169,17 @@ final class PublicBookingService
         if (!$business->isGroupSessionsEnabled()) {
             throw ApiException::field('group_session', 'A csoportos alkalmak jelenleg nem érhetők el.');
         }
-        if ($request->passCode !== null && $request->passCode !== '') {
-            throw ApiException::field('pass_code', 'A bérlet- és utalvány-beváltás jelenleg nem érhető el.');
-        }
+        $passCode = $request->passCode !== null && trim($request->passCode) !== '' ? $request->passCode : null;
 
         $stamp = $this->clock->now()->format('Y-m-d H:i:s');
-        $created = $this->db->transactional(function () use ($business, $businessId, $groupSessionId, $request, $stamp): array {
+        $created = $this->db->transactional(function () use ($business, $businessId, $groupSessionId, $request, $stamp, $passCode): array {
             $session = $this->groupSessions->findForUpdate($groupSessionId);
             if ($session === null || (int) $session['business_id'] !== $businessId) {
                 throw ApiException::notFound(sprintf('No query results for model [App\\Models\\GroupSession] %d', $groupSessionId));
             }
             ['service' => $service] = $this->booking->resolveBookable($businessId, (int) $session['service_id'], (int) $session['staff_id'], true);
             $price = GroupSessionService::effectivePrice($session, $service) ?? 0;
-            if ($this->deposits->amountFor($business, $service, $price) > 0) {
+            if ($passCode === null && $this->deposits->amountFor($business, $service, $price) > 0) {
                 throw new ApiException(503, 'Az online előleg-fizetés jelenleg nem érhető el. Kérjük, próbáld később, vagy keresd a vállalkozást.');
             }
 
@@ -193,13 +198,18 @@ final class PublicBookingService
             if ($this->groupSessions->countActive($groupSessionId) >= (int) $session['capacity']) {
                 throw ApiException::field('group_session', 'Ez az alkalom már betelt.');
             }
+            $pass = $this->lockPass($businessId, $passCode, $service);
 
             $id = $this->appointments->insert($businessId, [
                 'staff_id' => $session['staff_id'], 'service_id' => $session['service_id'], 'customer_id' => $customer['id'],
                 'starts_at' => $session['starts_at'], 'ends_at' => $session['ends_at'], 'status' => 'pending',
                 'group_session_id' => $groupSessionId, 'reschedulable' => 0, 'notes' => $request->notes,
                 'total_price_huf' => max(0, $price), 'addons_price_huf' => 0, 'payment_status' => 'not_required',
+                'customer_pass_id' => $pass['pass']['id'] ?? null,
             ], $stamp);
+            if ($pass !== null) {
+                $this->passes->consume($pass, $service);
+            }
 
             return $this->appointments->findById($id) ?? [];
         });
@@ -207,6 +217,52 @@ final class PublicBookingService
         $this->mails->sendConfirmation($created, true);
 
         return ['appointment' => $created, 'checkout_url' => null, 'payment_notice' => null];
+    }
+
+    /**
+     * Bérlet / utalvány kód zárolása és ellenőrzése (a foglalás tranzakciójában). Érvénytelen kódnál elutasítunk – a néma
+     * figyelmen kívül hagyás váratlan fizetést jelentene.
+     *
+     * @param array<string, mixed> $service
+     *
+     * @return array{pass: array<string, mixed>, type: array<string, mixed>}|null
+     */
+    private function lockPass(int $businessId, ?string $code, array $service): ?array
+    {
+        if ($code === null) {
+            return null;
+        }
+        $loaded = $this->passes->find($businessId, $code, true);
+        if ($loaded === null || !$this->passes->coversService($loaded, $service)) {
+            throw ApiException::field('pass_code', 'A megadott bérlet/utalvány kód érvénytelen, lejárt, vagy nem fedezi ezt a szolgáltatást.');
+        }
+
+        return $loaded;
+    }
+
+    /**
+     * A foglalási űrlap előzetes kódellenőrzése: a vendég a beküldés ELŐTT látja, hogy a kódja fedezi-e az időpontot.
+     *
+     * @param array<string, mixed>|null $service
+     *
+     * @return array{valid: bool, message: string}
+     */
+    public function checkPass(int $businessId, string $code, ?array $service): array
+    {
+        if ($service === null) {
+            return ['valid' => false, 'message' => 'Válassz előbb szolgáltatást.'];
+        }
+        $loaded = $this->passes->find($businessId, $code);
+        $invalid = $this->passes->invalidReason($loaded, $service);
+        if ($invalid !== null || $loaded === null) {
+            return ['valid' => false, 'message' => (string) $invalid];
+        }
+        $pass = $loaded['pass'];
+        $covers = $loaded['type']['kind'] === 'pass'
+            ? (int) $pass['sessions_remaining'] . ' alkalom van hátra' . ($pass['expires_at'] !== null ? ', érvényes ' . (new \DateTimeImmutable($pass['expires_at']))->format('Y. m. d.') . '-ig' : '')
+            : number_format((int) ($pass['balance_huf'] ?? 0), 0, '', ' ') . ' Ft egyenleg';
+
+        return ['valid' => true, 'message' => $loaded['type']['name'] . ' – ' . $covers . '. A foglalás fedezett, nem kérünk online fizetést.'];
     }
 
     /**

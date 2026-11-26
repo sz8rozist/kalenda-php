@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head><meta charset="utf-8"></head>
+<body style="font-family:-apple-system,Segoe UI,Arial,sans-serif;background:#eaf4fc;margin:0;padding:24px;color:#0a3d57;">
+<div style="max-width:520px;margin:0 auto;background:#fff;border-radius:16px;padding:32px;">
+    <h2 style="margin-top:0;">🎁 Ajándékot kaptál!</h2>
+    <p>
+        Kedves {{ recipientName ?: 'Megajándékozott' }}!
+        {{ senderName ?: 'Valaki' }} egy {{ isVoucher ? 'ajándékutalványt' : 'bérletet' }}
+        küldött neked a(z) <strong>{{ businessName }}</strong> szolgáltatásaira.
+    </p>
+
+    {% if giftMessage %}
+        <div style="background:#fdf2f8;border-left:4px solid #db2777;border-radius:8px;padding:14px 16px;margin:16px 0;font-style:italic;color:#831843;">„{{ giftMessage }}”</div>
+    {% endif %}
+
+    <div style="background:#e3f3ff;border:2px dashed #086288;border-radius:12px;padding:20px;text-align:center;margin:16px 0;">
+        <div style="font-size:13px;color:#577387;margin-bottom:6px;">{{ typeName }}</div>
+        <span style="font-size:28px;font-weight:800;letter-spacing:3px;color:#064c6b;">{{ code }}</span>
+        <div style="font-size:14px;color:#3d6177;margin-top:8px;">
+            {% if isVoucher %}{{ balance }} Ft értékben{% else %}{{ sessionsRemaining }} alkalom{% endif %}
+            {% if expiresAt %} · érvényes {{ expiresAt }}-ig{% endif %}
+        </div>
+    </div>
+
+    <p style="color:#577387;font-size:14px;">Beváltás: időpontfoglaláskor add meg a kódot a „Bérleted vagy utalványod van?” mezőben.</p>
+
+    <a href="{{ bookingUrl }}" style="display:block;text-align:center;padding:14px;background:#086288;border-radius:12px;color:#fff;text-decoration:none;font-weight:bold;margin-top:8px;">
+        Időpontfoglalás
+    </a>
+    <p style="text-align:center;margin-top:12px;">
+        <a href="{{ voucherUrl }}" style="color:#086288;font-size:14px;">Nyomtatható utalvány megnyitása</a>
+    </p>
+</div>
+<p style="text-align:center;color:#9ca3af;font-size:12px;margin-top:20px;">{{ businessName }} · Küldte a Kalenda</p>
+</body>
+</html>

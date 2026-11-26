@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
+import PassCodeField from '@/components/PassCodeField.vue'
 import { useForm } from '@/composables/useForm'
 import { api } from '@/lib/api'
 import { addDays, DAY_SHORT, toISO } from '@/lib/dates'
@@ -25,6 +26,9 @@ const slots = ref<Slot[]>([])
 const slotsLoading = ref(false)
 const step = ref(1)
 const accepted = ref(false)
+const passCode = ref('')
+const passCovered = ref(false)
+const marketing = ref(false)
 const termsError = ref('')
 const form = useForm({ customer_name: '', customer_email: '', customer_phone: '', notes: '' })
 
@@ -91,6 +95,8 @@ async function submit() {
         customer_email: v.customer_email,
         customer_phone: v.customer_phone || null,
         notes: v.notes || null,
+        pass_code: passCode.value.trim() || null,
+        marketing_consent: marketing.value,
         embed_host: null,
       },
     })
@@ -218,7 +224,7 @@ async function submit() {
     </div>
 
     <FormMessage :text="form.message.value" />
-    <FormMessage v-if="rental.requires_payment" :text="`Ehhez a bérléshez előleg szükséges (${rental.deposit_label}).`" />
+    <FormMessage v-if="rental.requires_payment && !passCovered" :text="`Ehhez a bérléshez előleg szükséges (${rental.deposit_label}).`" />
 
     <div class="card">
       <FormField label="Neved" for="rname" :error="form.error('customer_name')"><input id="rname" v-model="form.values.customer_name" class="input" autocomplete="name" /></FormField>
@@ -228,6 +234,11 @@ async function submit() {
       <FormField label="Telefonszámod" for="rphone" :error="form.error('customer_phone')" hint="opcionális"><input id="rphone" v-model="form.values.customer_phone" class="input" type="tel" autocomplete="tel" /></FormField>
       <FormField label="Megjegyzés" for="rnotes" :error="form.error('notes')" hint="opcionális"><textarea id="rnotes" v-model="form.values.notes" class="input !h-20 py-3" /></FormField>
 
+      <PassCodeField v-model="passCode" v-model:covered="passCovered" :slug="slug" :service-id="rentalId" :error="form.error('pass_code')" />
+      <label class="mb-3 flex items-start gap-2 text-sm">
+        <input v-model="marketing" type="checkbox" class="mt-0.5 size-[18px] shrink-0 accent-brand" />
+        <span>Kérek e-mailt az ajánlatokról és akciókról (bármikor leiratkozhatsz).</span>
+      </label>
       <label class="mb-1 flex items-start gap-2 text-sm">
         <input v-model="accepted" type="checkbox" class="mt-0.5 size-[18px] shrink-0 accent-brand" />
         <span>Elfogadom az <a href="/adatkezeles" target="_blank" class="font-semibold text-brand">adatkezelési tájékoztatót</a>.</span>

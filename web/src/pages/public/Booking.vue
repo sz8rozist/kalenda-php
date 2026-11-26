@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
+import PassCodeField from '@/components/PassCodeField.vue'
 import GroupBooking from '@/components/GroupBooking.vue'
 import RentalBooking from '@/components/RentalBooking.vue'
 import WaitlistForm from '@/components/WaitlistForm.vue'
@@ -29,6 +30,9 @@ const time = ref('')
 const slots = ref<Slot[]>([])
 const slotsLoading = ref(false)
 const accepted = ref(false)
+const passCode = ref('')
+const passCovered = ref(false)
+const marketing = ref(false)
 
 const form = useForm({ customer_name: '', customer_email: '', customer_phone: '', notes: '' })
 
@@ -65,7 +69,7 @@ const selectedAddons = computed(() => addons.value.filter((a) => addonIds.value.
 const staffChoices = computed(() => business.value?.staff.filter((s) => serviceId.value !== null && s.service_ids.includes(serviceId.value)) ?? [])
 const totalPrice = computed(() => (service.value?.price_huf ?? 0) + selectedAddons.value.reduce((sum, a) => sum + a.price_huf, 0))
 const totalMinutes = computed(() => (service.value?.duration_minutes ?? 0) + selectedAddons.value.reduce((sum, a) => sum + a.duration_minutes, 0))
-const needsPayment = computed(() => !!service.value?.requires_payment)
+const needsPayment = computed(() => !!service.value?.requires_payment && !passCovered.value)
 
 const days = computed(() => Array.from({ length: 14 }, (_, i) => addDays(new Date(), i)))
 
@@ -116,6 +120,8 @@ async function submit() {
         customer_email: v.customer_email,
         customer_phone: v.customer_phone || null,
         notes: v.notes || null,
+        pass_code: passCode.value.trim() || null,
+        marketing_consent: marketing.value,
         embed_host: null,
       },
     })
@@ -292,6 +298,11 @@ async function submit() {
         </FormField>
         <FormField label="Megjegyzés" for="notes" :error="form.error('notes')" hint="opcionális"><textarea id="notes" v-model="form.values.notes" class="input !h-20 py-3" /></FormField>
 
+        <PassCodeField v-model="passCode" v-model:covered="passCovered" :slug="slug" :service-id="serviceId" :error="form.error('pass_code')" />
+        <label class="mb-3 flex items-start gap-2 text-sm">
+          <input v-model="marketing" type="checkbox" class="mt-0.5 size-[18px] shrink-0 accent-brand" />
+          <span>Kérek e-mailt az ajánlatokról és akciókról (bármikor leiratkozhatsz).</span>
+        </label>
         <label class="mb-1 flex items-start gap-2 text-sm">
           <input v-model="accepted" type="checkbox" class="mt-0.5 size-[18px] shrink-0 accent-brand" />
           <span>Elfogadom az <a href="/adatkezeles" target="_blank" class="font-semibold text-brand">adatkezelési tájékoztatót</a>.</span>

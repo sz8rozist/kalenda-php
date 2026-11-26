@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
+import PassCodeField from '@/components/PassCodeField.vue'
 import { useForm } from '@/composables/useForm'
 import { api } from '@/lib/api'
 import { dateOf, parseISO, timeOf } from '@/lib/dates'
@@ -17,6 +18,9 @@ const sessions = ref<PublicGroupSession[]>([])
 const loading = ref(true)
 const chosenId = ref<number | null>(null)
 const accepted = ref(false)
+const passCode = ref('')
+const passCovered = ref(false)
+const marketing = ref(false)
 const termsError = ref('')
 const form = useForm({ customer_name: '', customer_email: '', customer_phone: '', notes: '' })
 
@@ -49,7 +53,7 @@ async function submit() {
   const ok = await form.submit(async () => {
     booked = await api<PublicBooked>(`/public/businesses/${props.slug}/group-sessions/${chosen.value!.id}/bookings`, {
       method: 'POST',
-      json: { customer_name: v.customer_name, customer_email: v.customer_email, customer_phone: v.customer_phone || null, notes: v.notes || null, embed_host: null },
+      json: { customer_name: v.customer_name, customer_email: v.customer_email, customer_phone: v.customer_phone || null, notes: v.notes || null, pass_code: passCode.value.trim() || null, marketing_consent: marketing.value, embed_host: null },
     })
   })
   if (!ok || !booked) return
@@ -102,7 +106,7 @@ async function submit() {
     </div>
 
     <FormMessage :text="form.message.value || form.error('group_session')" />
-    <FormMessage v-if="chosen.requires_payment" :text="`Ehhez az alkalomhoz előleg szükséges (${chosen.deposit_label}).`" />
+    <FormMessage v-if="chosen.requires_payment && !passCovered" :text="`Ehhez az alkalomhoz előleg szükséges (${chosen.deposit_label}).`" />
 
     <div class="card">
       <FormField label="Neved" for="gname" :error="form.error('customer_name')"><input id="gname" v-model="form.values.customer_name" class="input" autocomplete="name" /></FormField>
@@ -112,6 +116,11 @@ async function submit() {
       <FormField label="Telefonszámod" for="gphone" :error="form.error('customer_phone')" hint="opcionális"><input id="gphone" v-model="form.values.customer_phone" class="input" type="tel" autocomplete="tel" /></FormField>
       <FormField label="Megjegyzés" for="gnotes" :error="form.error('notes')" hint="opcionális"><textarea id="gnotes" v-model="form.values.notes" class="input !h-20 py-3" /></FormField>
 
+      <PassCodeField v-model="passCode" v-model:covered="passCovered" :slug="slug" :service-id="chosen.service.id" :error="form.error('pass_code')" />
+      <label class="mb-3 flex items-start gap-2 text-sm">
+        <input v-model="marketing" type="checkbox" class="mt-0.5 size-[18px] shrink-0 accent-brand" />
+        <span>Kérek e-mailt az ajánlatokról és akciókról (bármikor leiratkozhatsz).</span>
+      </label>
       <label class="mb-1 flex items-start gap-2 text-sm">
         <input v-model="accepted" type="checkbox" class="mt-0.5 size-[18px] shrink-0 accent-brand" />
         <span>Elfogadom az <a href="/adatkezeles" target="_blank" class="font-semibold text-brand">adatkezelési tájékoztatót</a>.</span>

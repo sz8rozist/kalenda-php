@@ -7,6 +7,8 @@ namespace App\Controller;
 use App\Booking\AppointmentBooking;
 use App\Booking\Availability;
 use App\Dto\Request\PublicBookRequest;
+use App\Dto\Request\PublicCheckPassRequest;
+use App\Passes\PassRepository;
 use App\Http\ApiException;
 use App\Http\Throttle;
 use App\Offering\Rentals;
@@ -30,6 +32,7 @@ final class PublicBookingController extends AbstractController
         private readonly Availability $availability,
         private readonly PublicAppointmentMapper $mapper,
         private readonly Throttle $throttle,
+        private readonly PassRepository $passes,
     ) {
     }
 
@@ -65,6 +68,20 @@ final class PublicBookingController extends AbstractController
         $rentalExtra = Rentals::extraMinutes($service, Rentals::resolveMinutes($service, $q->has('duration_minutes') ? $q->getInt('duration_minutes') : null));
 
         return new JsonResponse($this->availability->slotGrid($staff, $service, $date, (int) array_sum(array_column($addons, 'duration_minutes')) + $rentalExtra));
+    }
+
+    /** A bérlet / utalvány kód előzetes ellenőrzése a foglalási űrlapon. */
+    #[Route('/check-pass', methods: ['POST'])]
+    public function checkPass(string $slug, #[MapRequestPayload] PublicCheckPassRequest $dto, Request $request): JsonResponse
+    {
+        $this->throttle->publicWrite($request);
+        $business = $this->businesses->activeBySlug($slug);
+        $service = $this->passes->serviceRow((int) $dto->serviceId);
+        if ($service !== null && (int) $service['business_id'] !== (int) $business->getId()) {
+            $service = null;
+        }
+
+        return new JsonResponse($this->booking->checkPass((int) $business->getId(), (string) $dto->code, $service));
     }
 
     /** Foglalás. Előleg esetén (5. fázis) a válaszban a Stripe Checkout URL-je jön. */
