@@ -1,0 +1,12 @@
+# A validációs üzenetek a Java backend (ValidationMessages.properties) szövegeivel egyeznek.
+'This value should not be blank.': 'A mező megadása kötelező.'
+'This value should not be null.': 'A mező megadása kötelező.'
+'This value is not a valid email address.': 'Érvénytelen e-mail cím.'
+'This value is too short. It should have {{ limit }} character or more.|This value is too short. It should have {{ limit }} characters or more.': 'A mező mérete legalább {{ limit }} karakter kell legyen.'
+'This value is too long. It should have {{ limit }} character or less.|This value is too long. It should have {{ limit }} characters or less.': 'A mező mérete legfeljebb {{ limit }} karakter lehet.'
+'This value should be between {{ min }} and {{ max }}.': 'Az értéknek {{ min }} és {{ max }} között kell lennie.'
+'This value should be {{ limit }} or more.': 'Az értéknek legalább {{ limit }} kell lennie.'
+'This value should be {{ limit }} or less.': 'Az érték legfeljebb {{ limit }} lehet.'
+'This value should be either positive or zero.': 'Az értéknek legalább 0-nak kell lennie.'
+'This value is not valid.': 'A mező értéke érvénytelen.'
+'This value should be of type {{ type }}.': 'Az érték formátuma érvénytelen.'

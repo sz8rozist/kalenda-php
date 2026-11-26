@@ -1,4 +1,5 @@
 import { useAuthStore } from '@/stores/auth'
+import { useBusinessStore } from '@/stores/business'
 import { createRouter, createWebHistory } from 'vue-router'
 
 declare module 'vue-router' {
@@ -27,8 +28,7 @@ export const router = createRouter({
         { path: 'reset-password/:token', component: () => import('@/pages/auth/ResetPassword.vue'), meta: { title: 'Új jelszó' } },
       ],
     },
-    // Vállalkozás létrehozása (varázsló) – a 2. fázisban
-    { path: '/business/setup', component: () => import('@/pages/Placeholder.vue'), meta: { auth: true, title: 'Vállalkozás létrehozása' } },
+    { path: '/business/setup', component: () => import('@/pages/business/Setup.vue'), meta: { auth: true, title: 'Vállalkozás létrehozása' } },
     {
       path: '/business/:businessId',
       component: () => import('@/layouts/BusinessLayout.vue'),
@@ -37,6 +37,17 @@ export const router = createRouter({
         { path: '', redirect: { name: 'dashboard' } },
         { path: 'dashboard', name: 'dashboard', component: () => import('@/pages/business/Dashboard.vue'), meta: { title: 'Irányítópult' } },
         { path: 'profile', name: 'profile', component: () => import('@/pages/business/Profile.vue'), meta: { title: 'Fiókbeállítások' } },
+        {
+          path: 'settings',
+          component: () => import('@/pages/business/settings/Settings.vue'),
+          children: [
+            { path: '', redirect: (to) => `${to.path.replace(/\/$/, '')}/edit` },
+            { path: 'edit', component: () => import('@/pages/business/settings/SettingsEdit.vue'), meta: { title: 'Vállalkozás adatai' } },
+            { path: 'mode', component: () => import('@/pages/business/settings/SettingsMode.vue'), meta: { title: 'Üzemmód' } },
+          ],
+        },
+        { path: 'policy', component: () => import('@/pages/business/Policy.vue'), meta: { title: 'Lemondási szabályok' } },
+        { path: 'hours', component: () => import('@/pages/business/Hours.vue'), meta: { title: 'Nyitvatartás' } },
       ],
     },
     // Munkatársi portál és admin – a 6. fázisban
@@ -62,6 +73,15 @@ router.beforeEach(async (to) => {
   const businessId = to.params.businessId
   if (auth.user && businessId && !auth.user.roles.admin && String(auth.user.business?.id) !== String(businessId)) {
     return auth.homePath
+  }
+
+  // A vállalkozás adatlapja (név, csomag, szabályzat…) az oldalak közös állapota.
+  if (auth.user && businessId) {
+    try {
+      await useBusinessStore().load(String(businessId))
+    } catch {
+      return auth.homePath
+    }
   }
 })
 

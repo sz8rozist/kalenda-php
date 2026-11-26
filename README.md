@@ -33,7 +33,8 @@ Innentől minden sémaváltozás új Doctrine-migráció. A jelszavak (bcrypt `$
 
 - ✔ 0. fázis – váz: Symfony + API Platform + Doctrine, Docker (MariaDB, Mailpit), baseline-séma, Vue + Tailwind váz, design tokenek, auth- és vállalkozói layout (menü)
 - ✔ 1a. fázis – hitelesítés: belépés (cookie-s session + XSRF, vagy `device_name`-mel bearer token), regisztráció, kilépés, `/me` (+ profil, jelszó, fiók törlése), elfelejtett / új jelszó (levél a Mailpitbe); Vue: belépés, regisztráció, jelszó-oldalak, profil, router-őrök, vállalkozói oldalsáv
-- ☐ 1b. vállalkozás-varázsló, vállalkozás-beállítások, irányítópult · 2. szolgáltatások, munkatársak, nyitvatartás · 3. naptár és foglalás, nyilvános foglalás · 4. ügyfelek, hűség, kampány, bérlet · 5. pénzügy, készlet, bér, Stripe · 6. munkatársi portál, admin, mobil-API, ütemezők, landing
+- ✔ 1b. fázis – vállalkozás: varázsló (adatok + üzemmód, szolgáltatások, munkatársak; egy tranzakcióban, próbaidővel és alapértelmezett nyitvatartással), adatlap, üzemmód, lemondási szabályok, heti nyitvatartás, értesítések, irányítópult (darabszámok; a mai foglalások, analitika, bevétel a 3. és 5. fázisban töltődik fel)
+- ☐ 2. szolgáltatások, kiegészítők, munkatársak (+ szabadságok, szünetek, meghívó-levél), pályák/termek, csoportos alkalmak · 3. naptár és foglalás, nyilvános foglalás · 4. ügyfelek, hűség, kampány, bérlet · 5. pénzügy, készlet, bér, Stripe · 6. munkatársi portál, admin, mobil-API, ütemezők, landing
 
 ## Hitelesítés (API-szerződés – a Java backenddel azonos)
 

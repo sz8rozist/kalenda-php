@@ -75,6 +75,67 @@ final class Plans
         return array_map(static fn (int|bool $v) => is_bool($v) ? true : $v, $limits);
     }
 
+    /** @var array<string, string> */
+    private const NAMES = ['trial' => 'Próbaidő', 'basic' => 'Basic', 'professional' => 'Professional', 'expired' => 'Lejárt'];
+
+    public static function name(string $key): string
+    {
+        return self::NAMES[$key] ?? $key;
+    }
+
+    /** A legolcsóbb csomag kulcsa, amelyben a funkció benne van (null: egyikben sem). */
+    public static function cheapestPlanWith(string $feature): ?string
+    {
+        foreach (['basic', 'professional'] as $key) {
+            $limit = self::limits($key)[$feature] ?? false;
+            if ($limit === true || (is_int($limit) && $limit !== 0)) {
+                return $key;
+            }
+        }
+
+        return null;
+    }
+
+    /** Business::hasFeature – a csomag tartalmazza-e a funkciót; amíg nincs élesítve a fizetés, minden nyitva. */
+    public function hasFeature(int $businessId, string $feature): bool
+    {
+        if (!$this->billingLive) {
+            return true;
+        }
+        $limit = self::limits($this->planKey($businessId))[$feature] ?? false;
+
+        return $limit === true || (is_int($limit) && $limit !== 0);
+    }
+
+    /** A legutóbbi aktív előfizetés sora (plan, status, trial_ends_at), vagy null. @return array<string, mixed>|null */
+    public function subscription(int $businessId): ?array
+    {
+        $row = $this->db->fetchAssociative(
+            "SELECT plan, status, trial_ends_at FROM subscriptions WHERE business_id = ? AND status = 'active' ORDER BY created_at DESC, id DESC LIMIT 1",
+            [$businessId],
+        );
+
+        return $row === false ? null : $row;
+    }
+
+    /** A próbaidő hátralévő napjai (a mai nappal együtt); csak aktív próbaidőnél, különben null. */
+    public function trialDaysLeft(?array $subscription): ?int
+    {
+        if ($subscription === null || $subscription['plan'] !== 'trial' || $subscription['trial_ends_at'] === null) {
+            return null;
+        }
+        $today = new \DateTimeImmutable($this->clock->now()->format('Y-m-d'));
+        $end = new \DateTimeImmutable((string) $subscription['trial_ends_at']);
+
+        return max(0, (int) $today->diff($end)->format('%r%a') + 1);
+    }
+
+    /** Le van-e zárva a fiók (lejárt próbaidő vagy megszűnt előfizetés)? Amíg nincs élesítve a fizetés, sosem. */
+    public function isLocked(int $businessId): bool
+    {
+        return $this->billingLive && $this->planKey($businessId) === 'expired';
+    }
+
     /**
      * A vállalkozás érvényes csomagja: a legutóbbi aktív előfizetésé. Ha ez a próbaidő, és lejárt, vagy nincs aktív
      * előfizetés (lemondott, nem fizetett), akkor "expired".

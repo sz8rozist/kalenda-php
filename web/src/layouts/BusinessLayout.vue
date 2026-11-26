@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import BrandLogo from '@/components/BrandLogo.vue'
 import { useAuthStore } from '@/stores/auth'
+import { useBusinessStore } from '@/stores/business'
 import { LogOut, UserRound } from 'lucide-vue-next'
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -18,8 +19,12 @@ const nav = computed(() =>
   BUSINESS_NAV.map((group) => ({ ...group, items: group.items.filter((i) => !i.teamOnly || !solo.value) })),
 )
 
+const business = useBusinessStore()
+const trialDaysLeft = computed(() => business.current?.subscription.trial_days_left ?? null)
+
 async function logout() {
   await auth.logout()
+  business.clear()
   await router.push('/login')
 }
 </script>
@@ -69,6 +74,11 @@ async function logout() {
         </button>
       </div>
     </aside>
-    <main class="min-w-0 flex-1 p-8"><RouterView /></main>
+    <main class="min-w-0 flex-1 p-8">
+      <p v-if="trialDaysLeft !== null" class="mb-5 rounded-xl bg-warn-soft px-4 py-3 text-sm font-semibold text-warn">
+        Próbaidőszak: még {{ trialDaysLeft }} nap van hátra a teljes funkciókészletből.
+      </p>
+      <RouterView />
+    </main>
   </div>
 </template>
