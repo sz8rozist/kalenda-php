@@ -4,6 +4,7 @@ import FormMessage from '@/components/FormMessage.vue'
 import PublicAppointmentCard from '@/components/PublicAppointmentCard.vue'
 import { api, ApiError } from '@/lib/api'
 import { toISO } from '@/lib/dates'
+import { formatHuf } from '@/types/offering'
 import type { PublicAppointment } from '@/types/public'
 import { onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
@@ -60,6 +61,18 @@ async function loadSlots() {
 }
 watch([date, rescheduling], loadSlots)
 
+async function payNow() {
+  busy.value = true
+  error.value = ''
+  try {
+    const res = await api<{ checkout_url: string }>(`/public/bookings/${token}/payment/checkout`, { method: 'POST', json: { embed_host: backHost } })
+    window.location.href = res.checkout_url
+  } catch (e) {
+    error.value = e instanceof ApiError ? (Object.values(e.errors)[0]?.[0] ?? e.message) : 'A fizetés nem indítható el.'
+    busy.value = false
+  }
+}
+
 async function run(action: () => Promise<PublicAppointment>, success: string) {
   busy.value = true
   error.value = ''
@@ -90,6 +103,14 @@ const cancel = () =>
 
   <template v-if="appointment">
     <PublicAppointmentCard :appointment="appointment" />
+
+    <section v-if="appointment.payment.status === 'pending' && (appointment.payment.amount_huf ?? 0) > 0 && ['pending', 'confirmed'].includes(appointment.status)" class="card mt-5 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <b>Az előleg még nincs kifizetve</b>
+        <div class="text-sm text-muted">A foglalás az előleg megfizetésével érvényes: {{ formatHuf(appointment.payment.amount_huf) }}.</div>
+      </div>
+      <button type="button" class="btn-primary" :disabled="busy" @click="payNow">Fizetés most</button>
+    </section>
 
     <section v-if="appointment.can_modify || appointment.can_cancel" class="card mt-5">
       <div class="flex flex-wrap gap-3">

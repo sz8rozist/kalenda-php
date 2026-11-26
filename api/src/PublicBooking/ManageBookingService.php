@@ -13,6 +13,7 @@ use App\Dto\Request\PublicRescheduleRequest;
 use App\Http\ApiException;
 use App\Offering\ServiceRepository;
 use App\Payments\PaymentConfirmation;
+use App\Payments\StripePayments;
 use App\Repository\BusinessRepository;
 use App\Staff\StaffRepository;
 use Doctrine\DBAL\Connection;
@@ -37,6 +38,7 @@ final class ManageBookingService
         private readonly PublicAppointmentMapper $mapper,
         private readonly ClockInterface $clock,
         private readonly PaymentConfirmation $paymentConfirmation,
+        private readonly StripePayments $stripePayments,
     ) {
     }
 
@@ -52,6 +54,27 @@ final class ManageBookingService
         $reloaded = $this->appointments->findById((int) $appointment['id']) ?? $appointment;
 
         return ['appointment' => $this->mapper->map($reloaded), 'paid' => $paid];
+    }
+
+    /**
+     * „Fizetés most”: új Stripe Checkout a még ki nem fizetett előleghez (pl. ha a vendég megszakította az első fizetést).
+     *
+     * @return array{checkout_url: string}
+     */
+    public function startCheckout(string $manageToken, ?string $embedHost): array
+    {
+        $appointment = $this->byToken('manage_token', $manageToken);
+        $amount = (int) ($appointment['payment_amount_huf'] ?? 0);
+        if ($appointment['payment_status'] !== 'pending' || $amount <= 0 || in_array($appointment['status'], ['cancelled', 'no_show'], true)) {
+            throw ApiException::field('payment', 'Ehhez a foglaláshoz nincs fizetendő előleg.');
+        }
+        $session = $this->stripePayments->createAppointmentCheckout($appointment, $amount, $embedHost);
+        if (($session['url'] ?? '') === '') {
+            throw new ApiException(502, $session['error'] ?? 'Nem sikerült elindítani a fizetést.');
+        }
+        $this->appointments->update((int) $appointment['id'], ['stripe_checkout_session_id' => $session['session_id']], $this->clock->now()->format('Y-m-d H:i:s'));
+
+        return ['checkout_url' => (string) $session['url']];
     }
 
     /** @return array<string, mixed> */

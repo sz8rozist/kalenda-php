@@ -51,6 +51,15 @@ export const router = createRouter({
         { path: ':slug', component: () => import('@/pages/public/Booking.vue'), meta: { title: 'Időpontfoglalás' } },
       ],
     },
+    // „Foglalásaim”: e-mailben kapott linkkel a vendég összes foglalása
+    {
+      path: '/foglalasaim',
+      component: () => import('@/layouts/PublicLayout.vue'),
+      children: [
+        { path: '', component: () => import('@/pages/public/MyBookings.vue'), meta: { title: 'Foglalásaim' } },
+        { path: ':token', component: () => import('@/pages/public/MyBookingsList.vue'), meta: { title: 'Foglalásaim' } },
+      ],
+    },
     // Nyilvános foglalási oldalak (bejelentkezés nélkül): a levelekben kiküldött linkek ugyanezek, mint a korábbi felületeken.
     {
       path: '/booking',

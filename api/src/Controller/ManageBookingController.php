@@ -73,6 +73,16 @@ final class ManageBookingController extends AbstractController
         return new JsonResponse($this->service->confirmPayment($token, $sessionId));
     }
 
+    /** „Fizetés most”: a függő előleg Stripe Checkout-ja. */
+    #[Route('/bookings/{token}/payment/checkout', methods: ['POST'])]
+    public function checkout(string $token, Request $request): JsonResponse
+    {
+        $this->throttle->publicWrite($request);
+        $host = $request->toArray()['embed_host'] ?? null;
+
+        return new JsonResponse($this->service->startCheckout($token, is_string($host) && $host !== '' ? $host : null));
+    }
+
     /** A PaymentSheet indításához szükséges adatok (PaymentIntent titka, publikus kulcs, Connect-fiók). */
     #[Route('/bookings/{token}/payment/sheet', methods: ['POST'])]
     public function paymentSheet(string $token, Request $request): JsonResponse

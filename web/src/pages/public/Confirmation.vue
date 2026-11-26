@@ -46,6 +46,7 @@ onMounted(async () => {
         >Újabb foglalás</RouterLink
       >
     </div>
+    <p class="mt-4 text-sm text-muted">Az összes foglalásodat a <RouterLink to="/foglalasaim" class="font-semibold text-brand">Foglalásaim</RouterLink> oldalon látod.</p>
     <p class="mt-4 text-sm text-muted">Az időpont módosításához vagy lemondásához a levélben kapott linket is használhatod – jelszó nélkül.</p>
   </template>
 </template>
