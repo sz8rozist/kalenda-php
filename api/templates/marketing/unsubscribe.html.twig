@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="hu">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Leiratkozás – {{ businessName }}</title>
+    <style>
+        body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; background: #f2f9fb; color: #0b2a3a; }
+        main { max-width: 460px; margin: 12vh auto; background: #fff; border-radius: 20px; padding: 32px; box-shadow: 0 8px 30px rgba(8, 98, 136, .12); text-align: center; }
+        h1 { font-size: 22px; margin: 0 0 12px; }
+        p { color: #577387; line-height: 1.5; }
+        button { background: #086288; color: #fff; border: 0; border-radius: 12px; padding: 12px 24px; font-size: 16px; font-weight: 700; cursor: pointer; }
+    </style>
+</head>
+<body>
+<main>
+    {% if done %}
+        <h1>Sikeres leiratkozás</h1>
+        <p>Többé nem küldünk marketing-leveleket a(z) {{ businessName }} nevében. A foglalásaidról szóló értesítéseket továbbra is megkapod.</p>
+    {% else %}
+        <h1>Leiratkozás a hírlevélről</h1>
+        <p>Biztosan nem szeretnél több marketing-levelet kapni a(z) {{ businessName }} vállalkozástól?</p>
+        <form method="post" action="/leiratkozas/{{ token }}"><button type="submit">Leiratkozás</button></form>
+    {% endif %}
+</main>
+</body>
+</html>
