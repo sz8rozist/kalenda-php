@@ -14,6 +14,7 @@ export default defineConfig({
     proxy: {
       '/api': { target: apiTarget, changeOrigin: false },
       '/sanctum': { target: apiTarget, changeOrigin: false },
+      '/leiratkozas': { target: apiTarget, changeOrigin: false },
     },
   },
 })

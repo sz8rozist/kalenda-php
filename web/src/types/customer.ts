@@ -72,3 +72,38 @@ export interface LoyaltyOverview {
   recent: { id: number; customer_id: number; points: number; reason: string; note: string | null; created_at: string | null; customer: { id: number; name: string } | null }[]
   stats: { outstanding_points: number; members: number; redeemed_this_month: number }
 }
+
+export type SegmentType = 'all' | 'inactive' | 'service' | 'new' | 'loyalty_reward'
+
+export interface CampaignSegment {
+  type: SegmentType
+  days?: number
+  service_id?: number
+}
+
+export interface Campaign {
+  id: number
+  name: string
+  subject: string
+  body: string
+  segment: CampaignSegment
+  status: 'draft' | 'sending' | 'sent' | string
+  recipients_count: number
+  sent_at: string | null
+  created_at: string | null
+}
+
+export interface CampaignListing {
+  campaigns: { content: Campaign[]; page: import('./booking').PageInfo }
+  consent_count: number
+  daily_limit: number
+  segments: SegmentType[]
+}
+
+export const SEGMENT_LABEL: Record<SegmentType, string> = {
+  all: 'Minden hozzájárult ügyfél',
+  inactive: 'Régen nem járt vendégek',
+  service: 'Egy szolgáltatást igénybe vevők',
+  new: 'Új vendégek',
+  loyalty_reward: 'Hűségjutalomra elég pontot gyűjtők',
+}

@@ -55,7 +55,7 @@ export const BUSINESS_NAV: NavGroup[] = [
     items: [
       { label: 'Ügyfelek', path: 'customers', icon: IdCard },
       { label: 'Hűségprogram', path: 'loyalty', icon: Star },
-      { label: 'Kampányok', path: 'campaigns', icon: Megaphone, soon: true },
+      { label: 'Kampányok', path: 'campaigns', icon: Megaphone },
       { label: 'Bérletek és utalványok', path: 'passes', icon: Ticket, soon: true },
       { label: 'Vélemények', path: 'reviews', icon: MessageSquare },
     ],

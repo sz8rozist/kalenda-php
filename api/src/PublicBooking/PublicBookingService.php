@@ -9,6 +9,7 @@ use App\Booking\AppointmentMails;
 use App\Booking\AppointmentRepository;
 use App\Booking\Availability;
 use App\Business\Deposits;
+use App\Customers\CustomerProfiles;
 use App\Dto\Request\PublicBookRequest;
 use App\Dto\Request\PublicGroupBookRequest;
 use App\GroupSessions\GroupSessionRepository;
@@ -39,7 +40,20 @@ final class PublicBookingService
         private readonly Connection $db,
         private readonly ClockInterface $clock,
         private readonly GroupSessionRepository $groupSessions,
+        private readonly CustomerProfiles $customerProfiles,
     ) {
+    }
+
+    /** A foglaláskor adott marketing-hozzájárulás rögzítése (csak bejelölve; a visszavonás a leiratkozó linken / az ügyfél-adatlapon megy). */
+    private function recordMarketingConsent(int $businessId, int $customerId, ?bool $consent): void
+    {
+        if ($consent !== true) {
+            return;
+        }
+        $profile = $this->customerProfiles->profileFor($businessId, $customerId);
+        if (!(bool) $profile['marketing_consent']) {
+            $this->customerProfiles->setMarketingConsent($profile, true);
+        }
     }
 
     /**
@@ -85,6 +99,7 @@ final class PublicBookingService
 
         $created = $this->db->transactional(function () use ($businessId, $request, $service, $staff, $addons, $addonsPrice, $addonsMinutes, $rentalExtra, $totalPrice, $stamp, $date, $time): array {
             $customer = $this->appointments->firstOrCreateCustomer((string) $request->customerEmail, (string) $request->customerName, $request->customerPhone, $stamp);
+            $this->recordMarketingConsent($businessId, (int) $customer['id'], $request->marketingConsent);
 
             // A munkatárs sorának zárolása: két egyidejű foglalás ne kaphassa meg ugyanazt az idősávot (ellenőrzés és mentés között).
             $this->appointments->lockStaff((int) $staff['id']);
@@ -171,6 +186,7 @@ final class PublicBookingService
                 throw ApiException::field('group_session', 'Erre az alkalomra már nem lehet jelentkezni.');
             }
             $customer = $this->appointments->firstOrCreateCustomer((string) $request->customerEmail, (string) $request->customerName, $request->customerPhone, $stamp);
+            $this->recordMarketingConsent($businessId, (int) $customer['id'], $request->marketingConsent);
             if ($this->groupSessions->hasActiveAttendee($groupSessionId, (int) $customer['id'])) {
                 throw ApiException::field('group_session', 'Erre az alkalomra már jelentkeztél.');
             }
