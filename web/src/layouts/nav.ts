@@ -1,6 +1,6 @@
 import type { Component } from 'vue'
 import {
-  Banknote, BookOpen, Box, Building2, CalendarDays, Clock, Code2, CreditCard, FileText, History, Home, IdCard,
+  Banknote, BookOpen, Box, Building2, CalendarDays, ClipboardList, Clock, Code2, CreditCard, FileText, History, Home, IdCard,
   Landmark, LineChart, List, Megaphone, MessageSquare, Pause, Receipt, RefreshCw, Shield, Star, Timer, Sun,
   Ticket, Truck, Users, Wallet,
 } from 'lucide-vue-next'
@@ -65,6 +65,7 @@ export const BUSINESS_NAV: NavGroup[] = [
     items: [
       { label: 'Pénztár', path: 'register', icon: Wallet },
       { label: 'Számlák', path: 'invoices', icon: FileText },
+      { label: 'Árajánlatok', path: 'quotes', icon: ClipboardList },
       { label: 'Kiadások', path: 'expenses', icon: CreditCard },
       { label: 'Cash-flow', path: 'reports/cashflow', icon: LineChart },
       { label: 'Könyvelői riport', path: 'reports/accounting', icon: BookOpen },
