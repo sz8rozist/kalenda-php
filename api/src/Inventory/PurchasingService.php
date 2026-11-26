@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Inventory;
 
+use App\Activity\ActivityLogger;
 use App\Business\BusinessAccess;
 use App\Dto\Request\OrderSaveRequest;
 use App\Dto\Request\SupplierSaveRequest;
@@ -22,6 +23,7 @@ final class PurchasingService
         private readonly Plans $plans,
         private readonly Connection $db,
         private readonly ClockInterface $clock,
+        private readonly ActivityLogger $activity,
     ) {
     }
 
@@ -153,6 +155,7 @@ final class PurchasingService
             throw ApiException::field('order', 'Csak piszkozat rendelés adható le.');
         }
         $this->repo->updateOrder($id, ['status' => 'ordered', 'order_date' => $order['order_date'] ?? $this->clock->now()->format('Y-m-d')], $this->stamp());
+        $this->activity->record($businessId, 'updated', 'PurchaseOrder', $id, 'Beszerzés ' . $order['number'], ['status' => ['old' => 'draft', 'new' => 'ordered']]);
 
         return $this->presentOrder($this->findOrder($businessId, $id));
     }
@@ -161,10 +164,12 @@ final class PurchasingService
     public function cancel(int $businessId, int $id): array
     {
         $this->authorize($businessId);
-        if (!$this->isEditable($this->findOrder($businessId, $id))) {
+        $order = $this->findOrder($businessId, $id);
+        if (!$this->isEditable($order)) {
             throw ApiException::field('order', 'Bevételezett rendelés nem sztornózható.');
         }
         $this->repo->updateOrder($id, ['status' => 'cancelled'], $this->stamp());
+        $this->activity->record($businessId, 'updated', 'PurchaseOrder', $id, 'Beszerzés ' . $order['number'], ['status' => ['old' => $order['status'], 'new' => 'cancelled']]);
 
         return $this->presentOrder($this->findOrder($businessId, $id));
     }
@@ -207,7 +212,10 @@ final class PurchasingService
             $this->repo->updateOrder($id, ['status' => 'received', 'received_at' => $this->stamp(), 'total_huf' => $value, 'expense_id' => $expenseId], $this->stamp());
         });
 
-        return $this->presentOrder($this->findOrder($businessId, $id));
+        $received = $this->findOrder($businessId, $id);
+        $this->activity->record($businessId, 'updated', 'PurchaseOrder', $id, 'Beszerzés ' . $received['number'], ['status' => ['old' => 'ordered', 'new' => 'received'], 'total_huf' => ['old' => null, 'new' => (int) $received['total_huf']]]);
+
+        return $this->presentOrder($received);
     }
 
     private function nextNumber(int $businessId): string

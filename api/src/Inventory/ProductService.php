@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Inventory;
 
+use App\Activity\ActivityLogger;
 use App\Business\BusinessAccess;
 use App\Dto\Request\ProductSaveRequest;
 use App\Dto\Request\ProductSellRequest;
@@ -18,6 +19,7 @@ use Psr\Clock\ClockInterface;
 /** Termékek és termékeladás (kézi készletkezelés). A bizonylat-kiállítás az 5e fázisban kapcsolódik be. */
 final class ProductService
 {
+    private const LOGGED = ['name', 'sku', 'price_huf', 'cost_price_huf', 'vat', 'stock_quantity', 'low_stock_threshold', 'is_active'];
     private const VAT_CODES = ['AAM', 'TAM', 'EU', '27%', '18%', '5%', '0%'];
 
     public function __construct(
@@ -28,6 +30,7 @@ final class ProductService
         private readonly CurrentUser $currentUser,
         private readonly Connection $db,
         private readonly ClockInterface $clock,
+        private readonly ActivityLogger $activity,
     ) {
     }
 
@@ -91,7 +94,14 @@ final class ProductService
             $this->repo->updateProduct((int) $id, $values, $this->stamp());
         }
 
-        return self::present($this->find($businessId, (int) $id), $existing === null ? null : $this->repo->salesCount((int) $id));
+        $row = $this->find($businessId, (int) $id);
+        if ($existing === null) {
+            $this->activity->record($businessId, 'created', 'Product', (int) $id, 'Termék: ' . $row['name'], ActivityLogger::snapshot($row, self::LOGGED));
+        } elseif (($changes = ActivityLogger::diff($existing, $row, self::LOGGED)) !== []) {
+            $this->activity->record($businessId, 'updated', 'Product', (int) $id, 'Termék: ' . $row['name'], $changes);
+        }
+
+        return self::present($row, $existing === null ? null : $this->repo->salesCount((int) $id));
     }
 
     /** Eladott termék nem törölhető (csak inaktiválható). @return array<string, mixed> */
@@ -105,6 +115,7 @@ final class ProductService
             return ['deleted' => false, 'data' => self::present($this->find($businessId, $id), null)];
         }
         $this->repo->deleteProduct((int) $product['id']);
+        $this->activity->record($businessId, 'deleted', 'Product', $id, 'Termék: ' . $product['name'], ActivityLogger::snapshot($product, self::LOGGED));
 
         return ['deleted' => true];
     }

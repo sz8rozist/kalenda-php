@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Campaigns;
 
+use App\Activity\ActivityLogger;
 use App\Business\BusinessAccess;
 use App\Dto\Request\CampaignPreviewRequest;
 use App\Dto\Request\CampaignSaveRequest;
@@ -35,6 +36,7 @@ final class CampaignService
         private readonly Connection $db,
         private readonly ClockInterface $clock,
         private readonly LoggerInterface $logger,
+        private readonly ActivityLogger $activity,
     ) {
     }
 
@@ -85,7 +87,10 @@ final class CampaignService
             'created_by' => $this->currentUser->user()->getId(),
         ], $this->stamp());
 
-        return $this->present($this->find($businessId, $id));
+        $row = $this->find($businessId, $id);
+        $this->activity->record($businessId, 'created', 'Campaign', $id, 'Kampány: ' . $row['name'], ActivityLogger::snapshot($row, ['name', 'subject', 'status']));
+
+        return $this->present($row);
     }
 
     /** @return array<string, mixed> */
@@ -151,6 +156,7 @@ final class CampaignService
             }
         }
         $this->campaigns->update($id, ['status' => 'sent', 'sent_at' => $this->stamp(), 'recipients_count' => $count], $this->stamp());
+        $this->activity->record($businessId, 'updated', 'Campaign', $id, 'Kampány: ' . $campaign['name'], ['status' => ['old' => 'draft', 'new' => 'sent'], 'recipients_count' => ['old' => 0, 'new' => $count]]);
 
         return ['campaign' => $this->present($this->find($businessId, $id)), 'recipients' => $count];
     }

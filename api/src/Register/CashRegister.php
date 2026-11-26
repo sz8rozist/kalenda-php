@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Register;
 
+use App\Activity\ActivityLogger;
 use App\Http\ApiException;
 use App\Invoicing\InvoicingService;
 use Psr\Clock\ClockInterface;
@@ -17,6 +18,7 @@ use Psr\Log\LoggerInterface;
  */
 final class CashRegister
 {
+    private const LOGGED = ['kind', 'method', 'amount_huf', 'description', 'appointment_id', 'paid_at'];
     public const METHODS = ['cash', 'card', 'transfer', 'other'];
     public const KINDS = ['income', 'cash_in', 'cash_out'];
 
@@ -25,6 +27,7 @@ final class CashRegister
         private readonly ClockInterface $clock,
         private readonly InvoicingService $invoicing,
         private readonly LoggerInterface $logger,
+        private readonly ActivityLogger $activity,
     ) {
     }
 
@@ -49,8 +52,10 @@ final class CashRegister
         $values['paid_at'] = $paidAt;
         $this->ensureDayOpen((int) $values['business_id'], substr((string) $paidAt, 0, 10));
         $id = $this->repo->insertPayment($values, $this->stamp());
+        $row = $this->repo->findPayment((int) $values['business_id'], $id) ?? [];
+        $this->activity->record((int) $values['business_id'], 'created', 'Payment', $id, self::label($row), ActivityLogger::snapshot($row, self::LOGGED));
 
-        return $this->repo->findPayment((int) $values['business_id'], $id) ?? [];
+        return $row;
     }
 
     /**
@@ -99,6 +104,7 @@ final class CashRegister
             throw ApiException::field('register', 'A tételhez tartozó bizonylat sztornója nem sikerült, ezért a tétel nem törlődött: ' . $e->getMessage());
         }
         $this->repo->deletePayment((int) $payment['id']);
+        $this->activity->record((int) $payment['business_id'], 'deleted', 'Payment', (int) $payment['id'], self::label($payment), ActivityLogger::snapshot($payment, self::LOGGED));
         if ($cancelled) {
             return 'A tételhez tartozó bizonylat sztornózva.';
         }
@@ -169,6 +175,12 @@ final class CashRegister
         ], $this->stamp());
 
         return $this->repo->closureFor($businessId, $date) ?? ['id' => $id];
+    }
+
+    /** @param array<string, mixed> $p */
+    private static function label(array $p): string
+    {
+        return match ($p['kind']) { 'cash_in' => 'Befizetés', 'cash_out' => 'Kivét', default => 'Bevétel' } . ': ' . number_format((int) $p['amount_huf'], 0, '', ' ') . ' Ft' . (($p['description'] ?? '') !== '' ? ' – ' . $p['description'] : '');
     }
 
     /** A helyszínen fizetendő ár: bérletesnél csak a kiegészítők, egyébként a teljes ár. @param array<string, mixed> $a */

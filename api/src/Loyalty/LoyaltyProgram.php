@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Loyalty;
 
+use App\Activity\ActivityLogger;
 use App\Booking\AppointmentRepository;
 use App\Booking\AppointmentStatusChanged;
 use App\Http\ApiException;
@@ -28,6 +29,7 @@ final class LoyaltyProgram implements EventSubscriberInterface
         private readonly Plans $plans,
         private readonly Connection $db,
         private readonly ClockInterface $clock,
+        private readonly ActivityLogger $activity,
     ) {
     }
 
@@ -112,6 +114,7 @@ final class LoyaltyProgram implements EventSubscriberInterface
                 throw ApiException::field('loyalty', "A beváltáshoz {$cost} pont kell.");
             }
             $this->loyalty->insert($businessId, $customerId, -$cost, 'redeem', null, EmailFormat::number($value) . ' Ft kedvezmény', $userId, $this->stamp());
+            $this->activity->record($businessId, 'created', 'LoyaltyTransaction', null, 'Hűségpont beváltás (ügyfél #' . $customerId . ')', ['points' => ['new' => -$cost], 'reason' => ['new' => 'redeem']]);
 
             return $value;
         });
@@ -125,6 +128,7 @@ final class LoyaltyProgram implements EventSubscriberInterface
                 throw ApiException::field('loyalty', 'Az egyenleg nem mehet mínuszba.');
             }
             $this->loyalty->insert($businessId, $customerId, $points, 'adjust', null, $note, $userId, $this->stamp());
+            $this->activity->record($businessId, 'created', 'LoyaltyTransaction', null, 'Hűségpont korrekció (ügyfél #' . $customerId . ')', ['points' => ['new' => $points], 'reason' => ['new' => 'adjust'], 'note' => ['new' => $note]]);
         });
     }
 

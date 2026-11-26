@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Expenses;
 
+use App\Activity\ActivityLogger;
 use App\Business\BusinessAccess;
 use App\Dto\Request\ExpenseSaveRequest;
 use App\Http\ApiException;
@@ -16,6 +17,7 @@ use Psr\Clock\ClockInterface;
  */
 final class ExpenseService
 {
+    private const LOGGED = ['category', 'amount_huf', 'expense_date', 'vendor', 'is_recurring'];
     public const CATEGORIES = ['bérleti_díj', 'anyagköltség', 'bér', 'marketing', 'egyéb'];
     private const TREND_MONTHS = 6;
 
@@ -24,6 +26,7 @@ final class ExpenseService
         private readonly BusinessAccess $access,
         private readonly Plans $plans,
         private readonly ClockInterface $clock,
+        private readonly ActivityLogger $activity,
     ) {
     }
 
@@ -58,8 +61,10 @@ final class ExpenseService
         $this->authorize($businessId);
         $values = $this->values($request);
         $id = $this->expenses->insert(['business_id' => $businessId] + $values + $this->recurrence($values['is_recurring'], $values['expense_date'], null), $this->stamp());
+        $row = $this->find($businessId, $id);
+        $this->activity->record($businessId, 'created', 'Expense', $id, self::label($row), ActivityLogger::snapshot($row, self::LOGGED));
 
-        return $this->present($this->find($businessId, $id));
+        return $this->present($row);
     }
 
     /** @return array<string, mixed> */
@@ -69,15 +74,21 @@ final class ExpenseService
         $existing = $this->find($businessId, $id);
         $values = $this->values($request);
         $this->expenses->update($id, $values + $this->recurrence($values['is_recurring'], $values['expense_date'], $existing['next_occurrence_at']), $this->stamp());
+        $row = $this->find($businessId, $id);
+        $changes = ActivityLogger::diff($existing, $row, self::LOGGED);
+        if ($changes !== []) {
+            $this->activity->record($businessId, 'updated', 'Expense', $id, self::label($row), $changes);
+        }
 
-        return $this->present($this->find($businessId, $id));
+        return $this->present($row);
     }
 
     public function delete(int $businessId, int $id): void
     {
         $this->authorize($businessId);
-        $this->find($businessId, $id);
+        $row = $this->find($businessId, $id);
         $this->expenses->delete($id);
+        $this->activity->record($businessId, 'deleted', 'Expense', $id, self::label($row), ActivityLogger::snapshot($row, self::LOGGED));
     }
 
     /** Havi bevétel / kiadás összesítő CSV – könyvelőnek átadható. @return array{content: string, file_name: string} */
@@ -111,6 +122,12 @@ final class ExpenseService
         }, $fields);
 
         return implode(',', $line) . "\n";
+    }
+
+    /** @param array<string, mixed> $e */
+    private static function label(array $e): string
+    {
+        return 'Kiadás: ' . $e['category'] . ' – ' . number_format((int) $e['amount_huf'], 0, '', ' ') . ' Ft';
     }
 
     /** @return array<string, mixed> */

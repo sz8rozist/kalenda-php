@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Passes;
 
+use App\Activity\ActivityLogger;
 use App\Mail\EmailFormat;
 use App\Register\CashRegister;
 use App\Subscription\Plans;
@@ -31,6 +32,7 @@ final class PassSales
         private readonly LoggerInterface $logger,
         private readonly CashRegister $register,
         private readonly Plans $plans,
+        private readonly ActivityLogger $activity,
         #[Autowire('%app.name%')] private readonly string $appName,
         #[Autowire('%app.frontend_url%')] private readonly string $frontendUrl,
         #[Autowire('%app.mail_from_address%')] private readonly string $fromAddress,
@@ -101,7 +103,10 @@ final class PassSales
             $this->sendGiftEmail($id);
         }
 
-        return $this->passes->findById($id) ?? [];
+        $pass = $this->passes->findById($id) ?? [];
+        $this->activity->record((int) $business['id'], 'created', 'CustomerPass', $id, ($type['kind'] === 'voucher' ? 'Utalvány: ' : 'Bérlet: ') . $type['name'] . ' (' . ($pass['code'] ?? '') . ')', ActivityLogger::snapshot($pass, ['code', 'payment_status', 'sessions_remaining', 'balance_huf', 'source', 'recipient_name']));
+
+        return $pass;
     }
 
     /** Kifizetve: itt indul a lejárat, és innen megy ki a kódot tartalmazó e-mail (egyszer). */

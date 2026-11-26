@@ -244,6 +244,43 @@ final class TimesheetService
         return ['month' => substr($start, 0, 7)];
     }
 
+    /** A hónap becsült bérköltsége (riportokhoz); null, ha nincs adat. */
+    public function estimatedMonthlyPay(int $businessId, string $monthStart): ?int
+    {
+        $start = substr($monthStart, 0, 8) . '01';
+        $summary = $this->monthlySummary($businessId, $start);
+
+        return $summary['totals']['estimated_pay_huf'] ?? null;
+    }
+
+    /**
+     * Várható bérköltség a beosztás alapján az időszakra (cash-flow előrejelzés): havi fixnél időarányosan, órabérnél a tervezett
+     * órák alapján.
+     */
+    public function projectedPayroll(int $businessId, string $startDate, string $endDate): int
+    {
+        $closedWeekdays = $this->repo->closedWeekdays($businessId);
+        $leaves = $this->repo->leavesOverlapping($businessId, $startDate, $endDate);
+        $staffList = $this->repo->activePaidStaff($businessId);
+        $ids = array_map(static fn (array $s) => (int) $s['id'], $staffList);
+        $hours = $this->repo->hoursOf($ids);
+        $breaks = $this->repo->breaksOf($ids);
+        $monthDays = (int) (new \DateTimeImmutable($startDate))->format('t');
+        $total = 0;
+        foreach ($staffList as $staff) {
+            $rate = (int) ($staff['pay_rate_huf'] ?? 0);
+            if ($staff['pay_type'] === 'monthly') {
+                $days = (int) ((strtotime($endDate . ' UTC') - strtotime($startDate . ' UTC')) / 86400) + 1;
+                $total += (int) round($rate * $days / $monthDays);
+            } else {
+                $planned = PayrollMath::plannedMinutes($staff, $hours[(int) $staff['id']] ?? [], $breaks[(int) $staff['id']] ?? [], $startDate, $endDate, $closedWeekdays, $leaves);
+                $total += (int) round($planned / 60 * $rate);
+            }
+        }
+
+        return $total;
+    }
+
     /** Lezárt hónapra a pillanatkép, egyébként élő számítás. @return array{rows: list<array<string, mixed>>, totals: array<string, int>, closed_at: ?string} */
     private function monthlySummary(int $businessId, string $start): array
     {

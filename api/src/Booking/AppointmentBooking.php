@@ -6,6 +6,7 @@ namespace App\Booking;
 
 use App\Dto\Request\AppointmentCreateRequest;
 use App\Http\ApiException;
+use App\Activity\ActivityLogger;
 use App\Business\BusinessNotifications;
 use App\Invoicing\InvoicingService;
 use App\Offering\Rentals;
@@ -39,6 +40,7 @@ final class AppointmentBooking
         private readonly BusinessNotifications $notifications,
         private readonly InvoicingService $invoicing,
         private readonly LoggerInterface $logger,
+        private readonly ActivityLogger $activity,
     ) {
     }
 
@@ -190,6 +192,7 @@ final class AppointmentBooking
         $this->appointments->update((int) $appointment['id'], $values, $this->stamp());
 
         if ($old !== $status) {
+            $this->activity->record((int) $appointment['business_id'], 'updated', 'Appointment', (int) $appointment['id'], 'Foglalás #' . $appointment['id'] . ' (' . substr((string) $appointment['starts_at'], 0, 16) . ')', ['status' => ['old' => $old, 'new' => $status]]);
             $this->events->dispatch(new AppointmentStatusChanged((int) $appointment['id'], $old, $status));
 
             // Lemondáskor az ügyfél értesítést kap; megerősítéskor jóváhagyó levél megy.
