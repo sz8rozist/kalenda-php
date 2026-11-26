@@ -193,7 +193,8 @@ async function submit() {
         <li v-for="s in business.services" :key="s.id">
           <button type="button" class="card flex w-full cursor-pointer items-center justify-between gap-4 !p-4 text-left hover:border-brand" @click="chooseService(s.id)">
             <span class="flex items-center gap-3">
-              <span class="size-3 shrink-0 rounded-full" :style="{ background: s.color }" />
+              <img v-if="s.image_url" :src="s.image_url" :alt="s.name" loading="lazy" class="size-14 shrink-0 rounded-xl object-cover" />
+              <span v-else class="size-3 shrink-0 rounded-full" :style="{ background: s.color }" />
               <span>
                 <b class="block">{{ s.name }}</b>
                 <span v-if="s.description" class="block text-sm text-muted">{{ s.description }}</span>
@@ -222,8 +223,11 @@ async function submit() {
             :class="staffId === s.id ? 'border-brand' : 'border-line'"
             @click="staffId = s.id"
           >
-            <span class="mr-2 inline-block size-3 rounded-full" :style="{ background: s.color }" />{{ s.name }}
-            <span v-if="s.bio" class="block text-xs font-normal text-muted">{{ s.bio }}</span>
+            <span class="flex items-center gap-2.5">
+              <img v-if="s.photo_url" :src="s.photo_url" :alt="s.name" loading="lazy" class="size-10 shrink-0 rounded-full object-cover" />
+              <span v-else class="inline-block size-3 shrink-0 rounded-full" :style="{ background: s.color }" />
+              <span>{{ s.name }}<span v-if="s.bio" class="block text-xs font-normal text-muted">{{ s.bio }}</span></span>
+            </span>
           </button>
         </div>
       </div>

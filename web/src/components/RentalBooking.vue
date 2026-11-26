@@ -151,7 +151,11 @@ async function submit() {
           :class="resourceId === r.id ? 'border-brand' : 'border-line'"
           @click="resourceId = r.id"
         >
-          <span class="mr-2 inline-block size-3 rounded-full" :style="{ background: r.color }" />{{ r.name }}
+          <span class="flex items-center gap-2.5">
+            <img v-if="r.photo_url" :src="r.photo_url" :alt="r.name" loading="lazy" class="size-10 shrink-0 rounded-xl object-cover" />
+            <span v-else class="inline-block size-3 shrink-0 rounded-full" :style="{ background: r.color }" />
+            {{ r.name }}
+          </span>
         </button>
       </div>
     </div>
