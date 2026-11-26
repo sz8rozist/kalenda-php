@@ -5,7 +5,7 @@ import { useBusinessStore } from '@/stores/business'
 import { LifeBuoy, LogOut, Star, UserRound } from 'lucide-vue-next'
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { BUSINESS_NAV } from './nav'
+import { BUSINESS_NAV, type NavItem } from './nav'
 
 const route = useRoute()
 const router = useRouter()
@@ -33,6 +33,14 @@ const planLabel = computed(() => {
   return 'Nincs aktív csomag'
 })
 const planWarn = computed(() => ['expired', 'none'].includes(business.current?.subscription.plan ?? '') || business.current?.subscription.locked === true)
+// Tiltott menüpont: a csomag nem tartalmazza a funkciót, vagy az online fizetés ki van kapcsolva
+function lockReason(item: NavItem): string | null {
+  const b = business.current
+  if (!b) return null
+  if (item.feature && !b.plan_features?.[item.feature]) return 'Ez a funkció nem érhető el a csomagodban'
+  if (item.online && !b.payments.online_payments_enabled) return 'Az online fizetés ki van kapcsolva'
+  return null
+}
 const trialDaysLeft = computed(() => business.current?.subscription.trial_days_left ?? null)
 
 async function logout() {
@@ -52,9 +60,10 @@ async function logout() {
           <div class="px-2.5 pb-1.5 pt-3.5 text-[11px] font-bold uppercase tracking-[0.8px] text-brand-light">{{ group.title }}</div>
           <template v-for="item in group.items" :key="item.path">
             <span
-              v-if="item.soon"
-              class="flex cursor-default items-center gap-2.5 rounded-[10px] px-2.5 py-[9px] text-sm font-medium opacity-50"
-              title="Hamarosan"
+              v-if="item.soon || lockReason(item)"
+              class="flex cursor-not-allowed items-center gap-2.5 rounded-[10px] px-2.5 py-[9px] text-sm font-medium opacity-50"
+              :title="item.soon ? 'Hamarosan' : lockReason(item)!"
+              aria-disabled="true"
             >
               <component :is="item.icon" :size="18" /> {{ item.label }}
             </span>
