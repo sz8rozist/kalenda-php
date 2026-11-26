@@ -18,6 +18,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      minio:
+        condition: service_started
 
   # Ütemezett feladatok (emlékeztetők, értékelés-kérések, számla-emlékeztetők, ismétlődő kiadások…)
   scheduler:
@@ -29,6 +31,18 @@ services:
       - app_storage:/app/var/storage
     depends_on:
       - app
+
+  # Képtár (S3-kompatibilis). Az API a http://minio:9000 címen éri el; a konzol (9001) nincs kitéve – SSH-alagúton át érhető el.
+  # Az image neve az .env.prod MINIO_IMAGE változójával cserélhető (a hivatalos image-ek elérhetősége változhat).
+  minio:
+    image: ${MINIO_IMAGE:-quay.io/minio/minio:latest}
+    restart: unless-stopped
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: ${MEDIA_S3_ACCESS_KEY:?állítsd be a MEDIA_S3_ACCESS_KEY-t az .env.prod-ban}
+      MINIO_ROOT_PASSWORD: ${MEDIA_S3_SECRET_KEY:?állítsd be a MEDIA_S3_SECRET_KEY-t az .env.prod-ban}
+    volumes:
+      - miniodata:/data
 
   db:
     image: mariadb:10.11
@@ -44,6 +58,7 @@ services:
       retries: 20
 
 volumes:
+  miniodata:
   dbdata:
   app_storage:
   caddy_data:

@@ -63,5 +63,5 @@ $DC exec app php bin/console app:schedule:run all   # ütemezők kézi futtatás
 ## Megjegyzések
 - A felület beágyazásához (iframe) a szerver nem küld `X-Frame-Options` fejlécet.
 - Az e-mailek a Brevón át mennek (API-kulccsal, `MAILER_DSN=brevo+api://KULCS@default`); a küldő domain SPF / DKIM beállítását a Brevóban kell elvégezni.
-- A képek MinIO-ban tárolódnak (`MEDIA_S3_*`); a MinIO-t a compose nem indítja, külön szolgáltatásként kell elérhetővé tenned. Az `app_storage` kötet ilyenkor csak az exportoknak kell, és a `MEDIA_STORAGE=local` beállítással visszaváltható a szerver lemezére.
+- A képek a compose-ban futó MinIO-ban tárolódnak (`minio` szolgáltatás, `miniodata` kötet; a konzolja nincs kitéve – `ssh -L 9001:…` alagúton át érhető el). Az `MEDIA_S3_ACCESS_KEY` / `MEDIA_S3_SECRET_KEY` a MinIO root-belépő is. Külső MinIO-hoz írd át az `MEDIA_S3_ENDPOINT`-ot és töröld a `minio` szolgáltatást a compose-ból. A `backup.sh` a képeket is menti, ha `MEDIA_STORAGE=local`; MinIO-nál a `miniodata` kötetet kell menteni (pl. `mc mirror`).
 - Az éles adatbázis, ha már van régi (Laravel / Java) sémája, a baseline migrációt kihagyja, és csak az újakat futtatja.
