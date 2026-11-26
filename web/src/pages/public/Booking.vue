@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
+import WaitlistForm from '@/components/WaitlistForm.vue'
 import { useForm } from '@/composables/useForm'
 import { api, ApiError } from '@/lib/api'
 import { addDays, DAY_SHORT, toISO } from '@/lib/dates'
@@ -213,7 +214,10 @@ async function submit() {
       <h3 class="label">Időpont</h3>
       <p v-if="!staffId" class="text-sm text-muted">Válassz szakembert.</p>
       <p v-else-if="slotsLoading" class="text-sm text-muted">Betöltés…</p>
-      <p v-else-if="slots.length === 0" class="text-sm text-muted">Ezen a napon nincs szabad időpont – válassz másik napot.</p>
+      <template v-else-if="slots.length === 0">
+        <p class="text-sm text-muted">Ezen a napon nincs szabad időpont – válassz másik napot.</p>
+        <WaitlistForm v-if="business.has_waitlist" :slug="slug" :service-id="serviceId!" :staff-id="staffId" :date="date" />
+      </template>
       <div v-else class="flex flex-wrap gap-2" role="radiogroup" aria-label="Időpont">
         <button
           v-for="slot in slots"

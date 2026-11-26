@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Milyen volt?</title>
+    <style>
+        body { font-family: -apple-system, Segoe UI, Arial, sans-serif; background: #eaf4fc; margin: 0; padding: 24px; color: #0a3d57; }
+        .card { max-width: 520px; margin: 0 auto; background: #fff; border-radius: 16px; padding: 32px; }
+        .muted { color: #577387; font-size: 14px; }
+        .stars td { padding: 4px; }
+        .star { display: block; width: 52px; height: 52px; line-height: 52px; text-align: center; font-size: 30px; text-decoration: none; background: #e3f3ff; border-radius: 12px; }
+        .footer { text-align: center; color: #9ca3af; font-size: 12px; margin-top: 20px; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h2 style="margin-top:0;">Milyen volt? ⭐</h2>
+    <p>Kedves {{ customerName }}!</p>
+    <p>
+        Köszönjük, hogy nálunk jártál ({{ serviceName }}, {{ dateText }}).
+        Egyetlen kattintással sokat segítesz: hogy érezted magad?
+    </p>
+    <table class="stars" role="presentation" align="center" cellpadding="0" cellspacing="0">
+        <tr>
+            {# Minden csillag közvetlen link, előre kitöltött értékeléssel – egy kattintás a válasz. #}
+            {% for url in starUrls %}
+                <td><a class="star" href="{{ url }}">★<div style="font-size:11px;color:#577387;line-height:1;">{{ loop.index }}</div></a></td>
+            {% endfor %}
+        </tr>
+    </table>
+    <p class="muted" style="text-align:center;">1 = csalódtam · 5 = nagyon elégedett vagyok</p>
+</div>
+<p class="footer">{{ businessName }} · Küldte a Kalenda</p>
+</body>
+</html>

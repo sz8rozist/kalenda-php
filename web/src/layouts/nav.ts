@@ -35,7 +35,7 @@ export const BUSINESS_NAV: NavGroup[] = [
     items: [
       { label: 'Naptár', path: 'calendar', icon: CalendarDays, exact: true },
       { label: 'Csoportos alkalmak', path: 'group-sessions', icon: Users, mode: 'group', soon: true },
-      { label: 'Várólista', path: 'waitlist', icon: Clock, soon: true },
+      { label: 'Várólista', path: 'waitlist', icon: Clock },
       { label: 'Szünetek', path: 'calendar/breaks', icon: Pause },
       { label: 'Szabadságok', path: 'leaves', icon: Sun },
     ],
@@ -57,7 +57,7 @@ export const BUSINESS_NAV: NavGroup[] = [
       { label: 'Hűségprogram', path: 'loyalty', icon: Star, soon: true },
       { label: 'Kampányok', path: 'campaigns', icon: Megaphone, soon: true },
       { label: 'Bérletek és utalványok', path: 'passes', icon: Ticket, soon: true },
-      { label: 'Vélemények', path: 'reviews', icon: MessageSquare, soon: true },
+      { label: 'Vélemények', path: 'reviews', icon: MessageSquare },
     ],
   },
   {

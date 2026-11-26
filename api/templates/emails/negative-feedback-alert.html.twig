@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Értékelés</title></head>
+<body style="font-family:-apple-system,Segoe UI,Arial,sans-serif;background:#eaf4fc;margin:0;padding:24px;color:#0a3d57;">
+<div style="max-width:520px;margin:0 auto;background:#fff;border-radius:16px;padding:32px;">
+    <h2 style="margin-top:0;">{{ rating }} csillagos értékelés érkezett</h2>
+    <p>
+        <strong>{{ customerName ?: 'Ismeretlen vendég' }}</strong>
+        ({{ serviceName }}, {{ startsAt }}{% if staffName %}, {{ staffName }}{% endif %})
+    </p>
+    {% if feedback %}
+        <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:12px;padding:16px;font-style:italic;">„{{ feedback }}”</div>
+    {% else %}
+        <p style="color:#577387;">Szöveges visszajelzést nem írt.</p>
+    {% endif %}
+    <p style="color:#577387;font-size:14px;">
+        💡 A negatív élmény akkor menthető, ha még ma reagálsz – egy telefon vagy egy személyes e-mail csodákra képes.
+        Ez a visszajelzés privát: csak te látod, nyilvános felületre nem került ki.
+    </p>
+</div>
+</body>
+</html>
