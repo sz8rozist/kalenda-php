@@ -211,6 +211,38 @@ final class BillingoClient
         ];
     }
 
+    /**
+     * A vállalkozás mint partner a PLATFORM Billingo-fiókjában (az előfizetési díj számlázásához).
+     *
+     * @param array<string, mixed> $business
+     */
+    public function createPlatformPartner(string $apiKey, array $business): int
+    {
+        $body = [
+            'name' => $business['name'], 'emails' => trim((string) ($business['email'] ?? '')) !== '' ? [$business['email']] : [],
+            'phone' => $business['phone'] ?? '',
+            'address' => ['country_code' => 'HU', 'city' => $business['city'] ?? '', 'address' => $business['address'] ?? ''],
+        ];
+        $json = $this->request('POST', '/v3/partners', $apiKey, $body, 'Nem sikerült létrehozni a vállalkozást mint partnert a platform Billingo-fiókban');
+        if (!isset($json['id'])) {
+            throw new InvoiceProviderException('A Billingo válaszából hiányzik a(z) id mező.');
+        }
+
+        return (int) $json['id'];
+    }
+
+    /**
+     * Bizonylat a platform Billingo-fiókjából (a vállalkozás mindig megkapja e-mailben).
+     *
+     * @param array<string, mixed> $payload
+     *
+     * @return array{document_id: int, number: string}
+     */
+    public function createPlatformDocument(string $apiKey, array $payload, string $context): array
+    {
+        return $this->postDocument($apiKey, '/v3/documents', $payload, $context, true);
+    }
+
     /** Belső fizetési mód → Billingo PaymentMethod enum. */
     public static function paymentMethodCode(string $method): string
     {

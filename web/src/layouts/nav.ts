@@ -78,6 +78,7 @@ export const BUSINESS_NAV: NavGroup[] = [
     items: [
       { label: 'Vállalkozás és foglalási oldal', path: 'settings', icon: Building2 },
       { label: 'Lemondási szabályok', path: 'policy', icon: Shield },
+      { label: 'Előfizetés', path: 'subscription', icon: CreditCard },
       { label: 'Nyitvatartás', path: 'hours', icon: Clock },
       { label: 'Online fizetés', path: 'payment-settings', icon: CreditCard },
       { label: 'Számlázás', path: 'invoicing', icon: Receipt },

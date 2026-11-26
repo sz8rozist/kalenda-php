@@ -38,6 +38,24 @@ final class Plans
     ) {
     }
 
+    /** A csomagok megjelenítési neve és havi ára (Ft). */
+    private const PRICES = ['trial' => ['name' => 'Próbaidő', 'price' => 0], 'basic' => ['name' => 'Basic', 'price' => 4990], 'professional' => ['name' => 'Professional', 'price' => 9990]];
+
+    /**
+     * A választható csomagok (név, havi ár, limitek és funkciók) – a /plans és az előfizetés-állapot közös forrása.
+     *
+     * @return array<string, array{name: string, price: int, currency: string, limits: array<string, int|bool>}>
+     */
+    public static function catalog(): array
+    {
+        $out = [];
+        foreach (self::PRICES as $key => $plan) {
+            $out[$key] = $plan + ['currency' => 'HUF', 'limits' => self::limits($key)];
+        }
+
+        return $out;
+    }
+
     /**
      * Egy csomag limitjei. Ismeretlen kulcs (pl. "expired"): se funkció, se hely.
      *

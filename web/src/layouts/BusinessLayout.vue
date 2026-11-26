@@ -86,7 +86,7 @@ async function logout() {
     </aside>
     <main class="min-w-0 flex-1 p-8">
       <p v-if="trialDaysLeft !== null" class="mb-5 rounded-xl bg-warn-soft px-4 py-3 text-sm font-semibold text-warn">
-        Próbaidőszak: még {{ trialDaysLeft }} nap van hátra a teljes funkciókészletből.
+        Próbaidőszak: még {{ trialDaysLeft }} nap van hátra a teljes funkciókészletből. <RouterLink :to="`${base}/subscription`" class="font-bold text-warn underline">Csomagválasztás</RouterLink>
       </p>
       <RouterView />
     </main>

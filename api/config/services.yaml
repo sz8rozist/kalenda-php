@@ -16,6 +16,13 @@ parameters:
     app.mail_from_address: '%env(MAIL_FROM_ADDRESS)%'
     # A számlázó-kulcsok titkosítása a Laravel Crypt formátumában (az APP_KEY a régi rendszerével azonos kell legyen)
     app.key: '%env(default::APP_KEY)%'
+    # Platform-előfizetés (Stripe Billing): a csomagok Stripe-árai, és a platform saját Billingo-fiókja az előfizetési számlákhoz
+    app.stripe_price_basic: '%env(default::STRIPE_PRICE_BASIC)%'
+    app.stripe_price_professional: '%env(default::STRIPE_PRICE_PROFESSIONAL)%'
+    app.billingo_platform_api_key: '%env(default::BILLINGO_PLATFORM_API_KEY)%'
+    app.billingo_platform_block_id: '%env(default::BILLINGO_PLATFORM_BLOCK_ID)%'
+    app.billingo_platform_vat_default: 'AAM'
+    app.billingo_platform_vat: '%env(default:app.billingo_platform_vat_default:BILLINGO_PLATFORM_VAT)%'
     app.billingo_default_base: 'https://api.billingo.hu'
     app.szamlazz_default_base: 'https://www.szamlazz.hu'
     app.szamlazz_api_base: '%env(default:app.szamlazz_default_base:SZAMLAZZ_API_BASE)%'
