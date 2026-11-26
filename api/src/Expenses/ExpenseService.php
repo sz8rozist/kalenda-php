@@ -8,8 +8,10 @@ use App\Activity\ActivityLogger;
 use App\Business\BusinessAccess;
 use App\Dto\Request\ExpenseSaveRequest;
 use App\Http\ApiException;
+use App\Media\PrivateStorage;
 use App\Subscription\Plans;
 use Psr\Clock\ClockInterface;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 /**
  * Kiadások (csomag: expenses; havonta ismétlődőkkel). A bizonylatkép feltöltése a képtár (MinIO) fázisban jön:
@@ -27,6 +29,7 @@ final class ExpenseService
         private readonly Plans $plans,
         private readonly ClockInterface $clock,
         private readonly ActivityLogger $activity,
+        private readonly PrivateStorage $storage,
     ) {
     }
 
@@ -56,10 +59,14 @@ final class ExpenseService
     }
 
     /** @return array<string, mixed> */
-    public function create(int $businessId, ExpenseSaveRequest $request): array
+    public function create(int $businessId, ExpenseSaveRequest $request, ?UploadedFile $receipt = null): array
     {
         $this->authorize($businessId);
         $values = $this->values($request);
+        // A bizonylat előbb kerül a tárba: érvénytelen fájlnál a kiadás sem jön létre.
+        if ($receipt !== null) {
+            $values['receipt_path'] = $this->storage->store($receipt, 'receipts', 'receipt');
+        }
         $id = $this->expenses->insert(['business_id' => $businessId] + $values + $this->recurrence($values['is_recurring'], $values['expense_date'], null), $this->stamp());
         $row = $this->find($businessId, $id);
         $this->activity->record($businessId, 'created', 'Expense', $id, self::label($row), ActivityLogger::snapshot($row, self::LOGGED));
@@ -88,7 +95,47 @@ final class ExpenseService
         $this->authorize($businessId);
         $row = $this->find($businessId, $id);
         $this->expenses->delete($id);
+        $this->storage->delete($row['receipt_path'] ?? null);
         $this->activity->record($businessId, 'deleted', 'Expense', $id, self::label($row), ActivityLogger::snapshot($row, self::LOGGED));
+    }
+
+    // ─── Bizonylatkép ────────────────────────────────────────
+
+    /** Feltöltés / csere. @return array<string, mixed> */
+    public function uploadReceipt(int $businessId, int $id, ?UploadedFile $receipt): array
+    {
+        $this->authorize($businessId);
+        $existing = $this->find($businessId, $id);
+        $new = $this->storage->store($receipt, 'receipts', 'receipt');
+        $this->expenses->update($id, ['receipt_path' => $new], $this->stamp());
+        $this->storage->delete($existing['receipt_path'] ?? null);
+
+        return $this->present($this->find($businessId, $id));
+    }
+
+    /** A bizonylat fájlja (teljes útvonal + típus) a letöltéshez. @return array{path: string, content_type: string} */
+    public function receipt(int $businessId, int $id): array
+    {
+        $this->authorize($businessId);
+        $path = (string) ($this->find($businessId, $id)['receipt_path'] ?? '');
+        if ($path === '' || !$this->storage->exists($path)) {
+            throw new ApiException(404, '');
+        }
+
+        return ['path' => $this->storage->resolve($path), 'content_type' => PrivateStorage::contentType($path)];
+    }
+
+    /** @return array<string, mixed> */
+    public function deleteReceipt(int $businessId, int $id): array
+    {
+        $this->authorize($businessId);
+        $existing = $this->find($businessId, $id);
+        if (($existing['receipt_path'] ?? '') !== '') {
+            $this->expenses->update($id, ['receipt_path' => null], $this->stamp());
+            $this->storage->delete($existing['receipt_path']);
+        }
+
+        return $this->present($this->find($businessId, $id));
     }
 
     /** Havi bevétel / kiadás összesítő CSV – könyvelőnek átadható. @return array{content: string, file_name: string} */

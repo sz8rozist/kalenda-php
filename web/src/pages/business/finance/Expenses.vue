@@ -24,6 +24,9 @@ const message = ref('')
 const error = ref('')
 const editingId = ref<number | null>(null)
 const showForm = ref(false)
+/** A kiválasztott bizonylat-fájl (pdf / jpg / png) és a szerkesztett kiadás jelenlegi bizonylata. */
+const receiptFile = ref<File | null>(null)
+const hasReceipt = ref(false)
 const form = useForm({ category: 'egyéb', amount_huf: null as number | null, expense_date: toISO(new Date()), vendor: '', is_recurring: false })
 
 async function load() {
@@ -43,11 +46,15 @@ watch([category, vendor, from, to], () => {
 
 function startNew() {
   editingId.value = null
+  receiptFile.value = null
+  hasReceipt.value = false
   Object.assign(form.values, { category: 'egyéb', amount_huf: null, expense_date: toISO(new Date()), vendor: '', is_recurring: false })
   showForm.value = true
 }
 function startEdit(e: Expense) {
   editingId.value = e.id
+  receiptFile.value = null
+  hasReceipt.value = e.has_receipt
   Object.assign(form.values, { category: e.category, amount_huf: e.amount_huf, expense_date: e.expense_date, vendor: e.vendor ?? '', is_recurring: e.is_recurring })
   showForm.value = true
 }
@@ -56,13 +63,45 @@ async function save() {
   message.value = ''
   const v = form.values
   const ok = await form.submit(async () => {
-    await api(editingId.value ? `${base}/${editingId.value}` : base, { method: editingId.value ? 'PATCH' : 'POST', json: { ...v, vendor: v.vendor || null } })
+    if (editingId.value) {
+      await api(`${base}/${editingId.value}`, { method: 'PATCH', json: { ...v, vendor: v.vendor || null } })
+      if (receiptFile.value) await uploadReceipt(editingId.value, receiptFile.value)
+    } else if (receiptFile.value) {
+      // Bizonylattal együtt: multipart (a szerver a fájlt előbb ellenőrzi, így hibás fájlnál a kiadás sem jön létre)
+      const body = new FormData()
+      body.append('category', v.category)
+      body.append('amount_huf', String(v.amount_huf ?? ''))
+      body.append('expense_date', v.expense_date)
+      if (v.vendor) body.append('vendor', v.vendor)
+      body.append('is_recurring', v.is_recurring ? '1' : '0')
+      body.append('receipt', receiptFile.value)
+      await api(base, { method: 'POST', body })
+    } else {
+      await api(base, { method: 'POST', json: { ...v, vendor: v.vendor || null } })
+    }
   })
   if (ok) {
     showForm.value = false
     message.value = 'A kiadás mentve.'
     await load()
   }
+}
+
+async function uploadReceipt(id: number, file: File) {
+  const body = new FormData()
+  body.append('receipt', file)
+  await api(`${base}/${id}/receipt`, { method: 'POST', body })
+}
+
+async function removeReceipt() {
+  if (!editingId.value || !window.confirm('Törlöd a bizonylatot?')) return
+  await api(`${base}/${editingId.value}/receipt`, { method: 'DELETE' })
+  hasReceipt.value = false
+  await load()
+}
+
+function pickFile(event: Event) {
+  receiptFile.value = (event.target as HTMLInputElement).files?.[0] ?? null
 }
 
 async function remove(e: Expense) {
@@ -99,6 +138,14 @@ async function remove(e: Expense) {
       <FormField label="Dátum" for="dt" :error="form.error('expense_date')"><input id="dt" v-model="form.values.expense_date" class="input" type="date" /></FormField>
       <FormField label="Szállító / partner" for="ven" :error="form.error('vendor')"><input id="ven" v-model="form.values.vendor" class="input" /></FormField>
     </div>
+    <FormField label="Bizonylat" for="rec" :error="form.error('receipt')" hint="opcionális – pdf, jpg vagy png, legfeljebb 5 MB">
+      <input id="rec" type="file" accept="application/pdf,image/jpeg,image/png" class="input !h-auto py-2.5" @change="pickFile" />
+    </FormField>
+    <p v-if="editingId && hasReceipt" class="-mt-2 mb-4 text-sm">
+      Jelenlegi bizonylat: <a :href="`/api/v1${base}/${editingId}/receipt`" target="_blank" rel="noopener" class="font-semibold text-brand">megnyitás</a>
+      · <button type="button" class="cursor-pointer border-0 bg-transparent p-0 font-semibold text-danger" @click="removeReceipt">törlés</button>
+      <span v-if="receiptFile" class="text-muted"> (mentéskor lecserélődik)</span>
+    </p>
     <label class="mb-5 flex items-center gap-2 text-sm"><input v-model="form.values.is_recurring" type="checkbox" class="size-[18px] accent-brand" /> Havonta ismétlődik</label>
     <div class="flex gap-3">
       <button type="submit" class="btn-primary" :disabled="form.busy.value">Mentés</button>
@@ -122,7 +169,7 @@ async function remove(e: Expense) {
         <tr v-for="e in data.expenses.content" :key="e.id" class="border-b border-line-soft last:border-0">
           <td class="px-4 py-3">{{ e.expense_date }}</td>
           <td class="px-4 py-3">{{ e.category.replace('_', ' ') }}<span v-if="e.is_recurring" class="ml-2 rounded-full bg-brand-soft px-2 py-0.5 text-xs font-semibold text-brand">havi</span></td>
-          <td class="px-4 py-3">{{ e.vendor ?? '–' }}</td>
+          <td class="px-4 py-3">{{ e.vendor ?? '–' }}<a v-if="e.has_receipt" :href="`/api/v1${base}/${e.id}/receipt`" target="_blank" rel="noopener" class="ml-2 text-xs font-semibold text-brand">bizonylat</a></td>
           <td class="px-4 py-3 font-semibold">{{ formatHuf(e.amount_huf) }}</td>
           <td class="whitespace-nowrap px-4 py-3 text-right">
             <button type="button" class="mr-3 cursor-pointer border-0 bg-transparent font-semibold text-brand" @click="startEdit(e)">Szerkesztés</button>
