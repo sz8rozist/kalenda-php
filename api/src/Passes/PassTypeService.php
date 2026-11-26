@@ -9,6 +9,7 @@ use App\Dto\Request\PassCreateTypeRequest;
 use App\Dto\Request\PassSellRequest;
 use App\Http\ApiDates;
 use App\Http\ApiException;
+use App\Security\CurrentUser;
 use App\Subscription\Plans;
 use Doctrine\DBAL\Connection;
 use Psr\Clock\ClockInterface;
@@ -27,6 +28,7 @@ final class PassTypeService
         private readonly Plans $plans,
         private readonly Connection $db,
         private readonly ClockInterface $clock,
+        private readonly CurrentUser $currentUser,
         #[Autowire('%app.stripe_feature_enabled%')] private readonly bool $stripeFeatureEnabled,
     ) {
     }
@@ -115,7 +117,7 @@ final class PassTypeService
 
         return $this->soldPass($this->sales->sellAtDesk(
             $business, $type, (string) $request->paymentMethod, $request->purchaserEmail,
-            $request->recipientName, $request->recipientEmail, $request->senderName, $request->giftMessage,
+            $request->recipientName, $request->recipientEmail, $request->senderName, $request->giftMessage, $this->currentUser->user()->getId(),
         ));
     }
 

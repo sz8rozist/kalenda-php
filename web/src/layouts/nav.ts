@@ -63,9 +63,9 @@ export const BUSINESS_NAV: NavGroup[] = [
   {
     title: 'Pénzügyek',
     items: [
-      { label: 'Pénztár', path: 'register', icon: Wallet, soon: true },
+      { label: 'Pénztár', path: 'register', icon: Wallet },
       { label: 'Számlák', path: 'invoices', icon: FileText, soon: true },
-      { label: 'Kiadások', path: 'expenses', icon: CreditCard, soon: true },
+      { label: 'Kiadások', path: 'expenses', icon: CreditCard },
       { label: 'Cash-flow', path: 'reports/cashflow', icon: LineChart, soon: true },
       { label: 'Könyvelői riport', path: 'reports/accounting', icon: BookOpen, soon: true },
       { label: 'Stripe-kifizetések', path: 'reports/payouts', icon: Banknote, online: true, soon: true },

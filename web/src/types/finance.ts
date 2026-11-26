@@ -1,0 +1,62 @@
+import type { PageInfo } from './booking'
+
+export type PaymentMethod = 'cash' | 'card' | 'transfer' | 'other'
+export const METHOD_LABEL: Record<string, string> = { cash: 'Készpénz', card: 'Kártya', transfer: 'Átutalás', other: 'Egyéb' }
+export const KIND_LABEL: Record<string, string> = { income: 'Bevétel', cash_in: 'Befizetés a kasszába', cash_out: 'Kivét a kasszából' }
+
+export interface RegisterPayment {
+  id: number
+  kind: 'income' | 'cash_in' | 'cash_out'
+  method: PaymentMethod
+  amount_huf: number
+  appointment_id: number | null
+  customer_pass_id: number | null
+  description: string | null
+  paid_at: string
+  appointment?: { id: number; customer: { id: number; name: string } | null }
+  staff?: { id: number; name: string } | null
+}
+
+export interface RegisterClosure {
+  id: number
+  date: string
+  opening_cash_huf: number
+  expected_cash_huf: number
+  counted_cash_huf: number
+  difference_huf: number
+  note: string | null
+}
+
+export interface RegisterDay {
+  date: string
+  is_today: boolean
+  summary: {
+    payments: RegisterPayment[]
+    by_method: Record<string, number>
+    income_total: number
+    online_total: number
+    cash_in: number
+    cash_out: number
+    opening_cash: number
+    expected_cash: number
+    unpaid_appointments: { id: number; time: string; customer: string | null; service: string | null; staff: string | null; total_price_huf: number; online_paid_huf: number; due_huf: number }[]
+    closure: RegisterClosure | null
+  }
+  recent_closures: { id: number; date: string; counted_cash_huf: number; difference_huf: number }[]
+}
+
+export interface Expense {
+  id: number
+  category: string
+  amount_huf: number
+  expense_date: string
+  vendor: string | null
+  is_recurring: boolean
+  next_occurrence_at: string | null
+  has_receipt: boolean
+}
+
+export interface ExpenseListing {
+  expenses: { content: Expense[]; page: PageInfo }
+  categories: string[]
+}

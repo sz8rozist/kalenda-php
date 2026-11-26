@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Passes;
 
 use App\Mail\EmailFormat;
+use App\Register\CashRegister;
+use App\Subscription\Plans;
 use Doctrine\DBAL\Connection;
 use Psr\Clock\ClockInterface;
 use Psr\Log\LoggerInterface;
@@ -27,6 +29,8 @@ final class PassSales
         private readonly ClockInterface $clock,
         private readonly MailerInterface $mailer,
         private readonly LoggerInterface $logger,
+        private readonly CashRegister $register,
+        private readonly Plans $plans,
         #[Autowire('%app.name%')] private readonly string $appName,
         #[Autowire('%app.frontend_url%')] private readonly string $frontendUrl,
         #[Autowire('%app.mail_from_address%')] private readonly string $fromAddress,
@@ -71,11 +75,23 @@ final class PassSales
      *
      * @return array<string, mixed>
      */
-    public function sellAtDesk(array $business, array $type, string $paymentMethod, ?string $purchaserEmail, ?string $recipientName, ?string $recipientEmail, ?string $senderName, ?string $giftMessage): array
+    public function sellAtDesk(array $business, array $type, string $paymentMethod, ?string $purchaserEmail, ?string $recipientName, ?string $recipientEmail, ?string $senderName, ?string $giftMessage, ?int $sellerId = null): array
     {
         // A purchaser_email kötelező oszlop – pultnál gyakran nincs, ilyenkor a vállalkozásé.
         $hasPurchaser = $purchaserEmail !== null && trim($purchaserEmail) !== '';
-        $id = $this->newPass((int) $business['id'], $type, $hasPurchaser ? trim($purchaserEmail) : (string) $business['email'], 'desk', $recipientName, $recipientEmail, $senderName, $giftMessage);
+        $id = $this->db->transactional(function () use ($business, $type, $paymentMethod, $purchaserEmail, $hasPurchaser, $recipientName, $recipientEmail, $senderName, $giftMessage, $sellerId): int {
+            $id = $this->newPass((int) $business['id'], $type, $hasPurchaser ? trim((string) $purchaserEmail) : (string) $business['email'], 'desk', $recipientName, $recipientEmail, $senderName, $giftMessage);
+            // Ha a Pénztár elérhető, pénztári tétel is lesz (zárt napon az egész eladás elutasítva).
+            if ($this->plans->hasFeature((int) $business['id'], 'register')) {
+                $this->register->record([
+                    'business_id' => $business['id'], 'kind' => 'income', 'method' => $paymentMethod, 'amount_huf' => $type['price_huf'],
+                    'customer_pass_id' => $id, 'recorded_by' => $sellerId,
+                    'description' => ($type['kind'] === 'voucher' ? 'Utalvány: ' : 'Bérlet: ') . $type['name'] . ' (' . ($this->passes->findById($id)['code'] ?? '') . ')',
+                ]);
+            }
+
+            return $id;
+        });
 
         if ($hasPurchaser) {
             $this->markPaid($id, $paymentMethod);
