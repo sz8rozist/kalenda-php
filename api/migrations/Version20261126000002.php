@@ -15,6 +15,11 @@ final class Version20261126000002 extends AbstractMigration
         return 'sessions tábla (PdoSessionHandler)';
     }
 
+    public function isTransactional(): bool
+    {
+        return false; // MariaDB DDL úgyis implicit commitol
+    }
+
     public function up(Schema $schema): void
     {
         $this->addSql(<<<'SQL'

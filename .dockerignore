@@ -1,0 +1,13 @@
+.git
+.github
+.idea
+.vscode
+backups
+.env.prod
+api/vendor
+api/var
+api/.env.local
+api/tests
+web/node_modules
+web/dist
+*.log

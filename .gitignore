@@ -5,3 +5,7 @@
 Thumbs.db
 .env.local
 .env.*.local
+
+# Éles titkok
+.env.prod
+backups/
