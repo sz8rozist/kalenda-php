@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Staff;
 
+use App\Booking\AppointmentMails;
+use App\Booking\AppointmentStatusChanged;
 use App\Business\BusinessAccess;
 use App\Dto\Request\LeaveCreateRequest;
 use App\Dto\Request\LeaveRejectRequest;
@@ -12,6 +14,7 @@ use App\Http\ApiException;
 use Doctrine\DBAL\Connection;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Uid\Uuid;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 /**
  * Konkrét dátumú szabadságok / zárvatartások és a munkatársi igénylések elbírálása (a Laravel LeaveService). A heti
@@ -27,6 +30,8 @@ final class Leaves
         private readonly StaffRepository $staff,
         private readonly BusinessAccess $access,
         private readonly ClockInterface $clock,
+        private readonly AppointmentMails $mails,
+        private readonly EventDispatcherInterface $events,
     ) {
     }
 
@@ -72,11 +77,20 @@ final class Leaves
         $affected = $this->affectedAppointmentIds($leave);
         $cancelled = 0;
         if ($request->cancelAffected === true && $affected !== []) {
+            $oldStatuses = $this->db->fetchAllKeyValue('SELECT id, status FROM appointments WHERE id IN (?)', [$affected], [\Doctrine\DBAL\ArrayParameterType::INTEGER]);
             $cancelled = $this->db->executeStatement(
                 "UPDATE appointments SET status = 'cancelled', updated_at = ? WHERE id IN (?)",
                 [$stamp, $affected],
                 [\Doctrine\DBAL\ParameterType::STRING, \Doctrine\DBAL\ArrayParameterType::INTEGER],
             );
+            // Az ügyfelek értesítést kapnak, és a státusz-kezelők (várólista…) is értesülnek.
+            foreach ($affected as $appointmentId) {
+                $this->events->dispatch(new AppointmentStatusChanged($appointmentId, (string) ($oldStatuses[$appointmentId] ?? 'confirmed'), 'cancelled'));
+                $row = $this->db->fetchAssociative('SELECT * FROM appointments WHERE id = ?', [$appointmentId]);
+                if ($row !== false) {
+                    $this->mails->sendCancelled($row);
+                }
+            }
         }
 
         return [

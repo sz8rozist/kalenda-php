@@ -1,0 +1,13 @@
+{% extends 'emails/_appointment_base.html.twig' %}
+{% block title %}Foglalás lemondva{% endblock %}
+{% block content %}
+    <div class="header">
+        <h1>❌ Foglalás lemondva</h1>
+    </div>
+    <div class="body">
+        <p>Szia {{ customerName }}!</p>
+        <p>Foglalásod ({{ serviceName }}, {{ startsAt }}) lemondásra került.</p>
+        {% include 'emails/_payment_status.html.twig' %}
+        <p>Ha kérdésed van, kérjük keresd fel vállalkozásunkat!</p>
+    </div>
+{% endblock %}

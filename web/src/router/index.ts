@@ -28,6 +28,18 @@ export const router = createRouter({
         { path: 'reset-password/:token', component: () => import('@/pages/auth/ResetPassword.vue'), meta: { title: 'Új jelszó' } },
       ],
     },
+    // Nyilvános foglalási oldalak (bejelentkezés nélkül): a levelekben kiküldött linkek ugyanezek, mint a korábbi felületeken.
+    {
+      path: '/booking',
+      component: () => import('@/layouts/PublicLayout.vue'),
+      children: [
+        { path: 'manage/:token', component: () => import('@/pages/public/Manage.vue'), meta: { title: 'Foglalás kezelése' } },
+        { path: 'cancel/:token', component: () => import('@/pages/public/Cancel.vue'), meta: { title: 'Foglalás lemondása' } },
+        { path: 'cancelled/:token', component: () => import('@/pages/public/Cancel.vue'), meta: { title: 'Foglalás lemondva' } },
+        { path: ':slug/confirmation/:token', component: () => import('@/pages/public/Confirmation.vue'), meta: { title: 'Foglalás sikeres' } },
+        { path: ':slug', component: () => import('@/pages/public/Booking.vue'), meta: { title: 'Időpontfoglalás' } },
+      ],
+    },
     { path: '/business/setup', component: () => import('@/pages/business/Setup.vue'), meta: { auth: true, title: 'Vállalkozás létrehozása' } },
     {
       path: '/business/:businessId',

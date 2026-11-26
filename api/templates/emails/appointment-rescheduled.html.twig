@@ -1,0 +1,29 @@
+{% extends 'emails/_appointment_base.html.twig' %}
+{% block title %}Foglalás áthelyezve{% endblock %}
+{% block content %}
+    <div class="header">
+        <h1>📅 Foglalásod áthelyezve</h1>
+        <p>Szia {{ customerName }}! Megváltozott az időpontod.</p>
+    </div>
+    <div class="body">
+        <p>A(z) <strong>{{ businessName }}</strong> áthelyezte a foglalásodat. Az új időpontot alább találod – kérjük, ellenőrizd, hogy megfelel-e.</p>
+        <div class="old-time">
+            <span class="label">Eredeti időpont</span>
+            <span class="value">{{ oldStartsAt }}</span>
+        </div>
+        <p class="arrow">↓</p>
+        <div class="info-box">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                <tr class="info-row"><td class="label">Új időpont</td><td class="value new-time">{{ startsAtDay }}</td></tr>
+                <tr class="info-row"><td class="label">Szolgáltatás</td><td class="value">{{ serviceName }}</td></tr>
+                <tr class="info-row"><td class="label">Alkalmazott</td><td class="value">{{ staffName }}</td></tr>
+                <tr class="info-row"><td class="label">Helyszín</td><td class="value">{{ businessAddress }}</td></tr>
+            </table>
+        </div>
+        <div class="note">Ha az új időpont nem jó neked, az alábbi linken le tudod mondani, vagy vedd fel a kapcsolatot velünk.</div>
+        {% include 'emails/_calendar_buttons.html.twig' %}
+        <a href="{{ links.manageUrl }}" class="manage-btn">Foglalás megtekintése →</a>
+        <a href="{{ links.cancelUrl }}" class="cancel-link">Mégsem tudok menni – lemondás</a>
+    </div>
+{% endblock %}
+{% block footer %}<p>{{ businessName }} • {{ businessAddress }}</p>{% endblock %}

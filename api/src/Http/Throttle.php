@@ -14,7 +14,21 @@ final class Throttle
         private readonly RateLimiterFactory $loginLimiter,
         private readonly RateLimiterFactory $registerLimiter,
         private readonly RateLimiterFactory $passwordResetLimiter,
+        private readonly RateLimiterFactory $publicLimiter,
+        private readonly RateLimiterFactory $publicWriteLimiter,
     ) {
+    }
+
+    /** A nyilvános (foglalási oldal) végpontok általános kerete. */
+    public function public(Request $request): void
+    {
+        $this->hit($this->publicLimiter, $request);
+    }
+
+    /** Nyilvános írás: foglalás, módosítás, lemondás. */
+    public function publicWrite(Request $request): void
+    {
+        $this->hit($this->publicWriteLimiter, $request);
     }
 
     public function login(Request $request): void

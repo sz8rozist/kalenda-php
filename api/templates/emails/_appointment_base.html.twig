@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Foglalás{% endblock %}</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f2f9ff; margin: 0; padding: 20px; }
+        .container { max-width: 600px; margin: 0 auto; background: white; border-radius: 12px; overflow: hidden; }
+        .header { background: #086288; color: white; padding: 32px; text-align: center; }
+        .header h1 { margin: 0; font-size: 24px; }
+        .header p { margin: 6px 0 0; opacity: 0.95; }
+        .body { padding: 32px; }
+        .info-box { background: #f8fafc; border-radius: 8px; padding: 20px; margin: 20px 0; }
+        .info-row td { padding: 8px 0; border-bottom: 1px solid #e2e8f0; }
+        .info-row:last-child td { border-bottom: none; }
+        .label { color: #577387; font-size: 14px; text-align: left; }
+        .value { font-weight: bold; color: #0a3d57; font-size: 14px; text-align: right; }
+        .manage-btn { display: block; text-align: center; padding: 16px; background: #086288; color: white; text-decoration: none;
+                      border-radius: 8px; margin-top: 24px; font-weight: bold; font-size: 16px; }
+        .cancel-btn { display: block; text-align: center; padding: 12px; background: #f1f5f9; color: #577387; text-decoration: none;
+                      border-radius: 8px; margin-top: 12px; font-size: 14px; }
+        .cancel-link { display: block; text-align: center; margin-top: 14px; color: #577387; font-size: 13px; }
+        .manage-box { background: #e3f3ff; border: 1px solid #97d7ff; border-radius: 8px; padding: 16px; margin-top: 24px; }
+        .manage-box p { margin: 0 0 8px; color: #043a52; font-size: 14px; font-weight: bold; }
+        .manage-box small { color: #4d8dba; font-size: 12px; }
+        .old-time { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px 20px; margin: 20px 0 8px; text-align: center; }
+        .old-time .label { color: #94a3b8; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; display: block; margin-bottom: 4px; text-align: center; }
+        .old-time .value { color: #94a3b8; font-size: 15px; text-decoration: line-through; font-weight: normal; text-align: center; }
+        .arrow { text-align: center; color: #94a3b8; font-size: 20px; margin: 0 0 8px; }
+        .new-time { color: #086288; }
+        .note { background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 14px 16px; color: #92400e; font-size: 13px; }
+        .footer { text-align: center; padding: 20px; color: #94a3b8; font-size: 12px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    {% block content %}{% endblock %}
+    <div class="footer">
+        {% block footer %}<p>{{ businessName }}</p>{% endblock %}
+    </div>
+</div>
+</body>
+</html>

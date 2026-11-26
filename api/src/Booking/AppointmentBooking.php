@@ -30,6 +30,7 @@ final class AppointmentBooking
         private readonly Connection $db,
         private readonly EventDispatcherInterface $events,
         private readonly ClockInterface $clock,
+        private readonly AppointmentMails $mails,
     ) {
     }
 
@@ -40,7 +41,7 @@ final class AppointmentBooking
      */
     public function createByBusiness(int $businessId, AppointmentCreateRequest $request): array
     {
-        return $this->db->transactional(function () use ($businessId, $request): array {
+        $created = $this->db->transactional(function () use ($businessId, $request): array {
             ['service' => $service, 'staff' => $staff] = $this->resolveBookable($businessId, (int) $request->serviceId, (int) $request->staffId);
             $stamp = $this->stamp();
             $customer = $this->resolveCustomer($businessId, $request, $stamp);
@@ -75,6 +76,72 @@ final class AppointmentBooking
 
             return $this->appointments->findById($id) ?? [];
         });
+
+        // Visszaigazoló levél a tranzakció után (egy sikertelen levél nem akasztja meg a foglalást).
+        if ($request->sendEmail ?? true) {
+            $this->mails->sendConfirmation($created, false);
+        }
+
+        return $created;
+    }
+
+    /**
+     * Áthelyezés a vállalkozás oldaláról (munkatársi portál). A szolgáltatás és a munkatárs nem változik – csak az időpont, a foglalt
+     * időtartam megtartásával. Az ügyfél értesítést kap a régi → új időpontról.
+     *
+     * @param array<string, mixed> $appointment
+     *
+     * @return bool történt-e tényleges változás
+     */
+    public function rescheduleByBusiness(array $appointment, \DateTimeImmutable $date, string $time): bool
+    {
+        if (!$appointment['reschedulable']) {
+            throw ApiException::field('appointment', 'Ez a foglalás nem helyezhető át – mondd le, és vedd fel újra.');
+        }
+        if ($appointment['group_session_id'] !== null) {
+            throw ApiException::field('appointment', 'Csoportos alkalom jelentkezése nem helyezhető át – mondd le, és vedd fel újra másik alkalomra.');
+        }
+        $old = new \DateTimeImmutable($appointment['starts_at']);
+        if ($old->format('Y-m-d') === $date->format('Y-m-d') && $old->format('H:i') === $time) {
+            return false;
+        }
+
+        $this->move($appointment, $date, $time, 'Ez az időpont már foglalt.');
+        $this->mails->sendRescheduled($this->appointments->findById((int) $appointment['id']) ?? $appointment, $old);
+
+        return true;
+    }
+
+    /**
+     * Az időpont módosítása a szabad időpontok ellenőrzésével (a vállalkozói és az ügyfél-oldali áthelyezés közös lépése).
+     *
+     * @param array<string, mixed> $appointment
+     */
+    public function move(array $appointment, \DateTimeImmutable $date, string $time, string $unavailableMessage): void
+    {
+        $this->db->transactional(function () use ($appointment, $date, $time, $unavailableMessage): void {
+            $service = $this->services->find((int) $appointment['business_id'], (int) $appointment['service_id']);
+            $staff = $this->staff->find((int) $appointment['business_id'], (int) $appointment['staff_id']);
+            if ($service === null || $staff === null) {
+                throw ApiException::notFound();
+            }
+            $addonMinutes = $this->addonMinutes((int) $appointment['id']);
+            $this->appointments->lockStaff((int) $staff['id']);
+            if (!in_array($time, $this->availability->availableSlots($staff, $service, $date, $addonMinutes), true)) {
+                throw ApiException::field('time', $unavailableMessage);
+            }
+            $startsAt = $date->modify($time);
+            $this->appointments->update((int) $appointment['id'], [
+                'starts_at' => $startsAt->format('Y-m-d H:i:s'),
+                'ends_at' => $startsAt->modify('+' . ((int) $service['duration_minutes'] + $addonMinutes) . ' minutes')->format('Y-m-d H:i:s'),
+            ], $this->stamp());
+        });
+    }
+
+    /** Appointment::addonMinutes – a választott kiegészítők plusz ideje. */
+    public function addonMinutes(int $appointmentId): int
+    {
+        return $this->appointments->sumAddonMinutes($appointmentId);
     }
 
     /**
@@ -91,6 +158,14 @@ final class AppointmentBooking
 
         if ($old !== $status) {
             $this->events->dispatch(new AppointmentStatusChanged((int) $appointment['id'], $old, $status));
+
+            // Lemondáskor az ügyfél értesítést kap; megerősítéskor jóváhagyó levél megy.
+            $updated = $this->appointments->findById((int) $appointment['id']) ?? $appointment;
+            if ($status === 'cancelled') {
+                $this->mails->sendCancelled($updated);
+            } elseif ($status === 'confirmed') {
+                $this->mails->sendApproved($updated);
+            }
         }
 
         return false;

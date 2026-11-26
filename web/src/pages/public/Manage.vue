@@ -1,0 +1,109 @@
+<script setup lang="ts">
+import FormMessage from '@/components/FormMessage.vue'
+import PublicAppointmentCard from '@/components/PublicAppointmentCard.vue'
+import { api, ApiError } from '@/lib/api'
+import { toISO } from '@/lib/dates'
+import type { PublicAppointment } from '@/types/public'
+import { onMounted, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
+
+const route = useRoute()
+const token = route.params.token as string
+
+const appointment = ref<PublicAppointment | null>(null)
+const error = ref('')
+const notice = ref('')
+const busy = ref(false)
+const rescheduling = ref(false)
+const date = ref(toISO(new Date()))
+const time = ref('')
+const slots = ref<string[]>([])
+
+async function load() {
+  try {
+    appointment.value = await api<PublicAppointment>(`/public/bookings/${token}`)
+    date.value = appointment.value.starts_at.slice(0, 10) < toISO(new Date()) ? toISO(new Date()) : appointment.value.starts_at.slice(0, 10)
+  } catch (e) {
+    error.value = e instanceof ApiError ? e.message : 'A foglalás nem található.'
+  }
+}
+onMounted(load)
+
+async function loadSlots() {
+  time.value = ''
+  slots.value = []
+  if (!rescheduling.value) return
+  try {
+    slots.value = await api<string[]>(`/public/bookings/${token}/slots?date=${date.value}`)
+  } catch {
+    slots.value = []
+  }
+}
+watch([date, rescheduling], loadSlots)
+
+async function run(action: () => Promise<PublicAppointment>, success: string) {
+  busy.value = true
+  error.value = ''
+  notice.value = ''
+  try {
+    appointment.value = await action()
+    notice.value = success
+    rescheduling.value = false
+  } catch (e) {
+    error.value = e instanceof ApiError ? (Object.values(e.errors)[0]?.[0] ?? e.message) : 'A művelet nem sikerült.'
+    if (e instanceof ApiError && e.errors.time) await loadSlots()
+  } finally {
+    busy.value = false
+  }
+}
+
+const reschedule = () => run(() => api<PublicAppointment>(`/public/bookings/${token}`, { method: 'PATCH', json: { date: date.value, time: time.value } }), 'Az időpontodat áthelyeztük.')
+const cancel = () =>
+  window.confirm('Biztosan lemondod a foglalásodat?') ? run(() => api<PublicAppointment>(`/public/bookings/${token}/cancel`, { method: 'POST' }), 'A foglalásodat lemondtuk.') : undefined
+</script>
+
+<template>
+  <h1 class="mb-5 mt-0 font-display text-[30px] font-extrabold">Foglalásod</h1>
+  <FormMessage :text="error" />
+  <FormMessage :text="notice" tone="ok" />
+  <p v-if="!appointment && !error" class="text-muted">Betöltés…</p>
+
+  <template v-if="appointment">
+    <PublicAppointmentCard :appointment="appointment" />
+
+    <section v-if="appointment.can_modify || appointment.can_cancel" class="card mt-5">
+      <div class="flex flex-wrap gap-3">
+        <button v-if="appointment.can_modify" type="button" class="btn-primary" @click="rescheduling = !rescheduling">Időpont módosítása</button>
+        <button v-if="appointment.can_cancel" type="button" class="btn-ghost !text-danger" :disabled="busy" @click="cancel">Foglalás lemondása</button>
+      </div>
+
+      <div v-if="rescheduling" class="mt-5">
+        <label class="label" for="new-date">Új nap</label>
+        <input id="new-date" v-model="date" type="date" class="input mb-4 !w-48" :min="toISO(new Date())" />
+        <p v-if="slots.length === 0" class="text-sm text-muted">Ezen a napon nincs szabad időpont.</p>
+        <div v-else class="mb-4 flex flex-wrap gap-2" role="radiogroup" aria-label="Új időpont">
+          <button
+            v-for="s in slots"
+            :key="s"
+            type="button"
+            role="radio"
+            :aria-checked="time === s"
+            class="h-10 min-w-[68px] cursor-pointer rounded-xl border-[1.5px] px-3 text-sm font-semibold"
+            :class="time === s ? 'border-brand bg-brand text-white' : 'border-line bg-white text-ink'"
+            @click="time = s"
+          >
+            {{ s }}
+          </button>
+        </div>
+        <button type="button" class="btn-primary" :disabled="!time || busy" @click="reschedule">Áthelyezés megerősítése</button>
+      </div>
+    </section>
+
+    <p v-else-if="appointment.status === 'pending' || appointment.status === 'confirmed'" class="card mt-5 text-sm text-muted">
+      A módosítási és lemondási határidő lejárt
+      <template v-if="appointment.policy.deadline_at"> ({{ appointment.policy.deadline_at.slice(0, 16).replace('T', ' ') }})</template>. Kérjük, vedd fel a kapcsolatot a vállalkozással{{ appointment.business.phone ? ': ' + appointment.business.phone : '' }}.
+    </p>
+
+    <p class="mt-4 text-xs text-muted">{{ appointment.policy.refund_policy_text }}</p>
+  </template>
+</template>

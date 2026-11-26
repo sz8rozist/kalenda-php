@@ -1,0 +1,27 @@
+{% extends 'emails/_appointment_base.html.twig' %}
+{% block title %}Új foglalás{% endblock %}
+{% block content %}
+    <div class="header">
+        <h1>📅 Új foglalás érkezett!</h1>
+        <p style="margin:8px 0 0; opacity:.8;">{{ businessName }}</p>
+    </div>
+    <div class="body">
+        <div class="info-box">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                <tr class="info-row"><td class="label">Ügyfél</td><td class="value">{{ customerName }}</td></tr>
+                <tr class="info-row"><td class="label">Email</td><td class="value">{{ customerEmail }}</td></tr>
+                <tr class="info-row"><td class="label">Telefon</td><td class="value">{{ customerPhone ?: '–' }}</td></tr>
+                <tr class="info-row"><td class="label">Szolgáltatás</td><td class="value">{{ serviceName }}</td></tr>
+                {% for addon in addons %}
+                    <tr class="info-row"><td class="label">+ kiegészítő</td><td class="value">{{ addon.name }} ({{ addon.price }} Ft)</td></tr>
+                {% endfor %}
+                <tr class="info-row"><td class="label">Alkalmazott</td><td class="value">{{ staffName }}</td></tr>
+                <tr class="info-row"><td class="label">Időpont</td><td class="value">{{ startsAt }}</td></tr>
+                {% if notes %}
+                    <tr class="info-row"><td class="label">Megjegyzés</td><td class="value">{{ notes }}</td></tr>
+                {% endif %}
+            </table>
+        </div>
+    </div>
+{% endblock %}
+{% block footer %}<p>{{ businessName }} · Foglalási értesítő</p>{% endblock %}

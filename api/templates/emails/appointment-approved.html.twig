@@ -1,0 +1,24 @@
+{% extends 'emails/_appointment_base.html.twig' %}
+{% block title %}Foglalás megerősítve{% endblock %}
+{% block content %}
+    <div class="header">
+        <h1>✅ Foglalásod megerősítve!</h1>
+        <p>Szia {{ customerName }}! Jó hírünk van.</p>
+    </div>
+    <div class="body">
+        <p>Örömmel értesítünk, hogy a(z) <strong>{{ businessName }}</strong> megerősítette a foglalásodat.</p>
+        <div class="info-box">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                <tr class="info-row"><td class="label">Szolgáltatás</td><td class="value">{{ serviceName }}</td></tr>
+                <tr class="info-row"><td class="label">Alkalmazott</td><td class="value">{{ staffName }}</td></tr>
+                <tr class="info-row"><td class="label">Időpont</td><td class="value">{{ startsAtDay }}</td></tr>
+                <tr class="info-row"><td class="label">Helyszín</td><td class="value">{{ businessAddress }}</td></tr>
+            </table>
+        </div>
+        {% include 'emails/_payment_status.html.twig' %}
+        {% include 'emails/_calendar_buttons.html.twig' %}
+        <a href="{{ links.manageUrl }}" class="manage-btn">Foglalás megtekintése →</a>
+        <a href="{{ links.cancelUrl }}" class="cancel-link">Mégsem tudok menni – lemondás</a>
+    </div>
+{% endblock %}
+{% block footer %}<p>{{ businessName }} • {{ businessAddress }}</p>{% endblock %}

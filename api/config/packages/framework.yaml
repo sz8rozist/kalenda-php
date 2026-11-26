@@ -31,6 +31,15 @@ framework:
             policy: fixed_window
             limit: 6
             interval: '1 minute'
+        # A nyilvános foglalási oldal: általános és írási keret
+        public:
+            policy: fixed_window
+            limit: 60
+            interval: '1 minute'
+        public_write:
+            policy: fixed_window
+            limit: 10
+            interval: '1 minute'
         # Belépési kísérletek e-mail + IP párosonként (csak a sikertelenek számítanak)
         login_attempts:
             policy: fixed_window

@@ -6,6 +6,7 @@ namespace App\Staff;
 
 use App\Auth\PasswordResets;
 use App\Auth\UserAccounts;
+use App\Booking\AppointmentMails;
 use App\Business\Roles;
 use App\Entity\User;
 use App\Http\ApiException;
@@ -29,6 +30,7 @@ final class StaffManagement
         private readonly PasswordResets $passwordResets,
         private readonly Roles $roles,
         private readonly ClockInterface $clock,
+        private readonly AppointmentMails $mails,
     ) {
     }
 
@@ -80,8 +82,7 @@ final class StaffManagement
     /**
      * Munkatárs törlése MINDEN hozzá kapcsolódó rekorddal együtt – egy tranzakcióban.
      *
-     * Átmeneti: az élő foglalások ügyfeleinek lemondó értesítője (e-mail) a foglalás-fázisban jön – addig a válasz
-     * `notified_customers` értéke 0.
+     * Az élő, jövőbeli foglalások ügyfelei lemondó értesítőt kapnak (a `notified_customers` a kiment levelek száma).
      *
      * @param array<string, mixed> $staff
      *
@@ -97,7 +98,16 @@ final class StaffManagement
             throw ApiException::field('staff', 'Az utolsó munkatárs nem törölhető – nélküle nem lehetne hozzátok foglalni. Ha egyedül dolgozol, válts szóló módra.');
         }
 
+        // 1. Élő, jövőbeli foglalások ügyfeleinek lemondó értesítő – előbb, mert utána a foglalás már nem létezik.
+        $notified = 0;
+        foreach ($this->staff->upcomingLiveAppointments($staffId, $this->stamp()) as $appointment) {
+            if ($this->mails->sendCancelled($appointment)) {
+                ++$notified;
+            }
+        }
+
         $loginUserId = $staff['user_id'] === null ? null : (int) $staff['user_id'];
+        // 2. Kaszkád törlés – mind vagy semmi.
         $deleted = $this->db->transactional(fn (): int => $this->staff->deleteCascade($staffId));
 
         // Az alkalmazotti fiók a profil nélkül használhatatlan. Vállalkozás-tulajdonos fiókot viszont sosem törlünk.
@@ -106,7 +116,7 @@ final class StaffManagement
             $this->accounts->delete($loginUserId);
         }
 
-        return ['deleted_appointments' => $deleted, 'notified_customers' => 0];
+        return ['deleted_appointments' => $deleted, 'notified_customers' => $notified];
     }
 
     /**
