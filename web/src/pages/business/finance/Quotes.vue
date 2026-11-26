@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Modal from '@/components/Modal.vue'
 import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
@@ -116,7 +117,8 @@ const total = () => items.value.reduce((s, i) => s + Math.round((i.qty || 0) * (
   <FormMessage :text="message" tone="ok" />
   <FormMessage :text="error" />
 
-  <form v-if="showForm" class="card mb-6 max-w-[860px]" novalidate @submit.prevent="save">
+  <Modal v-if="showForm" width="860px" @close="showForm = false">
+  <form novalidate @submit.prevent="save">
     <h2 class="mb-3 mt-0 font-display text-xl font-bold">{{ editingId ? 'Ajánlat szerkesztése' : 'Új ajánlat' }}</h2>
     <FormMessage :text="form.message.value" />
     <div class="grid gap-x-4 sm:grid-cols-3">
@@ -136,6 +138,7 @@ const total = () => items.value.reduce((s, i) => s + Math.round((i.qty || 0) * (
     <p class="mb-4 mt-0 text-sm text-muted">Összesen (bruttó): <b class="text-ink">{{ formatHuf(total()) }}</b></p>
     <div class="flex gap-3"><button type="submit" class="btn-primary" :disabled="form.busy.value">Mentés</button><button type="button" class="btn-ghost" @click="showForm = false">Mégse</button></div>
   </form>
+  </Modal>
 
   <div class="mb-5 flex flex-wrap items-end gap-3">
     <label class="text-sm font-semibold">Állapot

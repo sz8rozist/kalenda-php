@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Modal from '@/components/Modal.vue'
 import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import PageHeader from '@/components/PageHeader.vue'
@@ -142,7 +143,7 @@ async function confirmReceive() {
 <template>
   <PageHeader title="Beszerzés" subtitle="Beszállítók és beszerzési rendelések – bevételezéskor nő a készlet.">
     <template #actions>
-      <button v-if="tab === 'orders'" type="button" class="btn-primary" :disabled="!suppliers.length" @click="newOrder">Új rendelés</button>
+      <button v-if="tab === 'orders'" type="button" class="btn-primary" :disabled="!suppliers.length" :title="!suppliers.length ? 'Előbb vegyél fel egy beszállítót a Beszállítók fülön' : undefined" @click="newOrder">Új rendelés</button>
       <button v-else type="button" class="btn-primary" @click="newSupplier">Új beszállító</button>
     </template>
   </PageHeader>
@@ -156,7 +157,8 @@ async function confirmReceive() {
 
   <!-- Beszállítók -->
   <template v-if="tab === 'suppliers'">
-    <form v-if="showSupplier" class="card mb-6 max-w-[640px]" novalidate @submit.prevent="saveSupplier">
+    <Modal v-if="showSupplier" width="640px" @close="showSupplier = false">
+    <form novalidate @submit.prevent="saveSupplier">
       <FormMessage :text="sform.message.value" />
       <div class="grid gap-x-4 sm:grid-cols-2">
         <FormField label="Név" for="sn" :error="sform.error('name')"><input id="sn" v-model="sform.values.name" class="input" /></FormField>
@@ -169,6 +171,7 @@ async function confirmReceive() {
       <label class="mb-5 flex items-center gap-2 text-sm"><input v-model="sform.values.is_active" type="checkbox" class="size-[18px] accent-brand" /> Aktív</label>
       <div class="flex gap-3"><button type="submit" class="btn-primary" :disabled="sform.busy.value">Mentés</button><button type="button" class="btn-ghost" @click="showSupplier = false">Mégse</button></div>
     </form>
+    </Modal>
     <p v-if="suppliers.length === 0" class="card text-muted">Még nincs beszállító.</p>
     <ul v-else class="m-0 grid list-none gap-3 p-0">
       <li v-for="s in suppliers" :key="s.id" class="card flex flex-wrap items-center justify-between gap-3 !p-4" :class="{ 'opacity-60': !s.is_active }">
@@ -186,7 +189,8 @@ async function confirmReceive() {
 
   <!-- Rendelések -->
   <template v-else>
-    <form v-if="showOrder" class="card mb-6 max-w-[860px]" novalidate @submit.prevent="saveOrder">
+    <Modal v-if="showOrder" width="860px" @close="showOrder = false">
+    <form novalidate @submit.prevent="saveOrder">
       <h2 class="mb-3 mt-0 font-display text-xl font-bold">{{ orderId ? 'Rendelés szerkesztése' : 'Új rendelés' }}</h2>
       <FormMessage :text="oform.message.value || oform.error('order')" />
       <div class="grid gap-x-4 sm:grid-cols-3">
@@ -208,6 +212,7 @@ async function confirmReceive() {
       <p class="mb-4 mt-0 text-sm text-muted">Összesen: <b class="text-ink">{{ formatHuf(total) }}</b></p>
       <div class="flex gap-3"><button type="submit" class="btn-primary" :disabled="oform.busy.value">Mentés</button><button type="button" class="btn-ghost" @click="showOrder = false">Mégse</button></div>
     </form>
+    </Modal>
 
     <div v-if="receiving" class="card mb-6 max-w-[640px]">
       <h2 class="mb-3 mt-0 font-display text-xl font-bold">Bevételezés – {{ receiving.number }}</h2>

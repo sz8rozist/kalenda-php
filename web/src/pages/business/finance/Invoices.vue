@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Modal from '@/components/Modal.vue'
 import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
@@ -201,7 +202,7 @@ const total = () => items.value.reduce((s, i) => s + Math.round((i.qty || 0) * (
   <PageHeader title="Számlák" subtitle="Önálló számlák és nyugták, kintlévőségek.">
     <template #actions>
       <RouterLink :to="`/business/${businessId}/invoicing`" class="btn-ghost no-underline">Számlázási beállítások</RouterLink>
-      <button type="button" class="btn-primary" :disabled="!data?.meta.invoicing_ready" @click="newInvoice">Új {{ data?.meta.document_type === 'receipt' ? 'nyugta' : 'számla' }}</button>
+      <button type="button" class="btn-primary" :disabled="!data?.meta.invoicing_ready" :title="data && !data.meta.invoicing_ready ? 'Előbb állítsd be a számlázást a Számlázási beállításoknál' : undefined" @click="newInvoice">Új {{ data?.meta.document_type === 'receipt' ? 'nyugta' : 'számla' }}</button>
     </template>
   </PageHeader>
 
@@ -225,7 +226,8 @@ const total = () => items.value.reduce((s, i) => s + Math.round((i.qty || 0) * (
       <div class="card !p-4"><div class="text-xs font-semibold text-muted">Ebből lejárt</div><div class="font-display text-xl font-extrabold" :class="data.meta.receivables.overdue_count ? 'text-danger' : ''">{{ formatHuf(data.meta.receivables.overdue_huf) }}</div><div class="text-xs text-muted">{{ data.meta.receivables.overdue_count }} számla</div></div>
     </div>
 
-    <form v-if="showForm" class="card mb-6 max-w-[860px]" novalidate @submit.prevent="issue">
+    <Modal v-if="showForm" width="860px" @close="showForm = false">
+    <form novalidate @submit.prevent="issue">
       <h2 class="mb-3 mt-0 font-display text-xl font-bold">Új {{ data.meta.document_type === 'receipt' ? 'nyugta' : 'számla' }}</h2>
       <FormMessage :text="form.message.value" />
       <div class="grid gap-x-4 sm:grid-cols-2">
@@ -249,6 +251,7 @@ const total = () => items.value.reduce((s, i) => s + Math.round((i.qty || 0) * (
       </div>
       <div class="flex gap-3"><button type="submit" class="btn-primary" :disabled="form.busy.value">Kiállítás</button><button type="button" class="btn-ghost" @click="showForm = false">Mégse</button></div>
     </form>
+    </Modal>
 
     <div class="mb-5 flex flex-wrap items-end gap-3">
       <label class="text-sm font-semibold">Állapot<select v-model="payment" class="input mt-1 !w-44"><option value="">Mind</option><option value="unpaid">Fizetendő</option><option value="overdue">Lejárt</option><option value="paid">Kifizetett</option></select></label>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Modal from '@/components/Modal.vue'
 import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
@@ -71,7 +72,8 @@ function serviceNames(addon: ServiceAddon): string {
     </template>
   </PageHeader>
 
-  <form v-if="editingId !== null" class="card mb-5 max-w-[640px]" novalidate @submit.prevent="save">
+  <Modal v-if="editingId !== null" width="640px" @close="editingId = null">
+  <form novalidate @submit.prevent="save">
     <h2 class="mb-4 mt-0 font-display text-xl font-bold">{{ editingId === 'new' ? 'Új kiegészítő' : 'Kiegészítő szerkesztése' }}</h2>
     <FormMessage :text="form.message.value" />
     <FormField label="Megnevezés" for="a-name" :error="form.error('name')"><input id="a-name" v-model="form.values.name" class="input" /></FormField>
@@ -93,6 +95,7 @@ function serviceNames(addon: ServiceAddon): string {
       <button type="button" class="btn-ghost" @click="editingId = null">Mégse</button>
     </div>
   </form>
+  </Modal>
 
   <LoadingSpinner v-if="loading" />
   <p v-else-if="addons.length === 0" class="card text-muted">Még nincs kiegészítő.</p>

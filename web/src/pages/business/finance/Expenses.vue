@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Modal from '@/components/Modal.vue'
 import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
@@ -128,7 +129,8 @@ async function remove(e: Expense) {
   <FormMessage :text="message" tone="ok" />
   <FormMessage :text="error" />
 
-  <form v-if="showForm" class="card mb-6 max-w-[640px]" novalidate @submit.prevent="save">
+  <Modal v-if="showForm" width="640px" @close="showForm = false">
+  <form novalidate @submit.prevent="save">
     <h2 class="mb-3 mt-0 font-display text-xl font-bold">{{ editingId ? 'Kiadás szerkesztése' : 'Új kiadás' }}</h2>
     <FormMessage :text="form.message.value" />
     <div class="grid gap-x-4 sm:grid-cols-2">
@@ -153,6 +155,7 @@ async function remove(e: Expense) {
       <button type="button" class="btn-ghost" @click="showForm = false">Mégse</button>
     </div>
   </form>
+  </Modal>
 
   <div class="mb-5 flex flex-wrap items-end gap-3">
     <label class="text-sm font-semibold">Kategória<select v-model="category" class="input mt-1 !w-44"><option value="">Mind</option><option v-for="c in data?.categories" :key="c" :value="c">{{ c.replace('_', ' ') }}</option></select></label>

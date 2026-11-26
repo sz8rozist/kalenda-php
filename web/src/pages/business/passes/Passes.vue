@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Modal from '@/components/Modal.vue'
 import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import PageHeader from '@/components/PageHeader.vue'
@@ -135,7 +136,8 @@ const detail = (t: PassType) => (t.kind === 'pass' ? `${t.sessions_count} alkalo
   <FormMessage :text="message" tone="ok" />
   <FormMessage :text="error" />
 
-  <form v-if="showCreate" class="card mb-6 max-w-[640px]" novalidate @submit.prevent="createType">
+  <Modal v-if="showCreate" width="640px" @close="showCreate = false">
+  <form novalidate @submit.prevent="createType">
     <h2 class="mb-3 mt-0 font-display text-xl font-bold">Új konstrukció</h2>
     <FormMessage :text="create.message.value" />
     <div class="grid gap-x-4 sm:grid-cols-2">
@@ -158,6 +160,7 @@ const detail = (t: PassType) => (t.kind === 'pass' ? `${t.sessions_count} alkalo
       <button type="button" class="btn-ghost" @click="showCreate = false">Mégse</button>
     </div>
   </form>
+  </Modal>
 
   <h2 class="mb-3 mt-0 font-display text-xl font-bold">Konstrukciók</h2>
   <p v-if="types.length === 0" class="card text-muted">Még nincs konstrukció.</p>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Modal from '@/components/Modal.vue'
 import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import PageHeader from '@/components/PageHeader.vue'
@@ -115,7 +116,8 @@ async function sellProduct(p: Product) {
   <FormMessage :text="message" tone="ok" />
   <FormMessage :text="error" />
 
-  <form v-if="showForm" class="card mb-6 max-w-[720px]" novalidate @submit.prevent="save">
+  <Modal v-if="showForm" width="720px" @close="showForm = false">
+  <form novalidate @submit.prevent="save">
     <h2 class="mb-3 mt-0 font-display text-xl font-bold">{{ editingId ? 'Termék szerkesztése' : 'Új termék' }}</h2>
     <FormMessage :text="form.message.value" />
     <div class="grid gap-x-4 sm:grid-cols-2">
@@ -134,6 +136,7 @@ async function sellProduct(p: Product) {
     <label class="mb-5 flex items-center gap-2 text-sm"><input v-model="form.values.is_active" type="checkbox" class="size-[18px] accent-brand" /> Aktív</label>
     <div class="flex gap-3"><button type="submit" class="btn-primary" :disabled="form.busy.value">Mentés</button><button type="button" class="btn-ghost" @click="showForm = false">Mégse</button></div>
   </form>
+  </Modal>
 
   <div class="mb-5 flex flex-wrap items-center gap-4">
     <input v-model="search" class="input max-w-[320px]" type="search" placeholder="Keresés név vagy cikkszám szerint" aria-label="Keresés" />

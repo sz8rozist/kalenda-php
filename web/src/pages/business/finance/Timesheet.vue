@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Modal from '@/components/Modal.vue'
 import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
@@ -157,7 +158,8 @@ async function savePay() {
       <button type="button" class="btn-ghost" @click="closeMonth">Hónap lezárása</button>
     </div>
 
-    <form v-if="payFor" class="card mb-6 max-w-[640px]" novalidate @submit.prevent="savePay">
+    <Modal v-if="payFor" width="640px" @close="payFor = null">
+    <form novalidate @submit.prevent="savePay">
       <h2 class="mb-3 mt-0 font-display text-xl font-bold">Bér – {{ payFor.name }}</h2>
       <FormMessage :text="pay.message.value" />
       <div class="grid gap-x-4 sm:grid-cols-2">
@@ -169,8 +171,10 @@ async function savePay() {
       </div>
       <div class="flex gap-3"><button type="submit" class="btn-primary" :disabled="pay.busy.value">Mentés</button><button type="button" class="btn-ghost" @click="payFor = null">Mégse</button></div>
     </form>
+    </Modal>
 
-    <form v-if="showEntry" class="card mb-6 max-w-[640px]" novalidate @submit.prevent="saveEntry">
+    <Modal v-if="showEntry" width="640px" @close="showEntry = false">
+    <form novalidate @submit.prevent="saveEntry">
       <h2 class="mb-3 mt-0 font-display text-xl font-bold">{{ entryId ? 'Műszak szerkesztése' : 'Új műszak' }}</h2>
       <FormMessage :text="entry.message.value" />
       <div class="grid gap-x-4 sm:grid-cols-2">
@@ -182,6 +186,7 @@ async function savePay() {
       <FormField label="Megjegyzés" for="en" :error="entry.error('note')"><input id="en" v-model="entry.values.note" class="input" /></FormField>
       <div class="flex gap-3"><button type="submit" class="btn-primary" :disabled="entry.busy.value">Mentés</button><button type="button" class="btn-ghost" @click="showEntry = false">Mégse</button></div>
     </form>
+    </Modal>
 
     <h2 class="mb-3 mt-0 font-display text-xl font-bold">Műszakok</h2>
     <p v-if="data.entries.content.length === 0" class="card text-muted">Ebben a hónapban nincs műszak.</p>
