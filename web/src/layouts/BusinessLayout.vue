@@ -2,7 +2,7 @@
 import BrandLogo from '@/components/BrandLogo.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useBusinessStore } from '@/stores/business'
-import { LogOut, UserRound } from 'lucide-vue-next'
+import { LifeBuoy, LogOut, UserRound } from 'lucide-vue-next'
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { BUSINESS_NAV } from './nav'
@@ -71,6 +71,13 @@ async function logout() {
           active-class="!bg-white !font-bold !text-brand"
         >
           <UserRound :size="18" /> Fiókbeállítások
+        </RouterLink>
+        <RouterLink
+          :to="`${base}/feedback`"
+          class="flex items-center gap-2.5 rounded-[10px] px-2.5 py-[9px] text-sm font-medium no-underline"
+          active-class="!bg-white !font-bold !text-brand"
+        >
+          <LifeBuoy :size="18" /> Hibabejelentés
         </RouterLink>
         <button type="button" class="flex w-full cursor-pointer items-center gap-2.5 rounded-[10px] border-0 bg-transparent px-2.5 py-[9px] text-left text-sm font-medium text-brand-soft" @click="logout">
           <LogOut :size="18" /> Kilépés

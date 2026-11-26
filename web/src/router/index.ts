@@ -12,6 +12,8 @@ declare module 'vue-router' {
     auth?: boolean
     /** Csak alkalmazotti fiókkal (munkatársi portál). */
     staffOnly?: boolean
+    /** Csak platform-adminnak. */
+    adminOnly?: boolean
   }
 }
 
@@ -63,6 +65,7 @@ export const router = createRouter({
         { path: '', redirect: { name: 'dashboard' } },
         { path: 'dashboard', name: 'dashboard', component: () => import('@/pages/business/Dashboard.vue'), meta: { title: 'Irányítópult' } },
         { path: 'profile', name: 'profile', component: () => import('@/pages/business/Profile.vue'), meta: { title: 'Fiókbeállítások' } },
+        { path: 'feedback', component: () => import('@/components/FeedbackPanel.vue'), meta: { title: 'Hiba- és igénybejelentés' } },
         {
           path: 'settings',
           component: () => import('@/pages/business/settings/Settings.vue'),
@@ -128,10 +131,22 @@ export const router = createRouter({
         { path: 'leave-requests', component: () => import('@/pages/staff/LeaveRequests.vue'), meta: { title: 'Szabadság' } },
         { path: 'timesheet', component: () => import('@/pages/staff/Timesheet.vue'), meta: { title: 'Munkaidőm' } },
         { path: 'profile', component: () => import('@/pages/staff/Profile.vue'), meta: { title: 'Profilom' } },
+        { path: 'feedback', component: () => import('@/components/FeedbackPanel.vue'), meta: { title: 'Hiba- és igénybejelentés' } },
       ],
     },
-    // Admin – a 6. fázis későbbi részében
-    { path: '/admin', component: () => import('@/pages/Placeholder.vue'), meta: { auth: true, title: 'Admin' } },
+    // Platform-admin (is_admin)
+    {
+      path: '/admin',
+      component: () => import('@/layouts/AdminLayout.vue'),
+      meta: { auth: true, adminOnly: true },
+      children: [
+        { path: '', component: () => import('@/pages/admin/Dashboard.vue'), meta: { title: 'Platform áttekintés' } },
+        { path: 'businesses', component: () => import('@/pages/admin/Businesses.vue'), meta: { title: 'Vállalkozások' } },
+        { path: 'appointments', component: () => import('@/pages/admin/Appointments.vue'), meta: { title: 'Foglalások' } },
+        { path: 'feedback', component: () => import('@/pages/admin/FeedbackReports.vue'), meta: { title: 'Bejelentések' } },
+        { path: 'profile', component: () => import('@/pages/business/Profile.vue'), meta: { title: 'Fiókbeállítások' } },
+      ],
+    },
     { path: '/:pathMatch(.*)*', component: () => import('@/pages/NotFound.vue'), meta: { title: 'Nem található' } },
   ],
 })
@@ -147,6 +162,8 @@ router.beforeEach(async (to) => {
   if (to.matched.some((r) => r.meta.guest) && auth.user) {
     return auth.homePath
   }
+
+  if (auth.user && to.matched.some((r) => r.meta.adminOnly) && !auth.user.roles.admin) return auth.homePath
 
   // A munkatársi portál csak az alkalmazotti fiókoknak való; a portál közös állapotát (profil, csomag) itt töltjük be.
   if (auth.user && to.matched.some((r) => r.meta.staffOnly)) {

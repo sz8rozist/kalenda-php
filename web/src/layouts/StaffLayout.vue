@@ -2,7 +2,7 @@
 import BrandLogo from '@/components/BrandLogo.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useStaffPortalStore } from '@/stores/staffPortal'
-import { CalendarDays, Home, LogOut, Sun, Timer, UserRound } from 'lucide-vue-next'
+import { CalendarDays, Home, LifeBuoy, LogOut, Sun, Timer, UserRound } from 'lucide-vue-next'
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 
@@ -17,6 +17,7 @@ const items = computed(() => [
   { label: 'Szabadság', path: '/staff/leave-requests', icon: Sun },
   ...(timesheet.value ? [{ label: 'Munkaidőm', path: '/staff/timesheet', icon: Timer }] : []),
   { label: 'Profilom', path: '/staff/profile', icon: UserRound },
+  { label: 'Hibabejelentés', path: '/staff/feedback', icon: LifeBuoy },
 ])
 
 async function logout() {

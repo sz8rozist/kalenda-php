@@ -6,8 +6,10 @@ namespace App\Controller;
 
 use App\Auth\AccountService;
 use App\Dto\Request\DeleteAccountRequest;
+use App\Dto\Request\FeedbackCreateRequest;
 use App\Dto\Request\UpdatePasswordRequest;
 use App\Dto\Request\UpdateProfileRequest;
+use App\Feedback\FeedbackService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -19,8 +21,21 @@ use Symfony\Component\Routing\Attribute\Route;
 #[Route('/api/v1/me')]
 final class MeController extends AbstractController
 {
-    public function __construct(private readonly AccountService $account)
+    public function __construct(private readonly AccountService $account, private readonly FeedbackService $reports)
     {
+    }
+
+    /** Hiba- és igénybejelentések: a saját bejelentéseim és a rájuk adott válaszok. */
+    #[Route('/feedback', methods: ['GET'])]
+    public function reports(): JsonResponse
+    {
+        return new JsonResponse($this->reports->list());
+    }
+
+    #[Route('/feedback', methods: ['POST'])]
+    public function report(#[MapRequestPayload] FeedbackCreateRequest $dto): JsonResponse
+    {
+        return new JsonResponse($this->reports->create($dto), 201);
     }
 
     #[Route('', methods: ['GET'])]
