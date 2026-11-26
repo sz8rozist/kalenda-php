@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Timesheet;
 
 use App\Business\BusinessAccess;
+use App\Business\BusinessNotifications;
 use App\Dto\Request\StaffPayRequest;
 use App\Dto\Request\TimeEntrySaveRequest;
 use App\Http\ApiDates;
@@ -30,6 +31,7 @@ final class TimesheetService
         private readonly CurrentUser $currentUser,
         private readonly Connection $db,
         private readonly ClockInterface $clock,
+        private readonly BusinessNotifications $notifications,
     ) {
     }
 
@@ -242,6 +244,24 @@ final class TimesheetService
         $this->repo->deleteClosure($businessId, $start);
 
         return ['month' => substr($start, 0, 7)];
+    }
+
+    /** Az elfelejtett (14 órája nyitott) műszakokról értesítő a vállalkozónak, műszakonként egyszer (az ütemező hívja). */
+    public function notifyStaleOpenShifts(): int
+    {
+        $stale = $this->repo->staleUnnotified($this->clock->now()->modify('-' . self::STALE_AFTER_HOURS . ' hours')->format('Y-m-d H:i:s'));
+        foreach ($stale as $entry) {
+            $staff = $this->repo->findStaff((int) $entry['business_id'], (int) $entry['staff_id']);
+            $this->notifications->notify(
+                (int) $entry['business_id'],
+                'timesheet_open_shift',
+                ($staff['name'] ?? '') . ' ' . (new \DateTimeImmutable($entry['clock_in_at']))->format('m. d. H:i') . ' óta be van csekkolva – lehet, hogy elfelejtett kicsekkolni.',
+                '/business/' . $entry['business_id'] . '/timesheet?month=' . substr((string) $entry['clock_in_at'], 0, 7),
+            );
+            $this->repo->updateEntry((int) $entry['id'], ['stale_notified_at' => $this->stamp()], $this->stamp());
+        }
+
+        return count($stale);
     }
 
     /** A hónap becsült bérköltsége (riportokhoz); null, ha nincs adat. */

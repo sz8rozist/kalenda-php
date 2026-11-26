@@ -1,0 +1,29 @@
+{% extends 'emails/_appointment_base.html.twig' %}
+{% block title %}{{ kind == 'group' ? 'Alkalom emlékeztető' : (kind == 'rental' ? 'Bérlés emlékeztető' : 'Foglalás emlékeztető') }}{% endblock %}
+{% block content %}
+    <div class="header" style="background:#f59e0b;">
+        <h1>🔔 Emlékeztető</h1>
+        <p>Holnap van {{ kind == 'group' ? 'az alkalmad' : (kind == 'rental' ? 'a bérlésed' : 'a foglalásod') }}!</p>
+    </div>
+    <div class="body">
+        <p>Szia <strong>{{ customerName }}</strong>! Ne felejtsd el, hogy holnap {{ kind == 'group' ? 'csoportos alkalmad' : (kind == 'rental' ? 'pálya- / terembérlésed' : 'foglalásod') }} van.</p>
+        <div class="info-box">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                {% if kind == 'rental' %}
+                    <tr class="info-row"><td class="label">Pálya / terem</td><td class="value">{{ staffName }}</td></tr>
+                    <tr class="info-row"><td class="label">Bérlés</td><td class="value">{{ serviceName }}</td></tr>
+                    <tr class="info-row"><td class="label">Nap és kezdés</td><td class="value">{{ startsAtDay }}</td></tr>
+                    <tr class="info-row"><td class="label">Idősáv</td><td class="value">{{ timeRange }}</td></tr>
+                {% else %}
+                    <tr class="info-row"><td class="label">{{ kind == 'group' ? 'Alkalom' : 'Szolgáltatás' }}</td><td class="value">{{ serviceName }}</td></tr>
+                    <tr class="info-row"><td class="label">{{ kind == 'group' ? 'Oktató' : 'Alkalmazott' }}</td><td class="value">{{ staffName }}</td></tr>
+                    <tr class="info-row"><td class="label">Időpont</td><td class="value">{{ startsAtDay }}</td></tr>
+                {% endif %}
+                <tr class="info-row"><td class="label">Helyszín</td><td class="value">{{ businessAddress }}</td></tr>
+            </table>
+        </div>
+        <a href="{{ links.manageUrl }}" class="manage-btn">{{ kind == 'single' ? 'Foglalás kezelése →' : 'Megtekintés →' }}</a>
+        <a href="{{ links.cancelUrl }}" class="cancel-link">Mégsem tudok menni – lemondás</a>
+    </div>
+{% endblock %}
+{% block footer %}<p>{{ businessName }} • {{ businessAddress }}</p>{% endblock %}

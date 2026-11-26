@@ -42,6 +42,26 @@ services:
       db:
         condition: service_healthy
 
+  # Ütemezett feladatok (emlékeztetők, értékelés-kérések, lejáró ajánlatok, ismétlődő kiadások…)
+  scheduler:
+    build:
+      context: ./api
+      dockerfile: Dockerfile.dev
+    working_dir: /app
+    command: ["php", "bin/console", "messenger:consume", "scheduler_default", "-vv"]
+    volumes:
+      - ./api:/app
+      - api_vendor:/app/vendor
+      - api_var:/app/var
+    environment:
+      APP_ENV: dev
+      DATABASE_URL: "mysql://kalenda:secret@db:3306/kalenda?serverVersion=10.11.2-MariaDB&charset=utf8mb4"
+      MAILER_DSN: "smtp://mailpit:1025"
+    depends_on:
+      db:
+        condition: service_healthy
+    profiles: ["scheduler"]
+
 volumes:
   dbdata:
   api_vendor:

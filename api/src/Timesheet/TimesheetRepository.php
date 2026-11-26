@@ -207,6 +207,12 @@ final class TimesheetRepository
         $this->db->delete('timesheet_closures', ['business_id' => $businessId, 'month' => $month]);
     }
 
+    /** A 14 órája nyitva maradt műszakok, amelyekről még nem ment értesítő. @return list<array<string, mixed>> */
+    public function staleUnnotified(string $threshold): array
+    {
+        return $this->db->fetchAllAssociative('SELECT * FROM time_entries WHERE clock_out_at IS NULL AND clock_in_at < ? AND stale_notified_at IS NULL', [$threshold]);
+    }
+
     public function lockBusiness(int $businessId): void
     {
         $this->db->fetchOne('SELECT id FROM businesses WHERE id = ? FOR UPDATE', [$businessId]);

@@ -296,4 +296,25 @@ final class AppointmentMails
             return false;
         }
     }
+
+    /**
+     * Emlékeztető az ügyfélnek a foglalás előtti napon (az ütemező hívja). Igaz, ha a levél kiment; a hibát naplózzuk.
+     *
+     * @param array<string, mixed> $appointment
+     */
+    public function sendReminder(array $appointment): bool
+    {
+        $ctx = $this->loader->load($appointment);
+        if (!self::hasEmail($ctx['customer'])) {
+            return false;
+        }
+        $subject = self::pick(
+            $ctx,
+            'Emlékeztető – holnap van a foglalásod',
+            'Emlékeztető – holnap van az alkalmad: ' . ($ctx['service']['name'] ?? ''),
+            'Emlékeztető – holnap van a pálya- / terembérlésed',
+        );
+
+        return $this->send('appointment-reminder', $ctx, (string) $ctx['customer']['email'], $subject, $this->variables($ctx), false);
+    }
 }
