@@ -58,3 +58,17 @@ export interface CustomerAppointment {
 }
 
 export const LOYALTY_REASON: Record<string, string> = { earn: 'Pontszerzés', redeem: 'Beváltás', adjust: 'Kézi módosítás' }
+
+export interface LoyaltySettings {
+  loyalty_enabled: boolean
+  loyalty_points_per_1000_huf: number
+  loyalty_reward_points: number
+  loyalty_reward_value_huf: number
+}
+
+export interface LoyaltyOverview {
+  settings: LoyaltySettings
+  leaderboard: { customer_id: number; name: string; email: string | null; balance: number; earned: number }[]
+  recent: { id: number; customer_id: number; points: number; reason: string; note: string | null; created_at: string | null; customer: { id: number; name: string } | null }[]
+  stats: { outstanding_points: number; members: number; redeemed_this_month: number }
+}

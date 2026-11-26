@@ -84,6 +84,7 @@ export const router = createRouter({
         { path: 'resources', component: () => import('@/pages/business/resources/ResourceList.vue'), meta: { title: 'Pályák és termek' } },
         { path: 'resources/create', component: () => import('@/pages/business/resources/ResourceForm.vue'), meta: { title: 'Új pálya / terem' } },
         { path: 'resources/:staffId/edit', component: () => import('@/pages/business/resources/ResourceForm.vue'), meta: { title: 'Pálya / terem szerkesztése' } },
+        { path: 'loyalty', component: () => import('@/pages/business/Loyalty.vue'), meta: { title: 'Hűségprogram' } },
         { path: 'customers', component: () => import('@/pages/business/customers/CustomerList.vue'), meta: { title: 'Ügyfelek' } },
         { path: 'customers/:customerId', component: () => import('@/pages/business/customers/CustomerShow.vue'), meta: { title: 'Ügyfél' } },
         { path: 'staff', component: () => import('@/pages/business/staff/StaffList.vue'), meta: { title: 'Munkatársak' } },

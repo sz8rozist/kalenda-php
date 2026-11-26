@@ -20,6 +20,8 @@ const detail = ref<CustomerDetail | null>(null)
 const appointments = ref<CustomerAppointment[]>([])
 const page = ref<PageInfo>({ size: 20, number: 0, totalElements: 0, totalPages: 0 })
 const saved = ref(false)
+const loyaltyMessage = ref('')
+const adjust = useForm({ points: null as number | null, note: '' })
 const form = useForm({
   internal_note: '',
   deposit_exempt: false,
@@ -50,6 +52,35 @@ async function loadAppointments(n: number) {
   const res = await api<{ appointments: { content: CustomerAppointment[]; page: PageInfo } }>(`${path}/appointments?page=${n}`)
   appointments.value = res.appointments.content
   page.value = res.appointments.page
+}
+
+async function reload() {
+  apply(await api<CustomerDetail>(path))
+}
+
+async function redeem() {
+  if (!detail.value?.loyalty || !window.confirm(`Beváltod a jutalmat (${detail.value.loyalty.reward_points} pont)? Ne felejtsd el a ${formatHuf(detail.value.loyalty.reward_value_huf)} kedvezményt megadni.`)) return
+  loyaltyMessage.value = ''
+  try {
+    const r = await api<{ discount_huf: number; balance: number }>(`${path}/loyalty/redeem`, { method: 'POST' })
+    loyaltyMessage.value = `Beváltva – adj ${formatHuf(r.discount_huf)} kedvezményt. Új egyenleg: ${r.balance} pont.`
+    await reload()
+  } catch (e) {
+    adjust.message.value = e instanceof Error ? e.message : 'Hiba történt.'
+  }
+}
+
+async function adjustPoints() {
+  loyaltyMessage.value = ''
+  const ok = await adjust.submit(async () => {
+    await api(`${path}/loyalty/adjust`, { method: 'POST', json: { points: adjust.values.points, note: adjust.values.note } })
+  })
+  if (ok) {
+    adjust.values.points = null
+    adjust.values.note = ''
+    loyaltyMessage.value = 'A pontok módosítva.'
+    await reload()
+  }
 }
 
 onMounted(async () => {
@@ -151,6 +182,9 @@ async function save() {
           <p class="mb-3 mt-0 text-sm text-muted">
             Egyenleg: <b class="text-ink">{{ detail.loyalty.balance }} pont</b> · {{ detail.loyalty.reward_points }} pont = {{ formatHuf(detail.loyalty.reward_value_huf) }} kedvezmény
           </p>
+          <FormMessage :text="loyaltyMessage" tone="ok" />
+          <FormMessage :text="adjust.message.value || adjust.error('loyalty')" />
+          <button type="button" class="btn-primary mb-4" :disabled="detail.loyalty.balance < detail.loyalty.reward_points" @click="redeem">Jutalom beváltása</button>
           <p v-if="detail.loyalty.transactions.length === 0" class="text-sm text-muted">Még nincs pontmozgás.</p>
           <ul v-else class="m-0 list-none p-0 text-sm">
             <li v-for="t in detail.loyalty.transactions" :key="t.id" class="flex justify-between border-b border-line-soft py-2 last:border-0">
@@ -158,6 +192,11 @@ async function save() {
               <b :class="t.points < 0 ? 'text-danger' : 'text-ok'">{{ t.points > 0 ? '+' : '' }}{{ t.points }}</b>
             </li>
           </ul>
+          <form class="mt-4 grid gap-3 border-t border-line-soft pt-4 sm:grid-cols-[110px_1fr_auto]" novalidate @submit.prevent="adjustPoints">
+            <FormField class="!mb-0" label="Pont (+/−)" for="adjp" :error="adjust.error('points')"><input id="adjp" v-model.number="adjust.values.points" class="input" type="number" /></FormField>
+            <FormField class="!mb-0" label="Indok" for="adjn" :error="adjust.error('note')"><input id="adjn" v-model="adjust.values.note" class="input" /></FormField>
+            <button type="submit" class="btn-ghost self-end" :disabled="adjust.busy.value">Módosítás</button>
+          </form>
         </section>
       </div>
     </div>
