@@ -135,6 +135,12 @@ final class TimesheetRepository
         ];
     }
 
+    /** @return list<array<string, mixed>> */
+    public function entriesOfStaff(int $staffId, string $from, string $to): array
+    {
+        return $this->db->fetchAllAssociative('SELECT * FROM time_entries WHERE staff_id = ? AND clock_in_at >= ? AND clock_in_at < ? ORDER BY clock_in_at DESC, id DESC', [$staffId, $from, $to]);
+    }
+
     /** @return array<int, list<array<string, mixed>>> */
     public function entriesInRange(int $businessId, string $from, string $to): array
     {

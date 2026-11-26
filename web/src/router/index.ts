@@ -1,5 +1,6 @@
 import { useAuthStore } from '@/stores/auth'
 import { useBusinessStore } from '@/stores/business'
+import { useStaffPortalStore } from '@/stores/staffPortal'
 import { createRouter, createWebHistory } from 'vue-router'
 
 declare module 'vue-router' {
@@ -9,6 +10,8 @@ declare module 'vue-router' {
     guest?: boolean
     /** Bejelentkezés kell. */
     auth?: boolean
+    /** Csak alkalmazotti fiókkal (munkatársi portál). */
+    staffOnly?: boolean
   }
 }
 
@@ -114,8 +117,20 @@ export const router = createRouter({
         { path: 'staff/:staffId/services', component: () => import('@/pages/business/staff/StaffServices.vue'), meta: { title: 'Szolgáltatások' } },
       ],
     },
-    // Munkatársi portál és admin – a 6. fázisban
-    { path: '/staff', component: () => import('@/pages/Placeholder.vue'), meta: { auth: true, title: 'Munkatársi portál' } },
+    // Munkatársi portál: az alkalmazotti fiók csak a saját foglalásait, szabadságait és munkaidejét látja.
+    {
+      path: '/staff',
+      component: () => import('@/layouts/StaffLayout.vue'),
+      meta: { auth: true, staffOnly: true },
+      children: [
+        { path: '', component: () => import('@/pages/staff/Dashboard.vue'), meta: { title: 'Munkatársi portál' } },
+        { path: 'calendar', component: () => import('@/pages/staff/Calendar.vue'), meta: { title: 'Naptáram' } },
+        { path: 'leave-requests', component: () => import('@/pages/staff/LeaveRequests.vue'), meta: { title: 'Szabadság' } },
+        { path: 'timesheet', component: () => import('@/pages/staff/Timesheet.vue'), meta: { title: 'Munkaidőm' } },
+        { path: 'profile', component: () => import('@/pages/staff/Profile.vue'), meta: { title: 'Profilom' } },
+      ],
+    },
+    // Admin – a 6. fázis későbbi részében
     { path: '/admin', component: () => import('@/pages/Placeholder.vue'), meta: { auth: true, title: 'Admin' } },
     { path: '/:pathMatch(.*)*', component: () => import('@/pages/NotFound.vue'), meta: { title: 'Nem található' } },
   ],
@@ -131,6 +146,16 @@ router.beforeEach(async (to) => {
   }
   if (to.matched.some((r) => r.meta.guest) && auth.user) {
     return auth.homePath
+  }
+
+  // A munkatársi portál csak az alkalmazotti fiókoknak való; a portál közös állapotát (profil, csomag) itt töltjük be.
+  if (auth.user && to.matched.some((r) => r.meta.staffOnly)) {
+    if (!auth.user.roles.staff) return auth.homePath
+    try {
+      await useStaffPortalStore().load()
+    } catch {
+      return auth.homePath
+    }
   }
 
   // Egy vállalkozó csak a saját vállalkozását látja (az admin bármelyiket).

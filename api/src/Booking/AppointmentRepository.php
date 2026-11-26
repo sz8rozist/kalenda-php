@@ -73,6 +73,29 @@ final class AppointmentRepository
         );
     }
 
+    /** A munkatárs élő (függő / megerősített) foglalásai a megadott időponttól, időrendben. @return list<array<string, mixed>> */
+    public function liveFromForStaff(int $staffId, string $from, int $limit): array
+    {
+        return $this->db->fetchAllAssociative(
+            "SELECT * FROM appointments WHERE staff_id = ? AND status IN ('pending', 'confirmed') AND starts_at >= ? ORDER BY starts_at LIMIT {$limit}",
+            [$staffId, $from],
+        );
+    }
+
+    public function countLiveForStaff(int $staffId, string $from, string $toExclusive): int
+    {
+        return (int) $this->db->fetchOne(
+            "SELECT COUNT(*) FROM appointments WHERE staff_id = ? AND status IN ('pending', 'confirmed') AND starts_at >= ? AND starts_at < ?",
+            [$staffId, $from, $toExclusive],
+        );
+    }
+
+    /** A munkatárs összes foglalása az időtartományban (portál-naptár). @return list<array<string, mixed>> */
+    public function inRangeForStaff(int $staffId, string $from, string $to): array
+    {
+        return $this->db->fetchAllAssociative('SELECT * FROM appointments WHERE staff_id = ? AND starts_at >= ? AND starts_at <= ? ORDER BY starts_at', [$staffId, $from, $to]);
+    }
+
     /** @param array<string, mixed> $values */
     public function insert(int $businessId, array $values, string $stamp): int
     {

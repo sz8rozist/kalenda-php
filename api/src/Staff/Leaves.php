@@ -161,6 +161,48 @@ final class Leaves
         return $this->requestItem($this->findRequest($businessId, $id));
     }
 
+    // ─── Munkatársi műveletek (portál) ───────────────────────
+
+    /** A munkatárs saját igénylései (legutóbbi 50, kezdő nap szerint csökkenően). @return list<array<string, mixed>> */
+    public function requestsOfStaff(int $staffId): array
+    {
+        return array_map(
+            $this->requestItem(...),
+            $this->db->fetchAllAssociative('SELECT * FROM leave_requests WHERE staff_id = ? ORDER BY date_from DESC LIMIT 50', [$staffId]),
+        );
+    }
+
+    /** @param array<string, mixed> $staff @return array<string, mixed> */
+    public function requestAsStaff(array $staff, string $from, string $to, ?string $reason): array
+    {
+        if ($from < $this->clock->now()->format('Y-m-d')) {
+            throw ApiException::field('date_from', 'A kezdő dátum nem lehet múltbeli.');
+        }
+        if ($to < $from) {
+            throw ApiException::field('date_to', 'A záró dátum nem lehet korábbi a kezdő dátumnál.');
+        }
+        $stamp = $this->stamp();
+        $this->db->insert('leave_requests', [
+            'business_id' => $staff['business_id'], 'staff_id' => $staff['id'], 'date_from' => $from, 'date_to' => $to,
+            'reason' => $reason === '' ? null : $reason, 'status' => 'pending', 'created_at' => $stamp, 'updated_at' => $stamp,
+        ]);
+
+        return $this->requestItem($this->findRequest((int) $staff['business_id'], (int) $this->db->lastInsertId()));
+    }
+
+    /** Csak a saját, még függő igénylés vonható vissza. @param array<string, mixed> $staff @return array<string, mixed> */
+    public function cancelRequestOf(array $staff, int $id): array
+    {
+        $request = $this->db->fetchAssociative('SELECT * FROM leave_requests WHERE id = ?', [$id]);
+        if ($request === false || (int) $request['staff_id'] !== (int) $staff['id']) {
+            throw new ApiException(404, '');
+        }
+        $this->ensurePending($request);
+        $this->db->update('leave_requests', ['status' => 'cancelled', 'updated_at' => $this->stamp()], ['id' => $id]);
+
+        return $this->requestItem($this->findRequest((int) $staff['business_id'], $id));
+    }
+
     // ─── Közös ───────────────────────────────────────────────
 
     /**

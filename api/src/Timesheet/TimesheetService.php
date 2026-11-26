@@ -60,6 +60,78 @@ final class TimesheetService
     public function clockIn(int $businessId, int $staffId): array
     {
         $this->authorize($businessId);
+
+        return $this->doClockIn($businessId, $staffId);
+    }
+
+    /** @return array<string, mixed> */
+    public function clockOut(int $businessId, int $staffId, ?int $breakMinutes): array
+    {
+        $this->authorize($businessId);
+
+        return $this->doClockOut($businessId, $staffId, $breakMinutes);
+    }
+
+    /** A munkatárs SAJÁT be-/kicsekkolása a portálról (a hívó már azonosította a munkatársat; a csomag-funkciót itt ellenőrizzük). @return array<string, mixed> */
+    public function clockInSelf(int $businessId, int $staffId): array
+    {
+        $this->plans->requireFeature($businessId, 'timesheet');
+
+        return $this->doClockIn($businessId, $staffId);
+    }
+
+    /** @return array<string, mixed> */
+    public function clockOutSelf(int $businessId, int $staffId, ?int $breakMinutes): array
+    {
+        $this->plans->requireFeature($businessId, 'timesheet');
+
+        return $this->doClockOut($businessId, $staffId, $breakMinutes);
+    }
+
+    /** A be-/kicsekkoló kártya állapota a portálon; null = a modul nem elérhető a csomagban. @return array{open_since: ?string, is_stale: bool}|null */
+    public function clockState(int $businessId, int $staffId): ?array
+    {
+        if (!$this->plans->hasFeature($businessId, 'timesheet')) {
+            return null;
+        }
+        $open = $this->repo->openEntry($staffId);
+
+        return ['open_since' => $open === null ? null : ApiDates::local(new \DateTimeImmutable($open['clock_in_at'])), 'is_stale' => $open !== null && $this->isStale($open)];
+    }
+
+    /**
+     * A munkatárs saját havi összesítője (portál "Munkaidőm").
+     *
+     * @return array<string, mixed>
+     */
+    public function selfSummary(int $businessId, int $staffId, ?string $month): array
+    {
+        $this->plans->requireFeature($businessId, 'timesheet');
+        $start = $this->monthStart($month);
+        $row = null;
+        foreach ($this->monthlySummary($businessId, $start)['rows'] as $r) {
+            if ((int) $r['staff_id'] === $staffId) {
+                $row = $r;
+                break;
+            }
+        }
+        $entries = array_map(static fn (array $e) => [
+            'id' => (int) $e['id'], 'clock_in_at' => ApiDates::local(new \DateTimeImmutable($e['clock_in_at'])),
+            'clock_out_at' => $e['clock_out_at'] === null ? null : ApiDates::local(new \DateTimeImmutable($e['clock_out_at'])),
+            'break_minutes' => (int) $e['break_minutes'], 'worked_minutes' => self::workedMinutes($e), 'note' => $e['note'],
+        ], $this->repo->entriesOfStaff($staffId, $start . ' 00:00:00', $this->addMonth($start) . ' 00:00:00'));
+
+        return [
+            'month' => substr($start, 0, 7), 'entries' => $entries,
+            'planned_minutes' => (int) ($row['planned_minutes'] ?? 0), 'clocked_minutes' => (int) ($row['clocked_minutes'] ?? 0),
+            'appointment_minutes' => (int) ($row['appointment_minutes'] ?? 0),
+            'time_clock' => $this->clockState($businessId, $staffId),
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private function doClockIn(int $businessId, int $staffId): array
+    {
         $staff = $this->staff($businessId, $staffId);
         if ($this->repo->openEntry($staffId) !== null) {
             throw ApiException::field('clock', $staff['name'] . ' már be van csekkolva.');
@@ -74,9 +146,8 @@ final class TimesheetService
     }
 
     /** @return array<string, mixed> */
-    public function clockOut(int $businessId, int $staffId, ?int $breakMinutes): array
+    private function doClockOut(int $businessId, int $staffId, ?int $breakMinutes): array
     {
-        $this->authorize($businessId);
         $staff = $this->staff($businessId, $staffId);
         $entry = $this->repo->openEntry($staffId) ?? throw ApiException::field('clock', $staff['name'] . ' jelenleg nincs becsekkolva.');
         $this->ensureMonthOpen($businessId, substr($entry['clock_in_at'], 0, 10), 'clock');
