@@ -3,6 +3,7 @@ import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import PassCodeField from '@/components/PassCodeField.vue'
 import GroupBooking from '@/components/GroupBooking.vue'
+import PassPurchase from '@/components/PassPurchase.vue'
 import RentalBooking from '@/components/RentalBooking.vue'
 import WaitlistForm from '@/components/WaitlistForm.vue'
 import { useForm } from '@/composables/useForm'
@@ -37,10 +38,11 @@ const marketing = ref(false)
 const form = useForm({ customer_name: '', customer_email: '', customer_phone: '', notes: '' })
 
 // Foglalási módok: egyéni időpont (alap), csoportos alkalmak, pálya- / teremfoglalás.
-const mode = ref<'single' | 'group' | 'rental'>('single')
+const mode = ref<'single' | 'group' | 'rental' | 'passes'>('single')
 const modeTabs = computed(() =>
   [
     { mode: 'single' as const, label: 'Időpontfoglalás', on: true },
+    { mode: 'passes' as const, label: 'Bérletek és utalványok', on: !!business.value?.has_passes },
     { mode: 'group' as const, label: 'Csoportos alkalmak', on: !!business.value?.has_group_sessions },
     { mode: 'rental' as const, label: 'Pálya / terem', on: !!business.value?.has_rentals },
   ].filter((t) => t.on),
@@ -153,7 +155,7 @@ async function submit() {
 
     <p v-if="business.extra_info" class="card mb-6 whitespace-pre-line !p-4 text-sm text-ink-2">{{ business.extra_info }}</p>
 
-    <nav v-if="business.has_group_sessions || business.has_rentals" class="mb-6 flex gap-1 border-b border-line-soft" aria-label="Foglalás típusa">
+    <nav v-if="modeTabs.length > 1" class="mb-6 flex gap-1 border-b border-line-soft" aria-label="Foglalás típusa">
       <button
         v-for="tab in modeTabs"
         :key="tab.mode"
@@ -168,6 +170,7 @@ async function submit() {
 
     <GroupBooking v-if="mode === 'group'" :slug="slug" />
     <RentalBooking v-else-if="mode === 'rental'" :slug="slug" />
+    <PassPurchase v-else-if="mode === 'passes'" :slug="slug" :pass-types="business.pass_types" />
 
     <template v-else>
     <ol class="mb-6 flex list-none items-center gap-3 p-0 text-sm font-semibold">

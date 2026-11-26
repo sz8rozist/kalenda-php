@@ -11,6 +11,7 @@ use App\Booking\Availability;
 use App\Business\Deposits;
 use App\Customers\CustomerProfiles;
 use App\Passes\PassRedemption;
+use App\Payments\StripePayments;
 use App\Dto\Request\PublicBookRequest;
 use App\Dto\Request\PublicGroupBookRequest;
 use App\GroupSessions\GroupSessionRepository;
@@ -43,6 +44,7 @@ final class PublicBookingService
         private readonly GroupSessionRepository $groupSessions,
         private readonly CustomerProfiles $customerProfiles,
         private readonly PassRedemption $passes,
+        private readonly StripePayments $stripePayments,
     ) {
     }
 
@@ -59,7 +61,7 @@ final class PublicBookingService
     }
 
     /**
-     * @return array{appointment: array<string, mixed>, checkout_url: null, payment_notice: null}
+     * @return array{appointment: array<string, mixed>, checkout_url: ?string, payment_notice: ?string}
      */
     public function book(Business $business, PublicBookRequest $request): array
     {
@@ -88,19 +90,16 @@ final class PublicBookingService
         $addonsMinutes = (int) array_sum(array_column($addons, 'duration_minutes'));
         $totalPrice = Rentals::price($service, $rentalMinutes) + $addonsPrice;
 
-        // A bérlettel / utalvánnyal fedezett foglalás nem kér online fizetést.
-        if ($passCode === null && $this->deposits->amountFor($business, $service, $totalPrice) > 0) {
-            throw new ApiException(503, 'Az online előleg-fizetés jelenleg nem érhető el. Kérjük, próbáld később, vagy keresd a vállalkozást.');
-        }
-
         $stamp = $this->clock->now()->format('Y-m-d H:i:s');
         $date = new \DateTimeImmutable((string) $request->date?->format('Y-m-d'));
         $time = (string) $request->time;
 
-        $created = $this->db->transactional(function () use ($businessId, $request, $service, $staff, $addons, $addonsPrice, $addonsMinutes, $rentalExtra, $totalPrice, $stamp, $date, $time, $passCode): array {
+        $result = $this->db->transactional(function () use ($business, $businessId, $request, $service, $staff, $addons, $addonsPrice, $addonsMinutes, $rentalExtra, $totalPrice, $stamp, $date, $time, $passCode): array {
             $customer = $this->appointments->firstOrCreateCustomer((string) $request->customerEmail, (string) $request->customerName, $request->customerPhone, $stamp);
             $this->recordMarketingConsent($businessId, (int) $customer['id'], $request->marketingConsent);
             $pass = $this->lockPass($businessId, $passCode, $service);
+            // A bérlettel / utalvánnyal fedezett foglalás nem kér online fizetést; egyébként az előleg (a no-show múlt is számít).
+            $deposit = $pass !== null ? 0 : $this->depositFor($business, $service, (int) $customer['id'], $totalPrice);
 
             // A munkatárs sorának zárolása: két egyidejű foglalás ne kaphassa meg ugyanazt az idősávot (ellenőrzés és mentés között).
             $this->appointments->lockStaff((int) $staff['id']);
@@ -120,7 +119,8 @@ final class PublicBookingService
                 'notes' => $request->notes,
                 'total_price_huf' => max(0, $totalPrice),
                 'addons_price_huf' => $addonsPrice,
-                'payment_status' => 'not_required',
+                'payment_status' => $deposit > 0 ? 'pending' : 'not_required',
+                'payment_amount_huf' => $deposit > 0 ? $deposit : null,
                 'customer_pass_id' => $pass['pass']['id'] ?? null,
             ], $stamp);
 
@@ -143,20 +143,25 @@ final class PublicBookingService
                 [$stamp, $businessId, $service['id'], $customer['email']],
             );
 
-            return $this->appointments->findById($id) ?? [];
+            [$checkoutUrl, $notice] = $deposit > 0 ? $this->startPayment($id, $deposit, $this->isNoShowDeposit($business, $service, (int) $customer['id'], $totalPrice, $deposit), $request->embedHost, $stamp) : [null, null];
+
+            return ['appointment' => $this->appointments->findById($id) ?? [], 'checkout_url' => $checkoutUrl, 'payment_notice' => $notice];
         });
 
         // Visszaigazoló levél az ügyfélnek + értesítő a vállalkozásnak (a tranzakció után; a levél hibája nem akasztja meg a foglalást).
-        $this->mails->sendConfirmation($created, true);
+        // Előlegnél a levél a fizetés megerősítésekor megy ki.
+        if ($result['checkout_url'] === null) {
+            $this->mails->sendConfirmation($result['appointment'], true);
+        }
 
-        return ['appointment' => $created, 'checkout_url' => null, 'payment_notice' => null];
+        return $result;
     }
 
     /**
      * Jelentkezés egy csoportos alkalomra: a szolgáltatás, az oktató és az időpont az alkalomból jön. Az alkalom sorát zároljuk
      * (a jelentkezés végéig), így két egyidejű jelentkezés nem léphet túl a férőhelyen.
      *
-     * @return array{appointment: array<string, mixed>, checkout_url: null, payment_notice: null}
+     * @return array{appointment: array<string, mixed>, checkout_url: ?string, payment_notice: ?string}
      */
     public function bookGroupSession(Business $business, int $groupSessionId, PublicGroupBookRequest $request): array
     {
@@ -172,16 +177,13 @@ final class PublicBookingService
         $passCode = $request->passCode !== null && trim($request->passCode) !== '' ? $request->passCode : null;
 
         $stamp = $this->clock->now()->format('Y-m-d H:i:s');
-        $created = $this->db->transactional(function () use ($business, $businessId, $groupSessionId, $request, $stamp, $passCode): array {
+        $result = $this->db->transactional(function () use ($business, $businessId, $groupSessionId, $request, $stamp, $passCode): array {
             $session = $this->groupSessions->findForUpdate($groupSessionId);
             if ($session === null || (int) $session['business_id'] !== $businessId) {
                 throw ApiException::notFound(sprintf('No query results for model [App\\Models\\GroupSession] %d', $groupSessionId));
             }
             ['service' => $service] = $this->booking->resolveBookable($businessId, (int) $session['service_id'], (int) $session['staff_id'], true);
             $price = GroupSessionService::effectivePrice($session, $service) ?? 0;
-            if ($passCode === null && $this->deposits->amountFor($business, $service, $price) > 0) {
-                throw new ApiException(503, 'Az online előleg-fizetés jelenleg nem érhető el. Kérjük, próbáld később, vagy keresd a vállalkozást.');
-            }
 
             // Az alkalom sorát már zároltuk: a férőhely és az állapot ellenőrzése itt biztonságos.
             if ($session['status'] === 'cancelled') {
@@ -199,24 +201,64 @@ final class PublicBookingService
                 throw ApiException::field('group_session', 'Ez az alkalom már betelt.');
             }
             $pass = $this->lockPass($businessId, $passCode, $service);
+            $deposit = $pass !== null ? 0 : $this->depositFor($business, $service, (int) $customer['id'], $price);
 
             $id = $this->appointments->insert($businessId, [
                 'staff_id' => $session['staff_id'], 'service_id' => $session['service_id'], 'customer_id' => $customer['id'],
                 'starts_at' => $session['starts_at'], 'ends_at' => $session['ends_at'], 'status' => 'pending',
                 'group_session_id' => $groupSessionId, 'reschedulable' => 0, 'notes' => $request->notes,
-                'total_price_huf' => max(0, $price), 'addons_price_huf' => 0, 'payment_status' => 'not_required',
+                'total_price_huf' => max(0, $price), 'addons_price_huf' => 0,
+                'payment_status' => $deposit > 0 ? 'pending' : 'not_required', 'payment_amount_huf' => $deposit > 0 ? $deposit : null,
                 'customer_pass_id' => $pass['pass']['id'] ?? null,
             ], $stamp);
             if ($pass !== null) {
                 $this->passes->consume($pass, $service);
             }
+            [$checkoutUrl, $notice] = $deposit > 0 ? $this->startPayment($id, $deposit, $this->isNoShowDeposit($business, $service, (int) $customer['id'], $price, $deposit), $request->embedHost, $stamp) : [null, null];
 
-            return $this->appointments->findById($id) ?? [];
+            return ['appointment' => $this->appointments->findById($id) ?? [], 'checkout_url' => $checkoutUrl, 'payment_notice' => $notice];
         });
 
-        $this->mails->sendConfirmation($created, true);
+        if ($result['checkout_url'] === null) {
+            $this->mails->sendConfirmation($result['appointment'], true);
+        }
 
-        return ['appointment' => $created, 'checkout_url' => null, 'payment_notice' => null];
+        return $result;
+    }
+
+    /** Az előleg az ügyfél no-show múltját is figyelembe véve: a küszöböt elérő ügyfélnek legalább a no-show előleg jár. @param array<string, mixed> $service */
+    private function depositFor(Business $business, array $service, int $customerId, int $price): int
+    {
+        $normal = $this->deposits->amountFor($business, $service, $price);
+        if (!$this->customerProfiles->requiresDeposit($business, $customerId)) {
+            return $normal;
+        }
+        $noShow = (int) ceil($price * $business->getNoShowDepositPercentage() / 100);
+
+        return Deposits::withMinimum(max($normal, $noShow), $price);
+    }
+
+    /** @param array<string, mixed> $service */
+    private function isNoShowDeposit(Business $business, array $service, int $customerId, int $price, int $deposit): bool
+    {
+        return $deposit > $this->deposits->amountFor($business, $service, $price);
+    }
+
+    /**
+     * Stripe Checkout indítása az előleghez (a foglalás tranzakciójában: ha nem sikerül, a foglalás sem jön létre).
+     *
+     * @return array{0: string, 1: ?string} a Checkout URL-je és a vendégnek szóló megjegyzés
+     */
+    private function startPayment(int $appointmentId, int $deposit, bool $noShowDeposit, ?string $embedHost, string $stamp): array
+    {
+        $appointment = $this->appointments->findById($appointmentId) ?? [];
+        $session = $this->stripePayments->createAppointmentCheckout($appointment, $deposit, $embedHost);
+        if (($session['url'] ?? '') === '') {
+            throw new ApiException(502, $session['error'] ?? 'Nem sikerült elindítani a fizetést.');
+        }
+        $this->appointments->update($appointmentId, ['stripe_checkout_session_id' => $session['session_id']], $stamp);
+
+        return [(string) $session['url'], $noShowDeposit ? 'Korábbi elmaradt időpontjaid miatt ez a foglalás csak előleg megfizetésével érvényes.' : null];
     }
 
     /**

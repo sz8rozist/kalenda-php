@@ -20,6 +20,7 @@ export interface PublicBusiness {
   has_group_sessions: boolean
   has_rentals: boolean
   has_waitlist: boolean
+  pass_types: PublicPassType[]
   has_campaigns: boolean
   has_passes: boolean
   payment_policy: { requires_payment: boolean; deposit_type: string; deposit_percentage: number | null; deposit_label: string | null; refund_policy_text: string }
@@ -130,4 +131,16 @@ export interface PublicRental {
   requires_payment: boolean
   deposit_label: string | null
   resources: { id: number; name: string; description: string | null; color: string; photo_url: string | null }[]
+}
+
+/** Online megvásárolható bérlet / ajándékutalvány konstrukció. */
+export interface PublicPassType {
+  id: number
+  kind: 'pass' | 'voucher'
+  name: string
+  service_name: string | null
+  sessions_count: number | null
+  value_huf: number | null
+  price_huf: number
+  validity_days: number
 }

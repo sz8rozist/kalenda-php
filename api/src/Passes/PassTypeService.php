@@ -9,6 +9,7 @@ use App\Dto\Request\PassCreateTypeRequest;
 use App\Dto\Request\PassSellRequest;
 use App\Http\ApiDates;
 use App\Http\ApiException;
+use App\Payments\StripeClient;
 use App\Security\CurrentUser;
 use App\Subscription\Plans;
 use Doctrine\DBAL\Connection;
@@ -29,6 +30,7 @@ final class PassTypeService
         private readonly Connection $db,
         private readonly ClockInterface $clock,
         private readonly CurrentUser $currentUser,
+        private readonly StripeClient $stripe,
         #[Autowire('%app.stripe_feature_enabled%')] private readonly bool $stripeFeatureEnabled,
     ) {
     }
@@ -40,8 +42,7 @@ final class PassTypeService
 
         return [
             'pass_types' => array_map(fn (array $t) => $this->item($t, $this->passes->paidCount((int) $t['id'])), $this->passes->types($businessId)),
-            // Az online vásárlás a Stripe-fázisban kapcsolódik be.
-            'online_sales_available' => false,
+            'online_sales_available' => $this->stripeFeatureEnabled && $this->stripe->isConfigured(),
             'has_register' => $this->plans->hasFeature($businessId, 'register'),
         ];
     }

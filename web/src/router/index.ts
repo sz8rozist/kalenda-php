@@ -99,6 +99,7 @@ export const router = createRouter({
         { path: 'products', component: () => import('@/pages/business/inventory/Products.vue'), meta: { title: 'Termékek' } },
         { path: 'purchasing', component: () => import('@/pages/business/inventory/Purchasing.vue'), meta: { title: 'Beszerzés' } },
         { path: 'timesheet', component: () => import('@/pages/business/finance/Timesheet.vue'), meta: { title: 'Munkaidő és bér' } },
+        { path: 'payment-settings', component: () => import('@/pages/business/finance/PaymentSettings.vue'), meta: { title: 'Online fizetés' } },
         { path: 'customers', component: () => import('@/pages/business/customers/CustomerList.vue'), meta: { title: 'Ügyfelek' } },
         { path: 'customers/:customerId', component: () => import('@/pages/business/customers/CustomerShow.vue'), meta: { title: 'Ügyfél' } },
         { path: 'staff', component: () => import('@/pages/business/staff/StaffList.vue'), meta: { title: 'Munkatársak' } },

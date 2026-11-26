@@ -59,6 +59,19 @@ final class ManageBookingController extends AbstractController
         return new JsonResponse($this->service->cancelByManageToken($token));
     }
 
+    /** Visszatérés a Stripe Checkoutból; a session_id-t a szerver ellenőrzi. */
+    #[Route('/bookings/{token}/payment/confirm', methods: ['POST'])]
+    public function confirmPayment(string $token, Request $request): JsonResponse
+    {
+        $this->throttle->publicWrite($request);
+        $sessionId = $request->toArray()['session_id'] ?? null;
+        if (!is_string($sessionId) || trim($sessionId) === '' || mb_strlen($sessionId) > 255) {
+            throw ApiException::field('session_id', 'A mező megadása kötelező.');
+        }
+
+        return new JsonResponse($this->service->confirmPayment($token, $sessionId));
+    }
+
     #[Route('/cancellations/{token}', methods: ['GET'])]
     public function showByCancelToken(string $token, Request $request): JsonResponse
     {

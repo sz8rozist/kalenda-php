@@ -12,6 +12,7 @@ use App\Booking\Availability;
 use App\Dto\Request\PublicRescheduleRequest;
 use App\Http\ApiException;
 use App\Offering\ServiceRepository;
+use App\Payments\PaymentConfirmation;
 use App\Repository\BusinessRepository;
 use App\Staff\StaffRepository;
 use Doctrine\DBAL\Connection;
@@ -35,7 +36,22 @@ final class ManageBookingService
         private readonly Availability $availability,
         private readonly PublicAppointmentMapper $mapper,
         private readonly ClockInterface $clock,
+        private readonly PaymentConfirmation $paymentConfirmation,
     ) {
+    }
+
+    /**
+     * Visszatérés a Stripe Checkoutból. A session_id-t a szerver ellenőrzi – a böngésző által küldött érték önmagában nem igazol semmit.
+     *
+     * @return array{appointment: array<string, mixed>, paid: bool}
+     */
+    public function confirmPayment(string $manageToken, string $sessionId): array
+    {
+        $appointment = $this->byToken('manage_token', $manageToken);
+        $paid = $this->paymentConfirmation->confirmCheckout($appointment, $sessionId);
+        $reloaded = $this->appointments->findById((int) $appointment['id']) ?? $appointment;
+
+        return ['appointment' => $this->mapper->map($reloaded), 'paid' => $paid];
     }
 
     /** @return array<string, mixed> */
@@ -111,8 +127,13 @@ final class ManageBookingService
             throw ApiException::field('appointment', 'Ez a foglalás már nem mondható le.');
         }
 
+        // Visszatérítés csak akkor jár, ha ki lett fizetve ÉS a lemondás a határidőn kívül történik – ezt az ügyfél előre látja
+        // (policy.eligible_for_refund).
+        $eligible = $appointment['payment_status'] === 'paid'
+            && intdiv((new \DateTimeImmutable($appointment['starts_at']))->getTimestamp() - $this->clock->now()->getTimestamp(), 3600) >= ($business?->getRefundCutoffHours() ?? 24);
+
         // A státuszváltás eseményt küld a többi modulnak, és az ügyfél lemondó levelet kap.
-        $this->appointmentBooking->changeStatus($appointment, 'cancelled', false);
+        $this->appointmentBooking->changeStatus($appointment, 'cancelled', $eligible);
         $updated = $this->appointments->findById((int) $appointment['id']) ?? $appointment;
         $this->mails->notifyCancelledByCustomer($updated);
 

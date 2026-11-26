@@ -13,6 +13,7 @@ use App\Repository\BusinessRepository;
 use App\Staff\StaffRepository;
 use App\Subscription\Plans;
 use Doctrine\DBAL\Connection;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /** A nyilvános foglalási oldal vállalkozása ({business:slug}) és adatai (PublicBusinessResource). */
 final class PublicBusinesses
@@ -25,6 +26,7 @@ final class PublicBusinesses
         private readonly Plans $plans,
         private readonly BusinessMapper $businessMapper,
         private readonly Deposits $deposits,
+        #[Autowire('%app.stripe_feature_enabled%')] private readonly bool $stripeFeatureEnabled,
     ) {
     }
 
@@ -108,6 +110,20 @@ final class PublicBusinesses
             }
         }
 
+        // Bérlet- / utalvány-konstrukciók: csak online vásárlásra kínáljuk, ezért a Stripe-funkció és az aktív konstrukció kell.
+        $passTypes = [];
+        if ($this->stripeFeatureEnabled) {
+            foreach ($this->db->fetchAllAssociative('SELECT * FROM pass_types WHERE business_id = ? AND is_active = 1 ORDER BY kind ASC, price_huf ASC', [$id]) as $t) {
+                $passTypes[] = [
+                    'id' => (int) $t['id'], 'kind' => $t['kind'], 'name' => $t['name'],
+                    'service_name' => $t['service_id'] === null ? null : ($this->db->fetchOne('SELECT name FROM services WHERE id = ?', [$t['service_id']]) ?: null),
+                    'sessions_count' => $t['sessions_count'] === null ? null : (int) $t['sessions_count'],
+                    'value_huf' => $t['value_huf'] === null ? null : (int) $t['value_huf'],
+                    'price_huf' => (int) $t['price_huf'], 'validity_days' => (int) $t['validity_days'],
+                ];
+            }
+        }
+
         $hours = array_map(static fn (array $h) => [
             'day_of_week' => (int) $h['day_of_week'],
             'closed' => (bool) $h['is_closed'],
@@ -137,8 +153,8 @@ final class PublicBusinesses
             'has_rentals' => $business->isRentalsEnabled() && $this->plans->hasFeature($id, 'rentals'),
             'has_waitlist' => $this->plans->hasFeature($id, 'waitlist'),
             'has_campaigns' => $this->plans->hasFeature($id, 'campaigns'),
-            'has_passes' => false,
-            'pass_types' => [],
+            'has_passes' => $passTypes !== [],
+            'pass_types' => $passTypes,
             'payment_policy' => [
                 'requires_payment' => $this->deposits->businessRequiresPayment($business),
                 'deposit_type' => $business->getDepositType(),

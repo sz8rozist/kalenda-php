@@ -21,6 +21,15 @@ const slots = ref<string[]>([])
 
 async function load() {
   try {
+    // Visszatérés a Stripe Checkoutból: a szerver ellenőrzi a fizetést (a webhook a hiteles forrás, ez csak gyorsítás).
+    const sessionId = route.query.session_id
+    if (route.query.payment === 'success' && typeof sessionId === 'string') {
+      const res = await api<{ appointment: PublicAppointment; paid: boolean }>(`/public/bookings/${token}/payment/confirm`, { method: 'POST', json: { session_id: sessionId } })
+      appointment.value = res.appointment
+      notice.value = res.paid ? 'Köszönjük, a fizetés megérkezett – a foglalásod rögzítve van.' : 'A fizetés feldolgozása folyamatban van – a visszaigazolást e-mailben küldjük.'
+    } else if (route.query.payment === 'cancelled') {
+      notice.value = 'A fizetés megszakadt. A foglalás csak az előleg megfizetésével érvényes – foglalj újra, ha szeretnéd.'
+    }
     appointment.value = await api<PublicAppointment>(`/public/bookings/${token}`)
     date.value = appointment.value.starts_at.slice(0, 10) < toISO(new Date()) ? toISO(new Date()) : appointment.value.starts_at.slice(0, 10)
   } catch (e) {

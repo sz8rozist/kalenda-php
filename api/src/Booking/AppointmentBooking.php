@@ -6,8 +6,10 @@ namespace App\Booking;
 
 use App\Dto\Request\AppointmentCreateRequest;
 use App\Http\ApiException;
+use App\Business\BusinessNotifications;
 use App\Offering\Rentals;
 use App\Offering\ServiceRepository;
+use App\Payments\StripePayments;
 use App\Staff\StaffRepository;
 use Doctrine\DBAL\Connection;
 use Psr\Clock\ClockInterface;
@@ -31,6 +33,8 @@ final class AppointmentBooking
         private readonly EventDispatcherInterface $events,
         private readonly ClockInterface $clock,
         private readonly AppointmentMails $mails,
+        private readonly StripePayments $stripePayments,
+        private readonly BusinessNotifications $notifications,
     ) {
     }
 
@@ -149,12 +153,31 @@ final class AppointmentBooking
      *
      * @param array<string, mixed> $appointment
      *
-     * @return bool történt-e visszatérítés (az online fizetés visszatérítése az 5. fázisban jön – addig mindig false)
+     * @return bool történt-e visszatérítés (lemondáskor, ha $refund és az online fizetés ki van fizetve)
      */
     public function changeStatus(array $appointment, string $status, bool $refund): bool
     {
         $old = (string) $appointment['status'];
-        $this->appointments->update((int) $appointment['id'], ['status' => $status], $this->stamp());
+        $values = ['status' => $status];
+        $refunded = false;
+
+        // Lemondáskor a kifizetett előleg visszajár (a vállalkozó fiókjáról, a platform jutalékával együtt).
+        if ($status === 'cancelled' && $old !== 'cancelled' && $refund && $appointment['payment_status'] === 'paid') {
+            $amount = $appointment['payment_amount_huf'] === null ? null : (int) $appointment['payment_amount_huf'];
+            $refunded = $this->stripePayments->refundAppointmentPayment($appointment, $amount);
+            if ($refunded) {
+                $values += ['payment_status' => 'refunded', 'refunded_at' => $this->stamp(), 'refund_amount_huf' => $amount];
+            } else {
+                // A lemondás mindenképp megtörténik, de jelezzük, hogy a visszatérítés emberi beavatkozást igényel.
+                $this->notifications->notify(
+                    (int) $appointment['business_id'],
+                    'refund_failed',
+                    'A lemondott foglalás online fizetését nem sikerült automatikusan visszatéríteni – intézd a Stripe felületén.',
+                    '/business/' . $appointment['business_id'] . '/appointments/' . $appointment['id'],
+                );
+            }
+        }
+        $this->appointments->update((int) $appointment['id'], $values, $this->stamp());
 
         if ($old !== $status) {
             $this->events->dispatch(new AppointmentStatusChanged((int) $appointment['id'], $old, $status));
@@ -168,7 +191,7 @@ final class AppointmentBooking
             }
         }
 
-        return false;
+        return $refunded;
     }
 
     /**

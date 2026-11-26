@@ -14,6 +14,14 @@ parameters:
     app.session_lifetime_minutes: '%env(int:SESSION_LIFETIME)%'
     app.stripe_feature_enabled: '%env(bool:STRIPE_FEATURE_ENABLED)%'
     app.mail_from_address: '%env(MAIL_FROM_ADDRESS)%'
+    app.online_payments_enabled: '%env(bool:ONLINE_PAYMENTS_ENABLED)%'
+    # Stripe (az éles kulcsok csak a .env.local / szerver-környezetben; hiányuk esetén az online fizetés nem érhető el)
+    app.stripe_default_base: 'https://api.stripe.com'
+    app.stripe_default_fee: '3'
+    app.stripe_secret: '%env(default::STRIPE_SECRET)%'
+    app.stripe_webhook_secret: '%env(default::STRIPE_WEBHOOK_SECRET)%'
+    app.stripe_api_base: '%env(default:app.stripe_default_base:STRIPE_API_BASE)%'
+    app.stripe_platform_fee_percent: '%env(float:default:app.stripe_default_fee:STRIPE_PLATFORM_FEE_PERCENT)%'
 
 services:
     # default configuration for services in *this* file
