@@ -9,6 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@sentry/vue": "^11.19.0",
     "@vueuse/core": "^15.1.0",
     "lucide-vue-next": "^1.0.0",
     "pinia": "^4.1.0",

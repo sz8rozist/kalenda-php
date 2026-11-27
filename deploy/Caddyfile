@@ -36,3 +36,9 @@
 		-Server
 	}
 }
+
+# Hibakövetés (GlitchTip): külön aldomain, pl. hibak.pelda.hu – a GLITCHTIP_HOST az .env.prod-ban
+{$GLITCHTIP_HOST:glitchtip.localhost} {
+	encode zstd gzip
+	reverse_proxy glitchtip:8000
+}

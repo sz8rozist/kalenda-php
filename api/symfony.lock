@@ -79,6 +79,9 @@
             "bin/phpunit"
         ]
     },
+    "sentry/sentry-symfony": {
+        "version": "5.17.0"
+    },
     "symfony/brevo-mailer": {
         "version": "7.4",
         "recipe": {

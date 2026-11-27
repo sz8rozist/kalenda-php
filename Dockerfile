@@ -7,6 +7,9 @@ WORKDIR /web
 COPY web/package.json web/package-lock.json ./
 RUN npm ci
 COPY web/ ./
+# A böngészős hibajelentő (GlitchTip / Sentry) publikus DSN-je; üresen nincs hibajelentés
+ARG VITE_SENTRY_DSN=
+ENV VITE_SENTRY_DSN=$VITE_SENTRY_DSN
 RUN npm run build
 
 # 2) API + futtatókörnyezet

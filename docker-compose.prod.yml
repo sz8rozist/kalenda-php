@@ -4,6 +4,9 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      args:
+        # A böngészős hibajelentő publikus DSN-je (build-idejű; üresen a felület nem küld hibát)
+        VITE_SENTRY_DSN: ${VITE_SENTRY_DSN:-}
     image: kalenda-app:latest
     restart: unless-stopped
     env_file: .env.prod
@@ -44,6 +47,53 @@ services:
     volumes:
       - miniodata:/data
 
+  # Hibakövetés: GlitchTip (Sentry-kompatibilis). Egyetlen folyamat szolgál ki és dolgoz fel, csak PostgreSQL kell mellé.
+  # A felület a GLITCHTIP_HOST aldomainen érhető el (a Caddy kiszolgálja). Az első regisztrált felhasználó lesz az admin.
+  glitchtip:
+    image: glitchtip/glitchtip:${GLITCHTIP_VERSION:-latest}
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://glitchtip:${GLITCHTIP_DB_PASSWORD:?állítsd be a GLITCHTIP_DB_PASSWORD-et az .env.prod-ban}@glitchtip-db:5432/glitchtip
+      SECRET_KEY: ${GLITCHTIP_SECRET_KEY:?állítsd be a GLITCHTIP_SECRET_KEY-t az .env.prod-ban}
+      GLITCHTIP_DOMAIN: https://${GLITCHTIP_HOST:-glitchtip.localhost}
+      PORT: "8000"
+      VALKEY_URL: redis://glitchtip-valkey:6379/0
+      ALLOWED_HOSTS: ${GLITCHTIP_HOST:-glitchtip.localhost},glitchtip
+      # Regisztráció csak az első felhasználónak; utána meghívóval lehet új tagot felvenni
+      ENABLE_USER_REGISTRATION: "false"
+      ENABLE_ORGANIZATION_CREATION: "false"
+      GLITCHTIP_RETENTION_DAYS: "${GLITCHTIP_RETENTION_DAYS:-30}"
+      # Levelek a Brevón át (ugyanaz az API-kulcs; ha üres, a GlitchTip nem küld levelet)
+      DEFAULT_FROM_EMAIL: ${MAIL_FROM_ADDRESS:-no-reply@localhost}
+      EMAIL_BACKEND: anymail.backends.sendinblue.EmailBackend
+      SENDINBLUE_API_KEY: ${BREVO_API_KEY:-}
+    depends_on:
+      glitchtip-db:
+        condition: service_healthy
+      glitchtip-valkey:
+        condition: service_started
+
+  glitchtip-valkey:
+    image: valkey/valkey:8-alpine
+    restart: unless-stopped
+    volumes:
+      - glitchtipvalkey:/data
+
+  glitchtip-db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: glitchtip
+      POSTGRES_PASSWORD: ${GLITCHTIP_DB_PASSWORD:?állítsd be a GLITCHTIP_DB_PASSWORD-et az .env.prod-ban}
+      POSTGRES_DB: glitchtip
+    volumes:
+      - glitchtipdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U glitchtip -d glitchtip"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
   db:
     image: mariadb:10.11
     restart: unless-stopped
@@ -58,6 +108,8 @@ services:
       retries: 20
 
 volumes:
+  glitchtipvalkey:
+  glitchtipdata:
   miniodata:
   dbdata:
   app_storage:

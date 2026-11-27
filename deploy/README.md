@@ -38,13 +38,23 @@ A Stripe irányítópultján (Developers → Webhooks) add meg a végpontot: `ht
 tedd az `.env.prod`-ba `STRIPE_WEBHOOK_SECRET` néven (majd `./deploy/deploy.sh` vagy `docker compose … up -d`).
 Kapcsold be ezeket az eseményeket: `checkout.session.completed`, `payment_intent.succeeded`, `account.updated`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.payment_succeeded`, `invoice.payment_failed`. (A `account.updated` a Connect-fiókokhoz tartozik: ahhoz a webhookot „Connected accounts” eseményekre is hozd létre.)
 
-## 6. Frissítés
+## 6. Hibakövetés (GlitchTip)
+A `glitchtip` szolgáltatás (a mellette futó PostgreSQL-lel és Valkey-vel) a `GLITCHTIP_HOST` aldomainen érhető el (A-rekord ugyanarra a VPS-re, a Caddy kér hozzá tanúsítványt). Az `.env.prod`-ban töltsd ki: `GLITCHTIP_HOST`, `GLITCHTIP_SECRET_KEY` (`openssl rand -hex 32`), `GLITCHTIP_DB_PASSWORD`, `BREVO_API_KEY` (a GlitchTip levelei: meghívók, jelszó-visszaállítás).
+1. Az első indítás után nyisd meg `https://GLITCHTIP_HOST`, és **regisztrálj** – az első felhasználó lesz az admin, utána a regisztráció le van tiltva (tagokat meghívóval veszel fel).
+2. Hozz létre egy szervezetet és **két projektet**: egy „PHP / Symfony” (API) és egy „Vue” (böngésző) típusút. Mindegyiknek van DSN-je (`https://kulcs@GLITCHTIP_HOST/ID`).
+3. Az API DSN-jét told az `.env.prod` `SENTRY_DSN`, a böngészőét a `VITE_SENTRY_DSN` sorába, majd `./deploy/deploy.sh` (a böngészős DSN build-idejű, ezért újraépítés kell).
+4. Kipróbálás: `docker compose -f docker-compose.prod.yml --env-file .env.prod exec app php bin/console sentry:test` – a teszt-üzenet pár másodperc múlva megjelenik a GlitchTipben.
+5. A GlitchTipben állítsd be az értesítést (Project → Alerts), hogy új hibánál e-mailt kapj.
+A kliens hibái (4xx: érvénytelen kérés, 404, jogosultság, túl sok kérés) nem kerülnek jelentésre, csak a 5xx és a kezeletlen kivételek. Személyes adatot nem küldünk. Az események alapból 30 napig maradnak meg.
+Az Uptime Kuma (leállás-figyelés) külön, egyszerű kiegészítés lehet; a GlitchTip a kódhibákat látja.
+
+## 7. Frissítés
 ```bash
 ./deploy/deploy.sh
 ```
 (`git pull` + újraépítés + migráció + újraindítás.)
 
-## 7. Mentés
+## 8. Mentés
 ```bash
 ./deploy/backup.sh      # backups/db-ÉÉÉÉ-HH-NN.sql.gz és storage-….tar.gz, 14 napig megtartja
 ```

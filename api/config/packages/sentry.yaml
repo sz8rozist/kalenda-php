@@ -1,0 +1,10 @@
+# Hibajelentés: GlitchTip (Sentry-kompatibilis). A SENTRY_DSN-t a GlitchTip projektje adja; üresen a jelentés ki van kapcsolva.
+# Csak éles környezetben aktív; személyes adatot nem küldünk (send_default_pii: false).
+when@prod:
+    sentry:
+        dsn: '%env(SENTRY_DSN)%'
+        options:
+            environment: '%kernel.environment%'
+            send_default_pii: false
+            # A kliens hibáit (4xx) nem jelentjük – ld. App\Monitoring\ErrorReportFilter
+            before_send: 'App\Monitoring\ErrorReportFilter'
