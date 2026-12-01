@@ -45,18 +45,21 @@ function info(date: Date) {
         <p v-if="info(date).leaves.length" class="mb-1 text-truncate fs-11 font-weight-medium text-warning" :title="info(date).leaves.map((l) => l.staff?.name).join(', ')">
           {{ info(date).leaves.length }} fő távol
         </p>
-        <button
+        <v-btn
           v-for="a in info(date).events.slice(0, MAX_VISIBLE)"
           :key="a.id"
-          type="button"
-          class="mb-1 d-block w-100 cursor-pointer text-truncate rounded-md border-0 bl-4 px-2 py-1 text-left fs-11 font-weight-medium"
+          variant="flat"
+          size="x-small"
+          block
+          rounded="sm"
+          class="ev-btn mb-1 bl-4 fs-11"
           :class="eventClass(a.status)"
           :style="{ background: a.color + '22', borderLeftColor: a.color }"
           :title="a.title"
           @click.stop="emit('open', a.id)"
         >
-          {{ timeOf(a.start) }} {{ a.customer_name }}
-        </button>
+          <span class="text-truncate">{{ timeOf(a.start) }} {{ a.customer_name }}</span>
+        </v-btn>
         <span v-if="info(date).events.length > MAX_VISIBLE" class="fs-11 font-weight-medium text-medium-emphasis">+{{ info(date).events.length - MAX_VISIBLE }} további</span>
       </div>
     </div>

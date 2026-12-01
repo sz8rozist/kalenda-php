@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import ColorField from '@/components/ColorField.vue'
-import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import ImageUpload from '@/components/ImageUpload.vue'
 import PageHeader from '@/components/PageHeader.vue'
@@ -57,10 +56,10 @@ async function save() {
     <ImageUpload v-if="editing" v-model="photoUrl" label="Fotó" :endpoint="`/businesses/${businessId}/booking-page/staff/${staffId}/photo`" hint="A foglalási oldalon jelenik meg. A képet azonnal menti a rendszer." />
     <v-text-field label="Név" :error-messages="form.error('name')" id="name" v-model="form.values.name" placeholder="pl. 1-es pálya" />
     <v-textarea label="Leírás" :error-messages="form.error('bio')" hint="opcionális – a foglalási oldalon jelenik meg" persistent-hint id="bio" v-model="form.values.bio" class="h-24 py-3" />
-    <FormField label="Szín a naptárban" for="color" :error="form.error('color')"><ColorField v-model="form.values.color" /></FormField>
+    <ColorField v-model="form.values.color" label="Szín a naptárban" :error="form.error('color')" />
 
     <fieldset class="mb-5 border-0 pa-0">
-      <legend class="label">Bérelhető szolgáltatások</legend>
+      <legend class="text-body-medium font-weight-bold mb-1">Bérelhető szolgáltatások</legend>
       <p v-if="rentals.length === 0" class="text-body-medium text-medium-emphasis">
         Még nincs bérlés típusú szolgáltatás. Hozz létre egyet a Szolgáltatások között (Pálya / terem bérlése típussal).
       </p>

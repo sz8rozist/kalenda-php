@@ -65,14 +65,14 @@ const { page: svcPage, items: svcItems, total: svcTotal, totalPages: svcPages } 
   <v-card tag="p" v-else-if="data && data.payouts.length === 0" class="text-medium-emphasis pa-6">Még nem érkezett kifizetés.</v-card>
 
   <div v-else-if="data" class="d-grid align-start ga-5 cols-lg-split-b">
-    <v-card tag="ul" class="ma-0 list-none pa-2">
-      <li v-for="p in data.payouts" :key="p.id">
-        <button type="button" class="d-flex w-100 cursor-pointer align-center justify-space-between ga-3 rounded-lg border-0 px-4 py-3 text-left text-body-medium"
-          :class="p.id === data.selected ? 'bg-brand-soft font-weight-bold text-primary' : 'bg-transparent'" :disabled="loading" @click="load(p.id)">
-          <span>{{ p.arrival_date }}<span class="d-block text-body-small font-weight-regular text-medium-emphasis">{{ STATUS[p.status] ?? p.status }}</span></span>
-          <b>{{ formatHuf(p.amount_huf) }}</b>
-        </button>
-      </li>
+    <v-card class="pa-2">
+      <v-list nav bg-color="transparent">
+        <v-list-item v-for="p in data.payouts" :key="p.id" :active="p.id === data.selected" color="primary" rounded="lg" :disabled="loading" @click="load(p.id)">
+          <v-list-item-title class="font-weight-medium">{{ p.arrival_date }}</v-list-item-title>
+          <v-list-item-subtitle>{{ STATUS[p.status] ?? p.status }}</v-list-item-subtitle>
+          <template #append><b>{{ formatHuf(p.amount_huf) }}</b></template>
+        </v-list-item>
+      </v-list>
     </v-card>
 
     <section v-if="data.detail" class="min-w-0">

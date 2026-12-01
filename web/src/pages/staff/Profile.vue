@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import ColorField from '@/components/ColorField.vue'
-import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import { useForm } from '@/composables/useForm'
@@ -50,7 +49,7 @@ async function savePassword() {
     <FormMessage :text="profile.message.value" />
     <v-text-field label="Telefon" :error-messages="profile.error('phone')" id="phone" v-model="profile.values.phone" />
     <v-textarea label="Bemutatkozás" :error-messages="profile.error('bio')" id="bio" v-model="profile.values.bio" rows="3" />
-    <FormField label="Szín a naptárban" for="color" :error="profile.error('color')"><ColorField v-model="profile.values.color" /></FormField>
+    <ColorField v-model="profile.values.color" label="Szín a naptárban" :error="profile.error('color')" />
     <v-btn color="primary" type="submit" :disabled="profile.busy.value">Mentés</v-btn>
   </v-card>
 

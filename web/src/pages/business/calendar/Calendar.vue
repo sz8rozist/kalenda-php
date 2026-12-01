@@ -99,20 +99,9 @@ const create = (date: string) => router.push({ path: `${base}/appointments/creat
   </PageHeader>
 
   <div class="mb-4 d-flex flex-wrap align-center ga-3">
-    <div role="tablist" class="d-inline-flex overflow-hidden rounded-lg border bc-line bg-white">
-      <button
-        v-for="v in VIEWS"
-        :key="v.key"
-        type="button"
-        role="tab"
-        :aria-selected="view === v.key"
-        class="cursor-pointer border-0 px-4 py-2 text-body-medium font-weight-medium"
-        :class="view === v.key ? 'bg-primary text-white' : 'bg-white'"
-        @click="view = v.key"
-      >
-        {{ v.label }}
-      </button>
-    </div>
+    <v-btn-toggle v-model="view" mandatory divided variant="outlined" color="primary" density="comfortable" rounded="lg" aria-label="Nézet">
+      <v-btn v-for="v in VIEWS" :key="v.key" :value="v.key">{{ v.label }}</v-btn>
+    </v-btn-toggle>
 
     <template v-if="view !== 'table'">
       <div class="d-inline-flex align-center ga-1">

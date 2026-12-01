@@ -64,7 +64,6 @@ html, body { margin: 0; }
 [class*='cols-'] { grid-template-columns: minmax(0, 1fr); }
 
 /* Maradék egyedi segédosztályok */
-.label { display: block; margin-bottom: 6px; font-size: 0.875rem; font-weight: 600; }
 .text-line { color: var(--color-line); }
 .h-10px { height: 10px; }
 .fs-48 { font-size: 48px; }
@@ -77,3 +76,10 @@ html, body { margin: 0; }
 }
 @media print { .print-hide { display: none !important; } }
 /* Törzsszöveg a jogi oldalakon marad a LegalLayout saját stílusával */
+
+/* Naptár-események (v-btn): a gomb alapméreteit felülírjuk, hogy többsoros, balra igazított blokk legyen */
+.ev-btn { min-width: 0 !important; justify-content: flex-start !important; text-align: left; text-transform: none; letter-spacing: 0; padding: 2px 8px !important; }
+.ev-btn .v-btn__content { display: block; width: 100%; overflow: hidden; white-space: normal; text-align: left; font-weight: 500; }
+.ev-btn.v-btn--block .v-btn__content { white-space: nowrap; }
+.ev-btn-block { height: auto; align-items: flex-start; }
+.mw-320 { max-width: 320px; }

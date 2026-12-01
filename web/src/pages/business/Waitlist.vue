@@ -86,18 +86,9 @@ const tabs = computed(() => [
     <FormMessage :text="error" />
     <FormMessage :text="notice" tone="ok" />
 
-    <nav class="mb-4 d-flex flex-wrap ga-2" aria-label="Szűrés státusz szerint">
-      <button
-        v-for="t in tabs"
-        :key="t.key"
-        type="button"
-        class="cursor-pointer rounded-pill px-4 py-2 text-body-medium font-weight-medium"
-        :class="status === t.key ? 'bc-brand bg-primary text-white' : 'bc-line bg-white'"
-        @click="status = t.key"
-      >
-        {{ t.label }} <span class="op-70">({{ t.count }})</span>
-      </button>
-    </nav>
+    <v-chip-group v-model="status" mandatory column class="mb-4" aria-label="Szűrés státusz szerint">
+      <v-chip v-for="t in tabs" :key="t.key" :value="t.key" filter variant="outlined" color="primary">{{ t.label }} ({{ t.count }})</v-chip>
+    </v-chip-group>
 
     <LoadingSpinner v-if="loading" />
     <v-card tag="p" v-else-if="entries.length === 0" class="text-medium-emphasis pa-6">Nincs bejegyzés.</v-card>

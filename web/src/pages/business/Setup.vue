@@ -106,21 +106,22 @@ async function cancelRegistration() {
           <strong>Hogyan dolgozol?</strong>
           <p class="mb-3 mt-1 text-body-medium text-medium-emphasis">Ezt később bármikor megváltoztathatod.</p>
           <div class="d-grid ga-3 cols-sm-2">
-            <button
+            <v-card
               v-for="opt in [
                 { solo: true, icon: User, title: 'Egyedül dolgozom', text: 'Az ügyfelek egyből szolgáltatást és időpontot választanak – nincs „válassz szakembert” lépés.' },
                 { solo: false, icon: Users, title: 'Vannak munkatársaim', text: 'Munkatársakat vehetsz fel saját munkaidővel, szolgáltatásokkal és bejelentkezési fiókkal.' },
               ]"
               :key="String(opt.solo)"
-              type="button"
-              class="cursor-pointer rounded-lg bw-2 bg-white pa-4 text-left"
+              hover
+              role="button"
+              class="bw-2 pa-4"
               :class="form.values.is_solo === opt.solo ? 'bc-brand' : 'bc-line'"
               @click="form.values.is_solo = opt.solo"
             >
               <component :is="opt.icon" :size="22" class="text-primary" />
               <div class="mt-2 font-weight-bold">{{ opt.title }}</div>
               <small class="text-medium-emphasis">{{ opt.text }}</small>
-            </button>
+            </v-card>
           </div>
         </template>
 

@@ -38,18 +38,19 @@ const options = [
     <FormMessage :text="form.message.value || form.error('is_solo')" />
 
     <div class="mb-5 d-grid ga-3 cols-sm-2">
-      <button
+      <v-card
         v-for="opt in options"
         :key="String(opt.solo)"
-        type="button"
-        class="cursor-pointer rounded-lg bw-2 bg-white pa-4 text-left"
+        hover
+        role="button"
+        class="bw-2 pa-4"
         :class="form.values.is_solo === opt.solo ? 'bc-brand' : 'bc-line'"
         @click="form.values.is_solo = opt.solo"
       >
         <component :is="opt.icon" :size="22" class="text-primary" />
         <div class="mt-2 font-weight-bold">{{ opt.title }}</div>
         <small class="text-medium-emphasis">{{ opt.text }}</small>
-      </button>
+      </v-card>
     </div>
 
     <v-btn color="primary" type="submit" :disabled="form.busy.value || form.values.is_solo === b.is_solo">Mentés</v-btn>

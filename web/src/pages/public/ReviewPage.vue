@@ -57,25 +57,11 @@ async function submit() {
       <h1 class="mt-0 font-display fs-28 font-weight-bold">Milyen volt?</h1>
       <p class="text-medium-emphasis">{{ view.business_name }} · {{ view.service_name }}{{ view.appointment_date ? ' · ' + view.appointment_date.slice(0, 10) : '' }}</p>
       <FormMessage :text="form.message.value || form.error('rating')" />
-      <div class="mb-5 d-flex justify-center ga-2" role="radiogroup" aria-label="Értékelés">
-        <button
-          v-for="n in 5"
-          :key="n"
-          type="button"
-          role="radio"
-          :aria-checked="rating === n"
-          :aria-label="`${n} csillag`"
-          class="sz-56 cursor-pointer rounded-lg border-0 text-headline-medium"
-          :class="n <= rating ? 'bg-warn-soft text-warning' : 'bg-brand-soft text-medium-emphasis'"
-          @click="rating = n"
-        >
-          ★
-        </button>
+      <div class="mb-5 d-flex justify-center">
+        <v-rating v-model="rating" :length="5" :size="56" color="warning" active-color="warning" hover aria-label="Értékelés" />
       </div>
       <div v-if="rating > 0 && rating <= 3" class="mb-5 text-left">
-        <label class="label" for="feedback">Mit tehetnénk jobbá? <span class="font-weight-regular text-medium-emphasis">(csak a vállalkozó látja)</span></label>
-        <v-textarea density="compact" id="feedback" v-model="form.values.feedback" class="h-28 py-3 mt-0" />
-        <p v-if="form.error('feedback')" class="mt-1 fs-13 font-weight-medium text-error" role="alert">{{ form.error('feedback') }}</p>
+        <v-textarea label="Mit tehetnénk jobbá?" hint="csak a vállalkozó látja" persistent-hint rows="4" id="feedback" v-model="form.values.feedback" :error-messages="form.error('feedback')" />
       </div>
       <v-btn color="primary" type="submit" :disabled="rating === 0 || form.busy.value">Értékelés elküldése</v-btn>
     </form>

@@ -56,18 +56,20 @@ function height(start: string, end: string): number {
         @click="emit('create', toISO(date))"
       >
         <div v-for="h in hours" :key="h" class="position-absolute inset-x-0 border-t bc-soft" :style="{ top: (h - FIRST_HOUR) * HOUR_PX + 'px' }" />
-        <button
+        <v-btn
           v-for="a in index.appointmentsOn(toISO(date))"
           :key="a.id"
-          type="button"
-          class="position-absolute inset-x-1 cursor-pointer overflow-hidden rounded-md border-0 bl-4 px-2 py-1 text-left fs-11 font-weight-medium"
+          variant="flat"
+          size="x-small"
+          rounded="sm"
+          class="ev-btn ev-btn-block position-absolute inset-x-1 bl-4 fs-11"
           :class="eventClass(a.status)"
           :style="{ top: top(a.start) + 'px', height: height(a.start, a.end) + 'px', background: a.color + '33', borderLeftColor: a.color }"
           :title="a.title"
           @click.stop="emit('open', a.id)"
         >
           {{ timeOf(a.start) }}–{{ timeOf(a.end) }}<br />{{ a.title }}
-        </button>
+        </v-btn>
       </div>
     </div>
   </div>

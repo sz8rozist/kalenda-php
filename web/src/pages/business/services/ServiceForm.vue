@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import ColorField from '@/components/ColorField.vue'
-import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import ImageUpload from '@/components/ImageUpload.vue'
 import PageHeader from '@/components/PageHeader.vue'
@@ -98,9 +97,7 @@ async function save() {
       <v-text-field type="number" label="Puffer előtte (perc)" :error-messages="form.error('buffer_time_before')" id="before" v-model.number="form.values.buffer_time_before" min="0" max="120" step="5" />
       <v-text-field type="number" label="Puffer utána (perc)" :error-messages="form.error('buffer_time_after')" id="after" v-model.number="form.values.buffer_time_after" min="0" max="120" step="5" />
     </div>
-    <FormField label="Szín a naptárban" for="color" :error="form.error('color')">
-      <ColorField v-model="form.values.color" />
-    </FormField>
+    <ColorField v-model="form.values.color" label="Szín a naptárban" :error="form.error('color')" />
     <v-checkbox v-model="form.values.is_active" label="Aktív (foglalható)" class="mb-6" />
 
     <div class="d-flex ga-3">

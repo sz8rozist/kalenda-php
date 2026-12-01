@@ -145,7 +145,7 @@ const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ b
         <a href="#gyik" @click.prevent="scrollTo('gyik')">GYIK</a>
         <RouterLink to="/foglalasaim">Foglalásaim</RouterLink>
         <RouterLink to="/login" class="login">Bejelentkezés</RouterLink>
-        <RouterLink to="/register" class="cta-dark">Próbáld ki ingyen</RouterLink>
+        <v-btn to="/register" color="#0a3d57" variant="flat" size="large">Próbáld ki ingyen</v-btn>
       </nav>
     </header>
 
@@ -158,11 +158,11 @@ const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ b
           a készletet és a csapatod munkaidejét – Excel és füzet nélkül.
         </p>
         <div class="actions">
-          <RouterLink to="/register" class="btn-primary">
+          <v-btn to="/register" color="primary" variant="flat" size="x-large" class="hero-btn">
             Próbáld ki 14 napig ingyen
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-          </RouterLink>
-          <a href="#funkciok" class="btn-light" @click.prevent="scrollTo('funkciok')">Mit tud a Kalenda?</a>
+            <template #append><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></template>
+          </v-btn>
+          <v-btn href="#funkciok" color="white" variant="flat" size="x-large" class="hero-btn" @click.prevent="scrollTo('funkciok')">Mit tud a Kalenda?</v-btn>
         </div>
         <ul class="trust">
           <li v-for="t in trust" :key="t">
@@ -212,18 +212,18 @@ const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ b
         <span class="eyebrow">Mit tud a Kalenda?</span>
         <h2>{{ pillar.lead }}</h2>
       </div>
-      <div class="tabs" role="tablist" aria-label="Funkciócsoportok">
-        <button v-for="(p, i) in pillars" :key="p.name" type="button" role="tab" class="tab" :class="{ on: i === active }" :aria-selected="i === active" @click="active = i">{{ p.name }}</button>
-      </div>
+      <v-tabs v-model="active" color="primary" show-arrows aria-label="Funkciócsoportok">
+        <v-tab v-for="(p, i) in pillars" :key="p.name" :value="i">{{ p.name }}</v-tab>
+      </v-tabs>
       <div class="cards" role="tabpanel">
-        <article v-for="item in pillar.items" :key="item.title" class="card">
+        <v-card v-for="item in pillar.items" :key="item.title" tag="article" class="card">
           <span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#086288" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path :d="item.icon" /></svg></span>
           <h3>
             {{ item.title }}
             <span v-if="badge(item.key)" class="badge">{{ badge(item.key) }}</span>
           </h3>
           <p>{{ item.desc }}</p>
-        </article>
+        </v-card>
       </div>
     </section>
 
@@ -264,7 +264,7 @@ const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ b
               <li>Foglalási oldal, e-mail értesítők</li>
               <li>Nincs automatikus levonás – a próbaidő végén te választasz csomagot</li>
             </ul>
-            <RouterLink to="/register" class="plan-btn light">Próbáld ki ingyen</RouterLink>
+            <v-btn to="/register" color="#eaf4fc" variant="flat" size="large" block class="plan-btn">Próbáld ki ingyen</v-btn>
           </div>
           <div v-if="basic" class="plan dark">
             <span class="plan-name">{{ basic.name }} <span class="popular">Népszerű</span></span>
@@ -277,7 +277,7 @@ const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ b
               <li>Foglalás-kiegészítők, várólista, ügyféltörzs</li>
               <li>Pénztár, kiadások, csoportos alkalmak és bérlés</li>
             </ul>
-            <RouterLink to="/register" class="plan-btn accent">Ezt választom</RouterLink>
+            <v-btn to="/register" color="#97d7ff" variant="flat" size="large" block class="plan-btn">Ezt választom</v-btn>
           </div>
           <div v-if="pro" class="plan">
             <span class="plan-name">{{ pro.name }}</span>
@@ -291,7 +291,7 @@ const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ b
               <li>Készlet, beszerzés, munkaidő és bér</li>
               <li>Bérletek, hűségprogram, kampányok, tevékenységnapló, prioritásos support</li>
             </ul>
-            <RouterLink to="/register" class="plan-btn light">Ezt választom</RouterLink>
+            <v-btn to="/register" color="#eaf4fc" variant="flat" size="large" block class="plan-btn">Ezt választom</v-btn>
           </div>
         </div>
         <p v-else class="muted">Az árak most nem tölthetők be.</p>
@@ -300,15 +300,9 @@ const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ b
 
     <section id="gyik" class="wrap faq">
       <h2>Gyakori kérdések</h2>
-      <div class="faq-list">
-        <details v-for="f in faqs" :key="f.q">
-          <summary>
-            {{ f.q }}
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0a3d57" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-          </summary>
-          <p>{{ f.a }}</p>
-        </details>
-      </div>
+      <v-expansion-panels class="faq-list" variant="accordion">
+        <v-expansion-panel v-for="f in faqs" :key="f.q" :title="f.q" :text="f.a" />
+      </v-expansion-panels>
     </section>
 
     <section class="final-wrap">
@@ -317,7 +311,7 @@ const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ b
           <h2>Kezdd el ma – öt perc alatt foglalható leszel.</h2>
           <p>14 napig ingyen, bankkártya nélkül. A próbaidő után választasz csomagot.</p>
         </div>
-        <RouterLink to="/register" class="final-btn">Próbáld ki ingyen</RouterLink>
+        <v-btn to="/register" color="#97d7ff" variant="flat" size="x-large">Próbáld ki ingyen</v-btn>
       </div>
     </section>
 
@@ -352,8 +346,6 @@ h2 { font-size: 42px; line-height: 1.05; }
 .nav a { color: var(--k-ink); text-decoration: none; }
 .nav a:hover { text-decoration: underline; }
 .nav .login { padding: 0 6px; }
-.nav .cta-dark { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 12px; background: var(--k-ink); color: #fff; font-weight: 600; }
-.nav .cta-dark:hover { text-decoration: none; background: #064c6b; }
 
 /* Hero */
 .hero { padding-top: 40px; padding-bottom: 64px; display: flex; flex-wrap: wrap; align-items: center; gap: 48px; }
@@ -363,11 +355,6 @@ h2 { font-size: 42px; line-height: 1.05; }
 .accent { color: var(--k-accent); }
 .lead { font-size: 19px; line-height: 1.55; color: var(--k-ink-2); max-width: 540px; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; }
-.btn-primary, .btn-light { display: inline-flex; align-items: center; gap: 8px; min-height: 54px; border-radius: 14px; text-decoration: none; font-size: 17px; }
-.btn-primary { padding: 0 26px; background: var(--k-accent); color: #fff; font-weight: 700; }
-.btn-primary:hover { background: var(--k-accent-dark); color: #fff; text-decoration: none; }
-.btn-light { padding: 0 22px; background: #fff; color: var(--k-ink); font-weight: 600; }
-.btn-light:hover { text-decoration: none; background: #f2f9ff; }
 .trust { display: flex; flex-wrap: wrap; gap: 8px 20px; list-style: none; margin: 0; padding: 0; font-size: 15px; color: var(--k-ink-2); }
 .trust li { display: flex; align-items: center; gap: 6px; }
 
@@ -404,11 +391,6 @@ h2 { font-size: 42px; line-height: 1.05; }
 /* Funkciók */
 .features { padding-top: 80px; padding-bottom: 80px; display: flex; flex-direction: column; gap: 28px; }
 .section-head { display: flex; flex-direction: column; gap: 10px; max-width: 720px; }
-.tabs { display: flex; flex-wrap: wrap; gap: 8px; }
-.tab { min-height: 46px; padding: 0 20px; border-radius: 999px; border: 0; background: #fff; color: var(--k-ink); font: inherit; font-weight: 600; font-size: 16px; cursor: pointer; }
-.tab:hover { background: #f2f9ff; }
-.tab.on { background: var(--k-ink); color: #fff; }
-.tab:focus-visible { outline: 3px solid var(--k-accent-light); outline-offset: 2px; }
 .cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
 .card { padding: 22px; border-radius: 18px; background: #fff; display: flex; flex-direction: column; gap: 10px; }
 .card .ico { width: 42px; height: 42px; border-radius: 12px; background: var(--k-tint); display: grid; place-items: center; }
@@ -450,24 +432,14 @@ h2 { font-size: 42px; line-height: 1.05; }
 .plan.dark .plan-for { color: #cfe0ee; }
 .plan ul { margin: 0; padding: 0 0 0 1.1rem; display: flex; flex-direction: column; gap: 6px; font-size: 15px; color: var(--k-ink-2); }
 .plan.dark ul { color: #d6d9dd; }
-.plan-btn { margin-top: auto; display: inline-flex; justify-content: center; align-items: center; min-height: 48px; border-radius: 12px; text-decoration: none; font-weight: 700; }
-.plan-btn.light { background: var(--k-surface); color: var(--k-ink); }
-.plan-btn.light:hover { background: #e6ebf6; text-decoration: none; }
-.plan-btn.accent { background: var(--k-accent-light); color: var(--k-ink); }
-.plan-btn.accent:hover { background: #cfe0ee; text-decoration: none; }
 .muted { color: var(--k-muted); }
 
 /* GYIK */
 .faq { padding-top: 80px; padding-bottom: 80px; display: flex; flex-wrap: wrap; gap: 40px; }
 .faq h2 { flex: 1 1 300px; }
-.faq-list { flex: 2 1 560px; display: flex; flex-direction: column; gap: 10px; }
-details { background: #fff; border-radius: 16px; padding: 0 22px; }
-summary { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 64px; font-weight: 600; font-size: 17px; cursor: pointer; list-style: none; }
-summary::-webkit-details-marker { display: none; }
-summary svg { flex: 0 0 20px; transition: transform 0.15s; }
-details[open] summary svg { transform: rotate(45deg); }
-summary:focus-visible { outline: 3px solid var(--k-accent-light); outline-offset: 2px; border-radius: 12px; }
-details p { padding: 0 0 20px; font-size: 16px; line-height: 1.6; color: var(--k-ink-2); }
+.faq-list { flex: 2 1 560px; display: block; width: auto; min-width: 0; max-width: 100%; }
+.faq-list :deep(.v-expansion-panel) { margin-bottom: 10px; border-radius: 14px !important; }
+.faq-list :deep(.v-expansion-panel-title) { font-weight: 600; font-size: 17px; }
 
 /* Záró felhívás és lábléc */
 .final-wrap { padding: 0 24px 64px; }
@@ -475,8 +447,6 @@ details p { padding: 0 0 20px; font-size: 16px; line-height: 1.6; color: var(--k
 .final-text { flex: 1 1 420px; display: flex; flex-direction: column; gap: 10px; }
 .final h2 { font-size: 44px; line-height: 1.05; }
 .final p { font-size: 17px; color: var(--k-tint); }
-.final-btn { display: inline-flex; align-items: center; min-height: 56px; padding: 0 28px; border-radius: 14px; background: var(--k-accent-light); color: var(--k-ink); text-decoration: none; font-weight: 700; font-size: 18px; }
-.final-btn:hover { background: #cfe0ee; text-decoration: none; color: var(--k-ink); }
 .foot { padding-bottom: 40px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; font-size: 14px; color: var(--k-muted); }
 .foot-brand { display: flex; align-items: center; gap: 8px; }
 .foot-brand b { font-family: var(--k-font-display); font-size: 18px; color: var(--k-ink); }
@@ -502,4 +472,7 @@ details p { padding: 0 0 20px; font-size: 16px; line-height: 1.6; color: var(--k
   .final h2 { font-size: 32px; }
   .audience h2 { font-size: 28px; }
 }
+
+.hero-btn { text-transform: none; letter-spacing: 0; font-weight: 700; }
+.plan-btn { margin-top: auto; }
 </style>

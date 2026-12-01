@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import LoadingSpinner from '@/components/LoadingSpinner.vue'
-import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import { useForm } from '@/composables/useForm'
@@ -95,15 +94,39 @@ async function save() {
 
     <v-checkbox v-model="form.values.enabled" label="Számlázás bekapcsolva" class="mb-4 font-weight-medium" />
 
-    <FormField v-if="form.values.provider === 'szamlazzhu'" label="Számlázz.hu Számla Agent kulcs" for="agent" :error="form.error('agent_key')" :hint="settings.has_agent_key ? 'Már van mentett kulcs – csak akkor írd be újra, ha cserélni szeretnéd.' : 'A Számlázz.hu Beállítások → Számla Agent oldalán generálható.'">
-      <div class="d-flex ga-2"><v-text-field density="compact" type="password" id="agent" v-model="form.values.agent_key" autocomplete="off" :placeholder="settings.has_agent_key ? '••••••••' : ''" class="mt-0" /><v-btn variant="outlined" type="button" @click="testAgent" class="flex-shrink-0">Ellenőrzés</v-btn></div>
-      <p v-if="agentMessage" class="mt-1 fs-13 font-weight-medium" :class="agentOk ? 'text-success' : 'text-error'">{{ agentMessage }}</p>
-    </FormField>
+    <div v-if="form.values.provider === 'szamlazzhu'" class="mb-4">
+      <v-text-field
+        label="Számlázz.hu Számla Agent kulcs"
+        type="password"
+        id="agent"
+        v-model="form.values.agent_key"
+        autocomplete="off"
+        :placeholder="settings.has_agent_key ? '••••••••' : ''"
+        :error-messages="form.error('agent_key')"
+        :hint="settings.has_agent_key ? 'Már van mentett kulcs – csak akkor írd be újra, ha cserélni szeretnéd.' : 'A Számlázz.hu Beállítások → Számla Agent oldalán generálható.'"
+        persistent-hint
+      >
+        <template #append><v-btn variant="outlined" type="button" @click="testAgent">Ellenőrzés</v-btn></template>
+      </v-text-field>
+      <v-alert v-if="agentMessage" :type="agentOk ? 'success' : 'error'" density="compact" class="mt-2">{{ agentMessage }}</v-alert>
+    </div>
 
-    <FormField v-if="form.values.provider === 'billingo'" label="Billingo API-kulcs" for="key" :error="form.error('api_key')" :hint="settings.has_api_key ? 'Már van mentett kulcs – csak akkor írd be újra, ha cserélni szeretnéd.' : 'A Billingo Beállítások → API menüjéből.'">
-      <div class="d-flex ga-2"><v-text-field density="compact" type="password" id="key" v-model="form.values.api_key" autocomplete="off" :placeholder="settings.has_api_key ? '••••••••' : ''" class="mt-0" /><v-btn variant="outlined" type="button" @click="loadBlocks" class="flex-shrink-0">Ellenőrzés</v-btn></div>
-      <p v-if="blockError" class="mt-1 fs-13 font-weight-medium text-error">{{ blockError }}</p>
-    </FormField>
+    <div v-if="form.values.provider === 'billingo'" class="mb-4">
+      <v-text-field
+        label="Billingo API-kulcs"
+        type="password"
+        id="key"
+        v-model="form.values.api_key"
+        autocomplete="off"
+        :placeholder="settings.has_api_key ? '••••••••' : ''"
+        :error-messages="form.error('api_key')"
+        :hint="settings.has_api_key ? 'Már van mentett kulcs – csak akkor írd be újra, ha cserélni szeretnéd.' : 'A Billingo Beállítások → API menüjéből.'"
+        persistent-hint
+      >
+        <template #append><v-btn variant="outlined" type="button" @click="loadBlocks">Ellenőrzés</v-btn></template>
+      </v-text-field>
+      <v-alert v-if="blockError" type="error" density="compact" class="mt-2">{{ blockError }}</v-alert>
+    </div>
 
     <div class="d-grid gc-4 cols-sm-2">
       <v-select label="Számlatömb" :error-messages="form.error('block_id')" id="blk" :items="[{ label: 'Válassz…', id: null }, ...blocks.filter((x) => x.type !== 'receipt')]" item-title="label" item-value="id" v-model="form.values.block_id" v-if="form.values.provider === 'billingo'" />

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import ColorField from '@/components/ColorField.vue'
-import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import ImageUpload from '@/components/ImageUpload.vue'
 import PageHeader from '@/components/PageHeader.vue'
@@ -52,7 +51,7 @@ async function save() {
       <v-text-field type="tel" label="Telefon" :error-messages="form.error('phone')" id="phone" v-model="form.values.phone" />
     </div>
     <v-textarea label="Bemutatkozás" :error-messages="form.error('bio')" hint="opcionális – a foglalási oldalon jelenik meg" persistent-hint id="bio" v-model="form.values.bio" class="h-24 py-3" />
-    <FormField label="Szín a naptárban" for="color" :error="form.error('color')"><ColorField v-model="form.values.color" /></FormField>
+    <ColorField v-model="form.values.color" label="Szín a naptárban" :error="form.error('color')" />
     <v-checkbox v-model="form.values.is_active" label="Aktív (foglalható)" class="mb-6" />
     <div class="d-flex ga-3">
       <v-btn color="primary" type="submit" :disabled="form.busy.value">Mentés</v-btn>

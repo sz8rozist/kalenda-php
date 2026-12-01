@@ -119,23 +119,11 @@ const cancel = () =>
       </div>
 
       <div v-if="rescheduling" class="mt-5">
-        <label class="label" for="new-date">Új nap</label>
-        <v-text-field density="compact" type="date" id="new-date" v-model="date" :min="toISO(new Date())" class="mb-4 w-48 mt-0" />
+        <v-text-field type="date" label="Új nap" id="new-date" v-model="date" :min="toISO(new Date())" class="mb-4 w-48" />
         <p v-if="slots.length === 0" class="text-body-medium text-medium-emphasis">Ezen a napon nincs szabad időpont.</p>
-        <div v-else class="mb-4 d-flex flex-wrap ga-2" role="radiogroup" aria-label="Új időpont">
-          <button
-            v-for="s in slots"
-            :key="s"
-            type="button"
-            role="radio"
-            :aria-checked="time === s"
-            class="h-10 w-68 cursor-pointer rounded-lg px-3 text-body-medium font-weight-medium"
-            :class="time === s ? 'bc-brand bg-primary text-white' : 'bc-line bg-white'"
-            @click="time = s"
-          >
-            {{ s }}
-          </button>
-        </div>
+        <v-chip-group v-else v-model="time" column class="mb-4" aria-label="Új időpont">
+          <v-chip v-for="s in slots" :key="s" :value="s" filter variant="outlined" color="primary">{{ s }}</v-chip>
+        </v-chip-group>
         <v-btn color="primary" type="button" :disabled="!time || busy" @click="reschedule">Áthelyezés megerősítése</v-btn>
       </div>
     </v-card>

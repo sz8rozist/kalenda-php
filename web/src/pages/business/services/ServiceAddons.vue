@@ -82,7 +82,7 @@ function serviceNames(addon: ServiceAddon): string {
       <v-text-field type="number" label="Plusz időtartam (perc)" :error-messages="form.error('duration_minutes')" id="a-dur" v-model.number="form.values.duration_minutes" min="0" max="480" step="5" />
     </div>
     <fieldset class="mb-4 border-0 pa-0">
-      <legend class="label">Melyik szolgáltatásokhoz választható?</legend>
+      <legend class="text-body-medium font-weight-bold mb-1">Melyik szolgáltatásokhoz választható?</legend>
       <v-checkbox v-model="form.values.service_ids" :value="s.id" v-for="s in services" :key="s.id" class="mb-1"><template #label>{{ s.name }}</template></v-checkbox>
       <p v-if="form.error('service_ids')" class="mt-1 fs-13 font-weight-medium text-error" role="alert">{{ form.error('service_ids') }}</p>
     </fieldset>

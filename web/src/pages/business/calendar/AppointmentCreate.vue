@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import LoadingSpinner from '@/components/LoadingSpinner.vue'
-import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import { useForm } from '@/composables/useForm'
@@ -128,29 +127,19 @@ async function save() {
       <v-select label="Időtartam" :error-messages="form.error('duration_minutes')" id="duration" :items="durations.map((m) => ({ title: `${m} perc`, value: m }))" v-model.number="form.values.duration_minutes" v-if="durations.length > 1" />
     </div>
 
-    <FormField label="Időpont" for="time" :error="form.error('time')">
+    <div class="mb-4">
+      <div class="text-body-medium font-weight-bold mb-1">Időpont</div>
       <p v-if="!form.values.service_id || !form.values.staff_id" class="ma-0 text-body-medium text-medium-emphasis">Előbb válassz szolgáltatást{{ team ? ' és munkatársat' : '' }}.</p>
       <LoadingSpinner v-else-if="slotsLoading" size="sm" />
       <p v-else-if="slots.length === 0" class="ma-0 text-body-medium text-medium-emphasis">Ezen a napon nincs szabad időpont (zárva, szabadság vagy szabadnap).</p>
-      <div v-else class="d-flex flex-wrap ga-2" role="radiogroup" aria-label="Időpont">
-        <button
-          v-for="slot in slots"
-          :key="slot.time"
-          type="button"
-          role="radio"
-          :aria-checked="form.values.time === slot.time"
-          :disabled="!slot.available"
-          class="h-10 w-68 cursor-pointer rounded-lg px-3 text-body-medium font-weight-medium"
-          :class="form.values.time === slot.time ? 'bc-brand bg-primary text-white' : 'bc-line bg-white'"
-          @click="form.values.time = slot.time"
-        >
-          {{ slot.time }}
-        </button>
-      </div>
-    </FormField>
+      <v-chip-group v-else v-model="form.values.time" column aria-label="Időpont">
+        <v-chip v-for="slot in slots" :key="slot.time" :value="slot.time" :disabled="!slot.available" filter variant="outlined" color="primary">{{ slot.time }}</v-chip>
+      </v-chip-group>
+      <p v-if="form.error('time')" class="mt-1 mb-0 text-body-small font-weight-medium text-error" role="alert">{{ form.error('time') }}</p>
+    </div>
 
     <fieldset class="mb-4 border-0 pa-0">
-      <legend class="label">Ügyfél</legend>
+      <legend class="text-body-medium font-weight-bold mb-1">Ügyfél</legend>
       <v-radio-group v-model="customerMode" inline class="mb-2">
         <v-radio label="Új ügyfél" value="new" />
         <v-radio label="Meglévő ügyfél" value="existing" :disabled="customers.length === 0" />

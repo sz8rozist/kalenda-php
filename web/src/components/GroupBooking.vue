@@ -70,7 +70,7 @@ async function submit() {
     <h2 class="mb-3 mt-0 font-display text-headline-small font-weight-bold">Csoportos alkalmak</h2>
     <v-card tag="p" v-if="sessions.length === 0" class="text-medium-emphasis pa-6">Jelenleg nincs meghirdetett alkalom.</v-card>
     <div v-for="[date, list] in grouped" :key="date" class="mb-5">
-      <h3 class="label text-capitalize">{{ day(list[0]!.starts_at) }}</h3>
+      <h3 class="text-body-medium font-weight-bold mb-1 text-capitalize">{{ day(list[0]!.starts_at) }}</h3>
       <ul class="ma-0 d-grid list-none ga-3 pa-0">
         <li v-for="g in list" :key="g.id">
           <v-card tag="button" type="button" :disabled="g.full" @click="chosenId = g.id" class="d-flex w-100 cursor-pointer align-center justify-space-between ga-4 pa-4 text-left">

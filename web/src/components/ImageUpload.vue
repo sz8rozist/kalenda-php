@@ -12,7 +12,7 @@ const url = defineModel<string | null>({ default: null })
 
 const busy = ref(false)
 const message = ref('')
-const input = ref<HTMLInputElement | null>(null)
+const files = ref<File | File[] | null>(null)
 
 function pick(res: Record<string, unknown>): string | null {
   const value = res[props.field ?? 'url']
@@ -29,12 +29,12 @@ async function run(action: () => Promise<Record<string, unknown>>) {
     message.value = Object.values(e.errors)[0]?.[0] ?? e.message
   } finally {
     busy.value = false
-    if (input.value) input.value.value = ''
+    files.value = null
   }
 }
 
-function upload(event: Event) {
-  const file = (event.target as HTMLInputElement).files?.[0]
+function upload(picked: File | File[] | null) {
+  const file = Array.isArray(picked) ? picked[0] : picked
   if (!file) return
   const body = new FormData()
   body.append('file', file)
@@ -49,17 +49,25 @@ function remove() {
 
 <template>
   <div class="mb-5">
-    <span class="label">{{ label }}</span>
+    <div class="text-body-medium font-weight-bold mb-1">{{ label }}</div>
     <FormMessage :text="message" />
     <div class="d-flex flex-wrap align-center ga-4">
-      <img v-if="url" :src="url" :alt="label" class="h-24 mw-220 border bc-soft bg-background obj-cover" :class="round ? 'sz-96 rounded-pill' : 'rounded-lg'" />
-      <span v-else class="d-grid h-24 w-24 pic rounded-lg bd-dashed bc-line text-body-small text-medium-emphasis" :class="round ? 'rounded-pill' : ''">nincs kép</span>
-      <div class="d-flex flex-wrap ga-2">
-        <v-btn variant="outlined" size="small" :class="{ 'pa-none op-60': busy }" class="text-body-medium">
-          {{ url ? 'Csere' : 'Feltöltés' }}
-          <input ref="input" type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" :disabled="busy" @change="upload" />
-        </v-btn>
-        <v-btn variant="outlined" size="small" v-if="url" type="button" :disabled="busy" @click="remove" class="text-body-medium">Törlés</v-btn>
+      <v-avatar v-if="url" :size="96" :rounded="round ? 'circle' : 'lg'" class="border">
+        <v-img :src="url" :alt="label" cover />
+      </v-avatar>
+      <v-avatar v-else :size="96" :rounded="round ? 'circle' : 'lg'" color="surface-variant" class="text-body-small text-medium-emphasis">nincs kép</v-avatar>
+      <div class="d-flex flex-column ga-2 flex-grow-1 mw-320">
+        <v-file-input
+          v-model="files"
+          :label="url ? 'Kép cseréje' : 'Kép feltöltése'"
+          accept="image/jpeg,image/png,image/webp"
+          :disabled="busy"
+          :loading="busy"
+          prepend-icon=""
+          prepend-inner-icon=""
+          @update:model-value="upload"
+        />
+        <div v-if="url"><v-btn variant="outlined" size="small" color="error" type="button" :disabled="busy" @click="remove">Kép törlése</v-btn></div>
       </div>
     </div>
     <p v-if="hint" class="mb-0 mt-2 text-body-small text-medium-emphasis">{{ hint }}</p>

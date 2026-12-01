@@ -78,9 +78,7 @@ async function deleteAccount() {
         <FormMessage :text="removal.message.value" />
         <v-text-field type="password" label="Jelszavad a megerősítéshez" :error-messages="removal.error('password')" id="delete_password" v-model="removal.values.password" autocomplete="current-password" />
         <div class="d-flex ga-3">
-          <button type="submit" class="d-inline-flex h-12 cursor-pointer align-center rounded-lg bg-error px-5 font-weight-bold text-white" :disabled="removal.busy.value">
-            Végleges törlés
-          </button>
+          <v-btn color="error" type="submit" :disabled="removal.busy.value">Végleges törlés</v-btn>
           <v-btn variant="outlined" type="button" @click="confirmingDelete = false">Mégse</v-btn>
         </div>
       </form>

@@ -142,13 +142,14 @@ async function submit() {
     <h2 class="mb-4 mt-0 font-display text-headline-small font-weight-bold">{{ rental.name }}</h2>
 
     <div class="mb-5">
-      <h3 class="label">Pálya / terem</h3>
+      <h3 class="text-body-medium font-weight-bold mb-1">Pálya / terem</h3>
       <div class="d-flex flex-wrap ga-2">
-        <button
+        <v-card
           v-for="r in rental.resources"
           :key="r.id"
-          type="button"
-          class="cursor-pointer rounded-lg bw-2 bg-white px-4 py-3 text-body-medium font-weight-medium"
+          hover
+          role="button"
+          class="px-4 py-3 bw-2 text-body-medium font-weight-medium"
           :class="resourceId === r.id ? 'bc-brand' : 'bc-line'"
           @click="resourceId = r.id"
         >
@@ -157,63 +158,31 @@ async function submit() {
             <span v-else class="d-inline-block sz-12 flex-shrink-0 rounded-pill" :style="{ background: r.color }" />
             {{ r.name }}
           </span>
-        </button>
+        </v-card>
       </div>
     </div>
 
     <div class="mb-5">
-      <h3 class="label">Időtartam</h3>
-      <div class="d-flex flex-wrap ga-2">
-        <button
-          v-for="m in durations"
-          :key="m"
-          type="button"
-          class="h-10 cursor-pointer rounded-lg px-3 text-body-medium font-weight-medium"
-          :class="minutes === m ? 'bc-brand bg-primary text-white' : 'bc-line bg-white'"
-          @click="minutes = m"
-        >
-          {{ durationText(m) }}
-        </button>
-      </div>
+      <h3 class="text-body-medium font-weight-bold mb-1">Időtartam</h3>
+      <v-chip-group v-model="minutes" column mandatory aria-label="Időtartam">
+        <v-chip v-for="m in durations" :key="m" :value="m" filter variant="outlined" color="primary">{{ durationText(m) }}</v-chip>
+      </v-chip-group>
       <p v-if="price !== null" class="mb-0 mt-2 text-body-medium text-medium-emphasis">Végösszeg: <b >{{ formatHuf(price) }}</b></p>
     </div>
 
-    <h3 class="label">Nap</h3>
-    <div class="mb-2 d-flex ga-2 overflow-x-auto pb-2">
-      <button
-        v-for="d in days"
-        :key="d.toISOString()"
-        type="button"
-        class="w-58 flex-shrink-0 cursor-pointer rounded-lg bw-2 bg-white px-2 py-2 text-center"
-        :class="date === toISO(d) ? 'bc-brand' : 'bc-line'"
-        :aria-pressed="date === toISO(d)"
-        @click="date = toISO(d)"
-      >
-        <span class="d-block text-body-small font-weight-medium text-medium-emphasis">{{ dayName(d) }}</span>
-        <span class="d-block text-title-medium font-weight-bold">{{ d.getDate() }}</span>
-      </button>
-    </div>
+    <h3 class="text-body-medium font-weight-bold mb-1">Nap</h3>
+    <v-chip-group v-model="date" mandatory show-arrows class="mb-2" aria-label="Nap">
+      <v-chip v-for="d in days" :key="d.toISOString()" :value="toISO(d)" filter variant="outlined" color="primary">{{ dayName(d) }} {{ d.getDate() }}</v-chip>
+    </v-chip-group>
     <v-text-field density="compact" type="date" label="Másik nap" v-model="date" :min="toISO(new Date())" aria-label="Másik nap" class="mb-5 w-48 mt-0" />
 
-    <h3 class="label">Kezdés</h3>
+    <h3 class="text-body-medium font-weight-bold mb-1">Kezdés</h3>
     <p v-if="!resourceId" class="text-body-medium text-medium-emphasis">Válassz pályát / termet.</p>
     <LoadingSpinner v-else-if="slotsLoading" size="sm" />
     <p v-else-if="slots.length === 0" class="text-body-medium text-medium-emphasis">Ezen a napon nincs szabad időpont – válassz másik napot vagy rövidebb időtartamot.</p>
-    <div v-else class="d-flex flex-wrap ga-2" role="radiogroup" aria-label="Kezdés">
-      <button
-        v-for="slot in slots"
-        :key="slot.time"
-        type="button"
-        role="radio"
-        :aria-checked="time === slot.time"
-        :disabled="!slot.available"
-        class="h-10 w-68 cursor-pointer rounded-lg px-3 text-body-medium font-weight-medium"
-        :class="time === slot.time ? 'bc-brand bg-primary text-white' : 'bc-line bg-white'"
-        @click="time = slot.time"
-      >
-        {{ slot.time }}
-      </button>
-    </div>
+    <v-chip-group v-else v-model="time" column aria-label="Kezdés">
+      <v-chip v-for="slot in slots" :key="slot.time" :value="slot.time" :disabled="!slot.available" filter variant="outlined" color="primary">{{ slot.time }}</v-chip>
+    </v-chip-group>
 
     <div class="mt-6 d-flex ga-3">
       <v-btn variant="outlined" type="button" @click="step = 1">← Vissza</v-btn>
