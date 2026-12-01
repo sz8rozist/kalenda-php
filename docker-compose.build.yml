@@ -1,0 +1,9 @@
+# Opcionális: az image helyi (szerveren vagy a gépeden való) építéséhez a GitHubról letöltött helyett.
+#   docker compose -f docker-compose.prod.yml -f docker-compose.build.yml build
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        VITE_SENTRY_DSN: ${VITE_SENTRY_DSN:-}

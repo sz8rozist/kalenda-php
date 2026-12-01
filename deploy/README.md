@@ -19,10 +19,20 @@ chmod 600 .env.prod
 Az `.env.prod` titkokat tartalmaz, **nincs commitolva** (a `.gitignore` kizárja).
 
 ## 3. Indítás
+Az éles image-et a **GitHub Actions** építi (`.github/workflows/docker.yml`) és a `ghcr.io/sz8rozist/kalenda-php:latest` néven tölti fel; a szerveren **nem épül semmi**, csak a kész image töltődik le.
+
+Előkészület (egyszer):
+- A GitHubon a repó **Actions** fülén várd meg, hogy a „Docker image” workflow lefusson (zöld pipa), így létezik az image.
+- Ha a csomag privát (privát repó esetén alapból az): a szerveren be kell jelentkezned a registrybe egy `read:packages` jogú GitHub tokennel (Settings → Developer settings → Personal access tokens):
+```bash
+echo GITHUB_TOKEN | docker login ghcr.io -u GITHUB_FELHASZNALO --password-stdin
+```
+  (A csomagot a GitHubon, a Package settings alatt nyilvánossá is teheted, akkor nem kell bejelentkezés.)
+
 ```bash
 ./deploy/deploy.sh
 ```
-Ez letölti a kódot, megépíti az image-et, elindítja az adatbázist, lefuttatja a migrációkat (friss adatbázison létrehozza a sémát), majd mindent elindít.
+Ez letölti a friss image-et, elindítja az adatbázist, lefuttatja a migrációkat (friss adatbázison létrehozza a sémát), majd mindent elindít.
 Az első indításnál a Caddy pár másodperc alatt kéri le a HTTPS-tanúsítványt.
 
 Nyisd meg: `https://a-domained`.
@@ -42,17 +52,19 @@ Kapcsold be ezeket az eseményeket: `checkout.session.completed`, `payment_inten
 A `glitchtip` szolgáltatás (a mellette futó PostgreSQL-lel és Valkey-vel) a `GLITCHTIP_HOST` aldomainen érhető el (A-rekord ugyanarra a VPS-re, a Caddy kér hozzá tanúsítványt). Az `.env.prod`-ban töltsd ki: `GLITCHTIP_HOST`, `GLITCHTIP_SECRET_KEY` (`openssl rand -hex 32`), `GLITCHTIP_DB_PASSWORD`, `BREVO_API_KEY` (a GlitchTip levelei: meghívók, jelszó-visszaállítás).
 1. Az első indítás után nyisd meg `https://GLITCHTIP_HOST`, és **regisztrálj** – az első felhasználó lesz az admin, utána a regisztráció le van tiltva (tagokat meghívóval veszel fel).
 2. Hozz létre egy szervezetet és **két projektet**: egy „PHP / Symfony” (API) és egy „Vue” (böngésző) típusút. Mindegyiknek van DSN-je (`https://kulcs@GLITCHTIP_HOST/ID`).
-3. Az API DSN-jét told az `.env.prod` `SENTRY_DSN`, a böngészőét a `VITE_SENTRY_DSN` sorába, majd `./deploy/deploy.sh` (a böngészős DSN build-idejű, ezért újraépítés kell).
+3. Az API DSN-jét told az `.env.prod` `SENTRY_DSN` sorába, majd `./deploy/deploy.sh`. A böngészőét a GitHubon vedd fel `VITE_SENTRY_DSN` változóként (Settings → Secrets and variables → Actions → Variables), és futtasd újra a „Docker image” workflow-t – az image építésekor kerül a felületbe.
 4. Kipróbálás: `docker compose -f docker-compose.prod.yml --env-file .env.prod exec app php bin/console sentry:test` – a teszt-üzenet pár másodperc múlva megjelenik a GlitchTipben.
 5. A GlitchTipben állítsd be az értesítést (Project → Alerts), hogy új hibánál e-mailt kapj.
 A kliens hibái (4xx: érvénytelen kérés, 404, jogosultság, túl sok kérés) nem kerülnek jelentésre, csak a 5xx és a kezeletlen kivételek. Személyes adatot nem küldünk. Az események alapból 30 napig maradnak meg.
 Az Uptime Kuma (leállás-figyelés) külön, egyszerű kiegészítés lehet; a GlitchTip a kódhibákat látja.
 
 ## 7. Frissítés
+Push a `main`-re → a GitHub Actions megépíti az új image-et → a szerveren:
 ```bash
 ./deploy/deploy.sh
 ```
-(`git pull` + újraépítés + migráció + újraindítás.)
+Ez csak a megváltozott image-rétegeket húzza le, lefuttatja a migrációkat és újraindítja az appot. A repó fájljait (compose, szkriptek) **nem** frissíti; ha azok is változtak, használd: `./deploy/deploy.sh --config` (előtte `git pull`). Az összes külső image (MariaDB, GlitchTip…) frissítése: `./deploy/deploy.sh --all`.
+A böngészős hibajelentő DSN-je (`VITE_SENTRY_DSN`) az image építésekor kerül be: a GitHubon, a repó Settings → Secrets and variables → Actions → **Variables** alatt vedd fel `VITE_SENTRY_DSN` néven, majd indítsd újra a „Docker image” workflow-t.
 
 ## 8. Mentés
 ```bash
