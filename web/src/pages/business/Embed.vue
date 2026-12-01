@@ -27,37 +27,34 @@ async function copy() {
 </script>
 
 <template>
-  <h1 class="m-0 font-display text-[28px] font-extrabold">Beágyazás</h1>
-  <p class="mb-5 mt-1 text-muted">Tedd a foglalási oldalt a saját weboldaladra: a vendégek az oldaladról maradva foglalhatnak.</p>
+  <h1 class="ma-0 font-display fs-28 font-weight-bold">Beágyazás</h1>
+  <p class="mb-5 mt-1 text-medium-emphasis">Tedd a foglalási oldalt a saját weboldaladra: a vendégek az oldaladról maradva foglalhatnak.</p>
 
-  <div class="grid gap-5 lg:grid-cols-2">
-    <section class="card">
-      <h2 class="mb-3 mt-0 font-display text-xl font-bold">Beágyazási kód</h2>
-      <div class="mb-3 flex flex-col gap-2 text-sm">
-        <label class="flex items-start gap-2.5">
-          <input v-model="mode" type="radio" value="auto" class="mt-0.5 accent-brand" />
-          <span><b>Automatikus magasság</b> (ajánlott)<br /><span class="text-muted">Egy kis script az iframe-et a tartalomhoz igazítja, nincs belső görgetősáv.</span></span>
-        </label>
-        <label class="flex items-start gap-2.5">
-          <input v-model="mode" type="radio" value="fixed" class="mt-0.5 accent-brand" />
-          <span><b>Rögzített magasság</b><br /><span class="text-muted">Script nélkül; ha a tartalom hosszabb, az iframe-en belül görgethető.</span></span>
-        </label>
-      </div>
+  <div class="d-grid ga-5 cols-lg-2">
+    <v-card tag="section" class="pa-6">
+      <h2 class="mb-3 mt-0 font-display text-title-large font-weight-bold">Beágyazási kód</h2>
+      <v-radio-group v-model="mode" class="mb-3">
+        <v-radio value="auto">
+          <template #label><span><b>Automatikus magasság</b> (ajánlott)<br /><span class="text-medium-emphasis">Egy kis script az iframe-et a tartalomhoz igazítja, nincs belső görgetősáv.</span></span></template>
+        </v-radio>
+        <v-radio value="fixed">
+          <template #label><span><b>Rögzített magasság</b><br /><span class="text-medium-emphasis">Script nélkül; ha a tartalom hosszabb, az iframe-en belül görgethető.</span></span></template>
+        </v-radio>
+      </v-radio-group>
       <div v-if="mode === 'fixed'" class="mb-3">
-        <label class="label" for="h">Magasság (px)</label>
-        <input id="h" v-model.number="height" type="number" min="400" max="2000" step="20" class="input !w-32" />
+        <v-text-field density="compact" type="number" id="h" v-model.number="height" min="400" max="2000" step="20" class="w-32 mt-0" />
       </div>
-      <textarea class="input mb-3 h-36 font-mono text-xs" readonly :value="snippet" @focus="($event.target as HTMLTextAreaElement).select()" />
-      <button type="button" class="btn-primary" @click="copy">{{ copied ? 'Másolva' : 'Kód másolása' }}</button>
-      <p class="mb-0 mt-4 text-sm text-muted">
+      <v-textarea density="compact" readonly :value="snippet" @focus="($event.target as HTMLTextAreaElement).select()" class="mb-3 h-36 font-mono text-body-small mt-0" />
+      <v-btn color="primary" type="button" @click="copy">{{ copied ? 'Másolva' : 'Kód másolása' }}</v-btn>
+      <p class="mb-0 mt-4 text-body-medium text-medium-emphasis">
         A bankkártyás előleg fizetése a Stripe oldalán történik (az nem nyílhat meg iframe-ben), a vendég a fizetés után a foglalás-kezelő oldalra érkezik, onnan vissza tud lépni a te oldaladra.
       </p>
-    </section>
+    </v-card>
 
-    <section class="card">
-      <h2 class="mb-3 mt-0 font-display text-xl font-bold">Előnézet</h2>
-      <iframe :src="embedUrl" title="Időpontfoglalás előnézet" class="h-[620px] w-full rounded-xl border border-line bg-white" />
-      <p class="mb-0 mt-3 text-sm text-muted">Közvetlen link: <a :href="embedUrl" target="_blank" class="font-semibold text-brand">{{ embedUrl }}</a></p>
-    </section>
+    <v-card tag="section" class="pa-6">
+      <h2 class="mb-3 mt-0 font-display text-title-large font-weight-bold">Előnézet</h2>
+      <iframe :src="embedUrl" title="Időpontfoglalás előnézet" class="h-620 w-100 rounded-lg border bc-line bg-white" />
+      <p class="mb-0 mt-3 text-body-medium text-medium-emphasis">Közvetlen link: <a :href="embedUrl" target="_blank" class="font-weight-medium text-primary">{{ embedUrl }}</a></p>
+    </v-card>
   </div>
 </template>

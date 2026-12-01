@@ -88,40 +88,32 @@ async function save() {
   <PageHeader title="Számlázási beállítások" subtitle="A bizonylatokat a saját számlázó fiókodba (Billingo vagy Számlázz.hu) állítjuk ki." />
 
   <LoadingSpinner v-if="!settings" />
-  <form v-else class="card max-w-[720px]" novalidate @submit.prevent="save">
+  <v-card tag="form" v-else novalidate @submit.prevent="save" class="mw-720 pa-6">
     <FormMessage v-if="saved" tone="ok" text="A beállítások mentve." />
     <FormMessage :text="form.message.value || form.error('enabled') || form.error('provider')" />
-    <FormField label="Számlázó szolgáltató" for="prov" :error="form.error('provider')">
-      <select id="prov" v-model="form.values.provider" class="input"><option value="billingo">Billingo</option><option value="szamlazzhu">Számlázz.hu</option></select>
-    </FormField>
+    <v-select label="Számlázó szolgáltató" :error-messages="form.error('provider')" id="prov" :items="[{ title: 'Billingo', value: 'billingo' }, { title: 'Számlázz.hu', value: 'szamlazzhu' }]" v-model="form.values.provider" />
 
-    <label class="mb-4 flex items-center gap-2 text-sm font-semibold"><input v-model="form.values.enabled" type="checkbox" class="size-[18px] accent-brand" /> Számlázás bekapcsolva</label>
+    <v-checkbox v-model="form.values.enabled" label="Számlázás bekapcsolva" class="mb-4 font-weight-medium" />
 
     <FormField v-if="form.values.provider === 'szamlazzhu'" label="Számlázz.hu Számla Agent kulcs" for="agent" :error="form.error('agent_key')" :hint="settings.has_agent_key ? 'Már van mentett kulcs – csak akkor írd be újra, ha cserélni szeretnéd.' : 'A Számlázz.hu Beállítások → Számla Agent oldalán generálható.'">
-      <div class="flex gap-2"><input id="agent" v-model="form.values.agent_key" class="input" type="password" autocomplete="off" :placeholder="settings.has_agent_key ? '••••••••' : ''" /><button type="button" class="btn-ghost shrink-0" @click="testAgent">Ellenőrzés</button></div>
-      <p v-if="agentMessage" class="mt-1 text-[13px] font-semibold" :class="agentOk ? 'text-ok' : 'text-danger'">{{ agentMessage }}</p>
+      <div class="d-flex ga-2"><v-text-field density="compact" type="password" id="agent" v-model="form.values.agent_key" autocomplete="off" :placeholder="settings.has_agent_key ? '••••••••' : ''" class="mt-0" /><v-btn variant="outlined" type="button" @click="testAgent" class="flex-shrink-0">Ellenőrzés</v-btn></div>
+      <p v-if="agentMessage" class="mt-1 fs-13 font-weight-medium" :class="agentOk ? 'text-success' : 'text-error'">{{ agentMessage }}</p>
     </FormField>
 
     <FormField v-if="form.values.provider === 'billingo'" label="Billingo API-kulcs" for="key" :error="form.error('api_key')" :hint="settings.has_api_key ? 'Már van mentett kulcs – csak akkor írd be újra, ha cserélni szeretnéd.' : 'A Billingo Beállítások → API menüjéből.'">
-      <div class="flex gap-2"><input id="key" v-model="form.values.api_key" class="input" type="password" autocomplete="off" :placeholder="settings.has_api_key ? '••••••••' : ''" /><button type="button" class="btn-ghost shrink-0" @click="loadBlocks">Ellenőrzés</button></div>
-      <p v-if="blockError" class="mt-1 text-[13px] font-semibold text-danger">{{ blockError }}</p>
+      <div class="d-flex ga-2"><v-text-field density="compact" type="password" id="key" v-model="form.values.api_key" autocomplete="off" :placeholder="settings.has_api_key ? '••••••••' : ''" class="mt-0" /><v-btn variant="outlined" type="button" @click="loadBlocks" class="flex-shrink-0">Ellenőrzés</v-btn></div>
+      <p v-if="blockError" class="mt-1 fs-13 font-weight-medium text-error">{{ blockError }}</p>
     </FormField>
 
-    <div class="grid gap-x-4 sm:grid-cols-2">
-      <FormField v-if="form.values.provider === 'billingo'" label="Számlatömb" for="blk" :error="form.error('block_id')">
-        <select id="blk" v-model="form.values.block_id" class="input"><option :value="null">Válassz…</option><option v-for="b in blocks.filter((x) => x.type !== 'receipt')" :key="b.id" :value="b.id">{{ b.label }}</option></select>
-      </FormField>
-      <FormField v-if="form.values.provider === 'billingo'" label="Nyugtatömb" for="rblk" :error="form.error('receipt_block_id')" hint="csak nyugtához">
-        <select id="rblk" v-model="form.values.receipt_block_id" class="input"><option :value="null">Nincs</option><option v-for="b in blocks.filter((x) => x.type === 'receipt')" :key="b.id" :value="b.id">{{ b.label }}</option></select>
-      </FormField>
-      <FormField label="Bizonylat típusa" for="dt" :error="form.error('document_type')"><select id="dt" v-model="form.values.document_type" class="input"><option value="invoice">Számla</option><option value="receipt">Nyugta</option></select></FormField>
-      <FormField label="Alapértelmezett ÁFA" for="vat" :error="form.error('vat')"><select id="vat" v-model="form.values.vat" class="input"><option v-for="c in settings.vat_codes" :key="c" :value="c">{{ c }}</option></select></FormField>
-      <FormField label="Kiállítás módja" for="im" :error="form.error('invoice_mode')" hint="Automatikusan: online fizetéskor és a pénztárban azonnal.">
-        <select id="im" v-model="form.values.invoice_mode" class="input"><option value="auto">Automatikus</option><option value="manual">Kézi</option></select>
-      </FormField>
-      <FormField label="Utalvány ÁFA" for="vm" :error="form.error('voucher_vat_mode')"><select id="vm" v-model="form.values.voucher_vat_mode" class="input"><option value="on_sale">Eladáskor</option><option value="on_redemption">Beváltáskor</option></select></FormField>
+    <div class="d-grid gc-4 cols-sm-2">
+      <v-select label="Számlatömb" :error-messages="form.error('block_id')" id="blk" :items="[{ label: 'Válassz…', id: null }, ...blocks.filter((x) => x.type !== 'receipt')]" item-title="label" item-value="id" v-model="form.values.block_id" v-if="form.values.provider === 'billingo'" />
+      <v-select label="Nyugtatömb" :error-messages="form.error('receipt_block_id')" hint="csak nyugtához" persistent-hint id="rblk" :items="[{ label: 'Nincs', id: null }, ...blocks.filter((x) => x.type === 'receipt')]" item-title="label" item-value="id" v-model="form.values.receipt_block_id" v-if="form.values.provider === 'billingo'" />
+      <v-select label="Bizonylat típusa" :error-messages="form.error('document_type')" id="dt" :items="[{ title: 'Számla', value: 'invoice' }, { title: 'Nyugta', value: 'receipt' }]" v-model="form.values.document_type" />
+      <v-select label="Alapértelmezett ÁFA" :error-messages="form.error('vat')" id="vat" :items="settings.vat_codes.map((c) => ({ title: `${c}`, value: c }))" v-model="form.values.vat" />
+      <v-select label="Kiállítás módja" :error-messages="form.error('invoice_mode')" hint="Automatikusan: online fizetéskor és a pénztárban azonnal." persistent-hint id="im" :items="[{ title: 'Automatikus', value: 'auto' }, { title: 'Kézi', value: 'manual' }]" v-model="form.values.invoice_mode" />
+      <v-select label="Utalvány ÁFA" :error-messages="form.error('voucher_vat_mode')" id="vm" :items="[{ title: 'Eladáskor', value: 'on_sale' }, { title: 'Beváltáskor', value: 'on_redemption' }]" v-model="form.values.voucher_vat_mode" />
     </div>
-    <label class="mb-5 flex items-center gap-2 text-sm"><input v-model="form.values.auto_send" type="checkbox" class="size-[18px] accent-brand" /> A számlázó küldje ki e-mailben a vevőnek</label>
-    <button type="submit" class="btn-primary" :disabled="form.busy.value">Mentés</button>
-  </form>
+    <v-checkbox v-model="form.values.auto_send" label="A számlázó küldje ki e-mailben a vevőnek" class="mb-5" />
+    <v-btn color="primary" type="submit" :disabled="form.busy.value">Mentés</v-btn>
+  </v-card>
 </template>

@@ -39,42 +39,39 @@ const fmt = (iso: string) => `${iso.slice(0, 10)} ${iso.slice(11, 16)}`
 </script>
 
 <template>
-  <div class="mb-4 flex flex-wrap gap-3">
-    <input v-model="search" class="input !w-64" type="search" placeholder="Keresés: név, e-mail, telefon" aria-label="Keresés" />
-    <select v-model="status" class="input !w-48" aria-label="Státusz szűrő">
-      <option value="">Minden státusz</option>
-      <option v-for="(label, key) in STATUS_LABEL" :key="key" :value="key">{{ label }}</option>
-    </select>
+  <div class="mb-4 d-flex flex-wrap ga-3">
+    <v-text-field density="compact" type="search" label="Keresés" v-model="search" placeholder="Keresés: név, e-mail, telefon" aria-label="Keresés" class="w-64 mt-0" />
+    <v-select density="compact" label="Státusz szűrő" :items="[{ title: 'Minden státusz', value: '' }, ...Object.entries(STATUS_LABEL).map(([key, label]) => ({ title: `${label}`, value: key }))]" v-model="status" aria-label="Státusz szűrő" class="w-48 mt-0" />
   </div>
 
   <LoadingSpinner v-if="loading" />
-  <p v-else-if="rows.length === 0" class="card text-muted">Nincs a szűrésnek megfelelő foglalás.</p>
-  <div v-else class="card overflow-x-auto !p-0">
-    <table class="w-full border-collapse text-left text-sm">
+  <v-card tag="p" v-else-if="rows.length === 0" class="text-medium-emphasis pa-6">Nincs a szűrésnek megfelelő foglalás.</v-card>
+  <v-card v-else class="overflow-x-auto pa-0">
+    <v-table density="comfortable">
       <thead>
-        <tr class="border-b border-line-soft text-muted">
-          <th class="px-4 py-3 font-semibold">Időpont</th>
-          <th class="px-4 py-3 font-semibold">Ügyfél</th>
-          <th class="px-4 py-3 font-semibold">Szolgáltatás</th>
-          <th class="px-4 py-3 font-semibold">Munkatárs</th>
-          <th class="px-4 py-3 font-semibold">Ár</th>
-          <th class="px-4 py-3 font-semibold">Státusz</th>
+        <tr class="border-b bc-soft text-medium-emphasis">
+          <th class="px-4 py-3 font-weight-medium">Időpont</th>
+          <th class="px-4 py-3 font-weight-medium">Ügyfél</th>
+          <th class="px-4 py-3 font-weight-medium">Szolgáltatás</th>
+          <th class="px-4 py-3 font-weight-medium">Munkatárs</th>
+          <th class="px-4 py-3 font-weight-medium">Ár</th>
+          <th class="px-4 py-3 font-weight-medium">Státusz</th>
         </tr>
       </thead>
       <tbody>
-        <tr v-for="a in rows" :key="a.id" class="cursor-pointer border-b border-line-soft last:border-0 hover:bg-surface-2" @click="router.push(`/business/${businessId}/appointments/${a.id}`)">
-          <td class="whitespace-nowrap px-4 py-3 font-semibold">{{ fmt(a.starts_at) }}</td>
+        <tr v-for="a in rows" :key="a.id" class="cursor-pointer border-b bc-soft last-nb" @click="router.push(`/business/${businessId}/appointments/${a.id}`)">
+          <td class="text-no-wrap px-4 py-3 font-weight-medium">{{ fmt(a.starts_at) }}</td>
           <td class="px-4 py-3">{{ a.customer?.name ?? '–' }}</td>
           <td class="px-4 py-3">
-            <span v-if="a.service" class="mr-2 inline-block size-2.5 rounded-full" :style="{ background: a.service.color }" />{{ a.service?.name }}
+            <span v-if="a.service" class="me-2 d-inline-block sz-10 rounded-pill" :style="{ background: a.service.color }" />{{ a.service?.name }}
           </td>
           <td class="px-4 py-3">{{ a.staff?.name }}</td>
           <td class="px-4 py-3">{{ formatHuf(a.total_price_huf) }}</td>
           <td class="px-4 py-3">{{ STATUS_LABEL[a.status] }}</td>
         </tr>
       </tbody>
-    </table>
-  </div>
+    </v-table>
+  </v-card>
 
   <Pagination v-if="page.totalPages > 1" :page="page.number" :total-pages="page.totalPages" :total-elements="page.totalElements" label="foglalás" @change="load" />
 </template>

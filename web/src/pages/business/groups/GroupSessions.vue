@@ -50,42 +50,35 @@ const day = (iso: string) => parseISO(dateOf(iso)).toLocaleDateString('hu-HU', {
 <template>
   <PageHeader title="Csoportos alkalmak" subtitle="Előre kiírt, létszámkorlátos alkalmak – az ügyfelek a foglalási oldalon jelentkezhetnek.">
     <template #actions>
-      <RouterLink :to="`${base}/group-sessions/create`" class="btn-primary no-underline">Új alkalom</RouterLink>
+      <v-btn color="primary" :to="`${base}/group-sessions/create`">Új alkalom</v-btn>
     </template>
   </PageHeader>
 
-  <div class="mb-5 flex flex-wrap items-end gap-3">
-    <label class="text-sm font-semibold">Ettől<input v-model="from" type="date" class="input mt-1 !w-44" /></label>
-    <label class="text-sm font-semibold">Eddig<input v-model="to" type="date" class="input mt-1 !w-44" /></label>
-    <label class="text-sm font-semibold">
-      Állapot
-      <select v-model="status" class="input mt-1 !w-44">
-        <option value="scheduled">Kiírt</option>
-        <option value="cancelled">Lemondott</option>
-        <option value="">Mind</option>
-      </select>
-    </label>
+  <div class="mb-5 d-flex flex-wrap align-end ga-3">
+    <v-text-field type="date" label="Ettől" v-model="from" class="mt-1 w-44 text-body-medium font-weight-medium" />
+    <v-text-field type="date" label="Eddig" v-model="to" class="mt-1 w-44 text-body-medium font-weight-medium" />
+    <v-select label="Állapot" :items="[{ title: 'Kiírt', value: 'scheduled' }, { title: 'Lemondott', value: 'cancelled' }, { title: 'Mind', value: '' }]" v-model="status" class="mt-1 w-44 text-body-medium font-weight-medium" />
   </div>
 
   <FormMessage :text="error" />
   <LoadingSpinner v-if="loading" />
-  <p v-else-if="sessions.length === 0" class="card text-muted">Ebben az időszakban nincs alkalom.</p>
-  <ul v-else class="m-0 grid list-none gap-3 p-0">
+  <v-card tag="p" v-else-if="sessions.length === 0" class="text-medium-emphasis pa-6">Ebben az időszakban nincs alkalom.</v-card>
+  <ul v-else class="ma-0 d-grid list-none ga-3 pa-0">
     <li v-for="g in sessions" :key="g.id">
-      <RouterLink :to="`${base}/group-sessions/${g.id}`" class="card flex flex-wrap items-center justify-between gap-3 !p-4 text-ink no-underline hover:border-brand" :class="{ 'opacity-60': g.status === 'cancelled' }">
-        <div class="flex items-center gap-3">
-          <span class="h-10 w-1.5 rounded-full" :style="{ background: g.service?.color }" aria-hidden="true" />
+      <v-card :to="`${base}/group-sessions/${g.id}`" :class="{ 'op-60': g.status === 'cancelled' }" class="d-flex flex-wrap align-center justify-space-between ga-3 pa-4 text-decoration-none">
+        <div class="d-flex align-center ga-3">
+          <span class="h-10 w-6 rounded-pill" :style="{ background: g.service?.color }" aria-hidden="true" />
           <div>
             <b>{{ g.service?.name }}</b>
-            <span v-if="g.status === 'cancelled'" class="ml-2 rounded-full bg-danger-soft px-2 py-0.5 text-xs font-semibold text-danger">lemondva</span>
-            <div class="text-sm text-muted">{{ day(g.starts_at) }}, {{ timeOf(g.starts_at) }}–{{ timeOf(g.ends_at) }} · {{ g.staff?.name }}</div>
+            <span v-if="g.status === 'cancelled'" class="ms-2 rounded-pill bg-danger-soft px-2 py-1 text-body-small font-weight-medium text-error">lemondva</span>
+            <div class="text-body-medium text-medium-emphasis">{{ day(g.starts_at) }}, {{ timeOf(g.starts_at) }}–{{ timeOf(g.ends_at) }} · {{ g.staff?.name }}</div>
           </div>
         </div>
-        <div class="text-right text-sm">
+        <div class="text-right text-body-medium">
           <b>{{ g.booked }} / {{ g.capacity }}</b> fő<br />
-          <span class="text-muted">{{ formatHuf(g.price_huf) }}</span>
+          <span class="text-medium-emphasis">{{ formatHuf(g.price_huf) }}</span>
         </div>
-      </RouterLink>
+      </v-card>
     </li>
   </ul>
 

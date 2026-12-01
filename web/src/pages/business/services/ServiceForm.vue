@@ -81,56 +81,32 @@ async function save() {
   <PageHeader :title="editing ? 'Szolgáltatás szerkesztése' : 'Új szolgáltatás'" />
 
   <LoadingSpinner v-if="loading" />
-  <form v-else class="card max-w-[640px]" novalidate @submit.prevent="save">
+  <v-card tag="form" v-else novalidate @submit.prevent="save" class="mw-640 pa-6">
     <FormMessage :text="form.message.value" />
 
     <ImageUpload v-if="editing" v-model="imageUrl" label="Kép" :endpoint="`/businesses/${businessId}/booking-page/services/${serviceId}/image`" hint="A foglalási oldalon jelenik meg. A képet azonnal menti a rendszer." />
-    <FormField label="Szolgáltatás neve" for="name" :error="form.error('name')">
-      <input id="name" v-model="form.values.name" class="input" placeholder="pl. Női hajvágás" />
-    </FormField>
-    <FormField v-if="modes.group || modes.rental || form.values.kind !== 'single'" label="Foglalás típusa" for="kind" :error="form.error('is_group') || form.error('is_rental')">
-      <select id="kind" v-model="form.values.kind" class="input">
-        <option value="single">Egyéni időpont</option>
-        <option v-if="modes.group || form.values.kind === 'group'" value="group">Csoportos alkalom (előre kiírt időpontokkal)</option>
-        <option v-if="modes.rental || form.values.kind === 'rental'" value="rental">Pálya / terem bérlése (óradíjas)</option>
-      </select>
-    </FormField>
-    <FormField label="Leírás" for="description" :error="form.error('description')" hint="opcionális – a foglalási oldalon jelenik meg">
-      <textarea id="description" v-model="form.values.description" class="input !h-24 py-3" />
-    </FormField>
-    <div class="grid gap-4 sm:grid-cols-2">
-      <FormField :label="form.values.kind === 'rental' ? 'Legrövidebb bérlés (perc)' : 'Időtartam (perc)'" for="duration" :error="form.error('duration_minutes')">
-        <input id="duration" v-model.number="form.values.duration_minutes" class="input" type="number" min="5" max="480" step="5" />
-      </FormField>
+    <v-text-field label="Szolgáltatás neve" :error-messages="form.error('name')" id="name" v-model="form.values.name" placeholder="pl. Női hajvágás" />
+    <v-select label="Foglalás típusa" :error-messages="form.error('is_group') || form.error('is_rental')" id="kind" :items="[{ title: 'Egyéni időpont', value: 'single' }, { title: 'Csoportos alkalom (előre kiírt időpontokkal)', value: 'group' }, { title: 'Pálya / terem bérlése (óradíjas)', value: 'rental' }]" v-model="form.values.kind" v-if="modes.group || modes.rental || form.values.kind !== 'single'" />
+    <v-textarea label="Leírás" :error-messages="form.error('description')" hint="opcionális – a foglalási oldalon jelenik meg" persistent-hint id="description" v-model="form.values.description" class="h-24 py-3" />
+    <div class="d-grid ga-4 cols-sm-2">
+      <v-text-field type="number" :label="form.values.kind === 'rental' ? 'Legrövidebb bérlés (perc)' : 'Időtartam (perc)'" :error-messages="form.error('duration_minutes')" id="duration" v-model.number="form.values.duration_minutes" min="5" max="480" step="5" />
       <template v-if="form.values.kind === 'rental'">
-        <FormField label="Leghosszabb bérlés (perc)" for="maxdur" :error="form.error('max_duration_minutes')">
-          <input id="maxdur" v-model.number="form.values.max_duration_minutes" class="input" type="number" min="5" max="720" step="5" />
-        </FormField>
-        <FormField label="Lépésköz (perc)" for="step" :error="form.error('duration_step_minutes')" hint="pl. 30 → 60, 90, 120 perc">
-          <input id="step" v-model.number="form.values.duration_step_minutes" class="input" type="number" min="5" max="240" step="5" />
-        </FormField>
+        <v-text-field type="number" label="Leghosszabb bérlés (perc)" :error-messages="form.error('max_duration_minutes')" id="maxdur" v-model.number="form.values.max_duration_minutes" min="5" max="720" step="5" />
+        <v-text-field type="number" label="Lépésköz (perc)" :error-messages="form.error('duration_step_minutes')" hint="pl. 30 → 60, 90, 120 perc" persistent-hint id="step" v-model.number="form.values.duration_step_minutes" min="5" max="240" step="5" />
       </template>
-      <FormField :label="form.values.kind === 'rental' ? 'Óradíj (Ft)' : 'Ár (Ft)'" for="price" :error="form.error('price_huf')" hint="opcionális">
-        <input id="price" v-model.number="form.values.price_huf" class="input" type="number" min="0" step="500" />
-      </FormField>
-      <FormField label="Puffer előtte (perc)" for="before" :error="form.error('buffer_time_before')">
-        <input id="before" v-model.number="form.values.buffer_time_before" class="input" type="number" min="0" max="120" step="5" />
-      </FormField>
-      <FormField label="Puffer utána (perc)" for="after" :error="form.error('buffer_time_after')">
-        <input id="after" v-model.number="form.values.buffer_time_after" class="input" type="number" min="0" max="120" step="5" />
-      </FormField>
+      <v-text-field type="number" :label="form.values.kind === 'rental' ? 'Óradíj (Ft)' : 'Ár (Ft)'" :error-messages="form.error('price_huf')" hint="opcionális" persistent-hint id="price" v-model.number="form.values.price_huf" min="0" step="500" />
+      <v-text-field type="number" label="Puffer előtte (perc)" :error-messages="form.error('buffer_time_before')" id="before" v-model.number="form.values.buffer_time_before" min="0" max="120" step="5" />
+      <v-text-field type="number" label="Puffer utána (perc)" :error-messages="form.error('buffer_time_after')" id="after" v-model.number="form.values.buffer_time_after" min="0" max="120" step="5" />
     </div>
     <FormField label="Szín a naptárban" for="color" :error="form.error('color')">
       <ColorField v-model="form.values.color" />
     </FormField>
-    <label class="mb-6 flex items-center gap-2 text-sm">
-      <input v-model="form.values.is_active" type="checkbox" class="size-[18px] accent-brand" /> Aktív (foglalható)
-    </label>
+    <v-checkbox v-model="form.values.is_active" label="Aktív (foglalható)" class="mb-6" />
 
-    <div class="flex gap-3">
-      <button type="submit" class="btn-primary" :disabled="form.busy.value">Mentés</button>
-      <RouterLink :to="`/business/${businessId}/services`" class="btn-ghost no-underline">Mégse</RouterLink>
+    <div class="d-flex ga-3">
+      <v-btn color="primary" type="submit" :disabled="form.busy.value">Mentés</v-btn>
+      <v-btn variant="outlined" :to="`/business/${businessId}/services`">Mégse</v-btn>
     </div>
-  </form>
+  </v-card>
   <ServiceRecipe v-if="editing && !loading && business.current?.plan_features?.inventory" :business-id="businessId as string" :service-id="serviceId!" />
 </template>

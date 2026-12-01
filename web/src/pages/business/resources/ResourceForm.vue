@@ -52,31 +52,25 @@ async function save() {
   <PageHeader :title="editing ? 'Pálya / terem szerkesztése' : 'Új pálya / terem'" />
 
   <LoadingSpinner v-if="loading" />
-  <form v-else class="card max-w-[640px]" novalidate @submit.prevent="save">
+  <v-card tag="form" v-else novalidate @submit.prevent="save" class="mw-640 pa-6">
     <FormMessage :text="form.message.value || form.error('service_ids.0')" />
     <ImageUpload v-if="editing" v-model="photoUrl" label="Fotó" :endpoint="`/businesses/${businessId}/booking-page/staff/${staffId}/photo`" hint="A foglalási oldalon jelenik meg. A képet azonnal menti a rendszer." />
-    <FormField label="Név" for="name" :error="form.error('name')"><input id="name" v-model="form.values.name" class="input" placeholder="pl. 1-es pálya" /></FormField>
-    <FormField label="Leírás" for="bio" :error="form.error('bio')" hint="opcionális – a foglalási oldalon jelenik meg">
-      <textarea id="bio" v-model="form.values.bio" class="input !h-24 py-3" />
-    </FormField>
+    <v-text-field label="Név" :error-messages="form.error('name')" id="name" v-model="form.values.name" placeholder="pl. 1-es pálya" />
+    <v-textarea label="Leírás" :error-messages="form.error('bio')" hint="opcionális – a foglalási oldalon jelenik meg" persistent-hint id="bio" v-model="form.values.bio" class="h-24 py-3" />
     <FormField label="Szín a naptárban" for="color" :error="form.error('color')"><ColorField v-model="form.values.color" /></FormField>
 
-    <fieldset class="mb-5 border-0 p-0">
+    <fieldset class="mb-5 border-0 pa-0">
       <legend class="label">Bérelhető szolgáltatások</legend>
-      <p v-if="rentals.length === 0" class="text-sm text-muted">
+      <p v-if="rentals.length === 0" class="text-body-medium text-medium-emphasis">
         Még nincs bérlés típusú szolgáltatás. Hozz létre egyet a Szolgáltatások között (Pálya / terem bérlése típussal).
       </p>
-      <label v-for="s in rentals" :key="s.id" class="mb-2 flex items-center gap-2.5 text-sm">
-        <input v-model="selected" type="checkbox" :value="s.id" class="size-[18px] accent-brand" />
-        <span class="inline-block size-3 rounded-full" :style="{ background: s.color }" /> {{ s.name }}
-        <span class="text-muted">· {{ s.duration_minutes }}–{{ s.max_duration_minutes ?? s.duration_minutes }} perc</span>
-      </label>
+      <v-checkbox v-model="selected" :value="s.id" v-for="s in rentals" :key="s.id" class="mb-2"><template #label><span class="d-inline-block sz-12 rounded-pill" :style="{ background: s.color }" /> {{ s.name }} <span class="text-medium-emphasis">· {{ s.duration_minutes }}–{{ s.max_duration_minutes ?? s.duration_minutes }} perc</span></template></v-checkbox>
     </fieldset>
 
-    <label class="mb-6 flex items-center gap-2 text-sm"><input v-model="form.values.is_active" type="checkbox" class="size-[18px] accent-brand" /> Aktív (foglalható)</label>
-    <div class="flex gap-3">
-      <button type="submit" class="btn-primary" :disabled="form.busy.value">Mentés</button>
-      <RouterLink :to="`/business/${businessId}/resources`" class="btn-ghost no-underline">Mégse</RouterLink>
+    <v-checkbox v-model="form.values.is_active" label="Aktív (foglalható)" class="mb-6" />
+    <div class="d-flex ga-3">
+      <v-btn color="primary" type="submit" :disabled="form.busy.value">Mentés</v-btn>
+      <v-btn variant="outlined" :to="`/business/${businessId}/resources`">Mégse</v-btn>
     </div>
-  </form>
+  </v-card>
 </template>

@@ -51,7 +51,7 @@ watch([subjectType, actor, search, from, to], () => {
   }, 300)
 })
 
-const ACTION = { created: { label: 'létrehozta', cls: 'bg-ok-soft text-ok' }, updated: { label: 'módosította', cls: 'bg-brand-soft text-brand' }, deleted: { label: 'törölte', cls: 'bg-danger-soft text-danger' } } as Record<string, { label: string; cls: string }>
+const ACTION = { created: { label: 'létrehozta', cls: 'bg-success-soft text-success' }, updated: { label: 'módosította', cls: 'bg-brand-soft text-primary' }, deleted: { label: 'törölte', cls: 'bg-danger-soft text-error' } } as Record<string, { label: string; cls: string }>
 const ACTOR = { owner: 'Tulajdonos', staff: 'Munkatárs', customer: 'Vendég', system: 'Rendszer' } as Record<string, string>
 const SUBJECT = { Expense: 'Kiadás', Product: 'Termék', Payment: 'Pénztári tétel', Appointment: 'Foglalás', PurchaseOrder: 'Beszerzés', LoyaltyTransaction: 'Hűségpont', CustomerPass: 'Bérlet / utalvány', Campaign: 'Kampány' } as Record<string, string>
 const show = (v: unknown) => (v === null || v === undefined || v === '' ? '–' : String(v))
@@ -60,36 +60,39 @@ const show = (v: unknown) => (v === null || v === undefined || v === '' ? '–' 
 <template>
   <PageHeader title="Tevékenységnapló" :subtitle="data ? `Ki mit módosított – a bejegyzések ${data.retention_days} napig maradnak meg.` : ''" />
 
-  <div class="mb-5 flex flex-wrap items-end gap-3">
-    <label class="text-sm font-semibold">Típus<select v-model="subjectType" class="input mt-1 !w-44"><option value="">Mind</option><option v-for="t in data?.subject_types" :key="t" :value="t">{{ SUBJECT[t] ?? t }}</option></select></label>
-    <label class="text-sm font-semibold">Szereplő
-      <select v-model="actor" class="input mt-1 !w-48">
-        <option value="">Mind</option><option value="owner">Tulajdonos</option><option value="staff">Munkatárs</option><option value="customer">Vendég</option><option value="system">Rendszer</option>
-        <option v-for="a in data?.actors" :key="a.user_id" :value="`user:${a.user_id}`">{{ a.actor_name }}</option>
-      </select>
-    </label>
-    <label class="text-sm font-semibold">Keresés<input v-model="search" class="input mt-1 !w-44" placeholder="elem neve" /></label>
-    <label class="text-sm font-semibold">Ettől<input v-model="from" type="date" class="input mt-1 !w-40" /></label>
-    <label class="text-sm font-semibold">Eddig<input v-model="to" type="date" class="input mt-1 !w-40" /></label>
+  <div class="mb-5 d-flex flex-wrap align-end ga-3">
+    <v-select label="Típus" :items="[{ title: 'Mind', value: '' }, ...(data?.subject_types.map((t) => ({ title: `${SUBJECT[t] ?? t}`, value: t })) ?? [])]" v-model="subjectType" class="mt-1 w-44 text-body-medium font-weight-medium" />
+    <v-select
+      v-model="actor"
+      label="Szereplő"
+      class="mt-1 w-48"
+      :items="[
+        { title: 'Mind', value: '' }, { title: 'Tulajdonos', value: 'owner' }, { title: 'Munkatárs', value: 'staff' }, { title: 'Vendég', value: 'customer' }, { title: 'Rendszer', value: 'system' },
+        ...(data?.actors.map((a) => ({ title: a.actor_name, value: `user:${a.user_id}` })) ?? []),
+      ]"
+    />
+    <v-text-field label="Keresés" v-model="search" placeholder="elem neve" class="mt-1 w-44 text-body-medium font-weight-medium" />
+    <v-text-field type="date" label="Ettől" v-model="from" class="mt-1 w-40 text-body-medium font-weight-medium" />
+    <v-text-field type="date" label="Eddig" v-model="to" class="mt-1 w-40 text-body-medium font-weight-medium" />
   </div>
 
   <LoadingSpinner v-if="!data" />
-  <p v-else-if="data.entries.content.length === 0" class="card text-muted">Nincs naplóbejegyzés.</p>
-  <ul v-else class="m-0 grid list-none gap-2 p-0">
-    <li v-for="e in data.entries.content" :key="e.id" class="card !p-3 text-sm">
-      <button type="button" class="flex w-full cursor-pointer flex-wrap items-center justify-between gap-2 border-0 bg-transparent p-0 text-left" :disabled="!e.changes" @click="open = open === e.id ? null : e.id">
+  <v-card tag="p" v-else-if="data.entries.content.length === 0" class="text-medium-emphasis pa-6">Nincs naplóbejegyzés.</v-card>
+  <ul v-else class="ma-0 d-grid list-none ga-2 pa-0">
+    <v-card tag="li" v-for="e in data.entries.content" :key="e.id" class="pa-3 text-body-medium">
+      <v-btn variant="text" size="small" density="comfortable" color="primary" type="button" :disabled="!e.changes" @click="open = open === e.id ? null : e.id" class="d-flex w-100 flex-wrap align-center justify-space-between ga-2">
         <span>
           <b>{{ e.actor_name ?? ACTOR[e.actor_type] ?? e.actor_type }}</b>
-          <span class="mx-1 rounded-full px-2 py-0.5 text-xs font-semibold" :class="ACTION[e.action]?.cls">{{ ACTION[e.action]?.label ?? e.action }}</span>
-          {{ SUBJECT[e.subject_type] ?? e.subject_type }}<span v-if="e.subject_label" class="text-muted"> · {{ e.subject_label }}</span>
+          <span class="mx-1 rounded-pill px-2 py-1 text-body-small font-weight-medium" :class="ACTION[e.action]?.cls">{{ ACTION[e.action]?.label ?? e.action }}</span>
+          {{ SUBJECT[e.subject_type] ?? e.subject_type }}<span v-if="e.subject_label" class="text-medium-emphasis"> · {{ e.subject_label }}</span>
         </span>
-        <span class="text-xs text-muted">{{ e.created_at.replace('T', ' ').slice(0, 16) }}{{ e.ip ? ' · ' + e.ip : '' }}</span>
-      </button>
-      <table v-if="open === e.id && e.changes" class="mt-3 w-full border-collapse text-left text-xs">
-        <thead><tr class="text-muted"><th class="py-1 font-semibold">Mező</th><th class="py-1 font-semibold">Régi</th><th class="py-1 font-semibold">Új</th></tr></thead>
-        <tbody><tr v-for="(c, field) in e.changes" :key="field" class="border-t border-line-soft"><td class="py-1 font-mono">{{ field }}</td><td class="py-1">{{ show(c.old) }}</td><td class="py-1">{{ show(c.new) }}</td></tr></tbody>
-      </table>
-    </li>
+        <span class="text-body-small text-medium-emphasis">{{ e.created_at.replace('T', ' ').slice(0, 16) }}{{ e.ip ? ' · ' + e.ip : '' }}</span>
+      </v-btn>
+      <v-table density="comfortable" v-if="open === e.id && e.changes" class="mt-3 text-body-small">
+        <thead><tr class="text-medium-emphasis"><th class="py-1 font-weight-medium">Mező</th><th class="py-1 font-weight-medium">Régi</th><th class="py-1 font-weight-medium">Új</th></tr></thead>
+        <tbody><tr v-for="(c, field) in e.changes" :key="field" class="border-t bc-soft"><td class="py-1 font-mono">{{ field }}</td><td class="py-1">{{ show(c.old) }}</td><td class="py-1">{{ show(c.new) }}</td></tr></tbody>
+      </v-table>
+    </v-card>
   </ul>
   <Pagination v-if="data && data.entries.page.totalPages > 1" :page="pageNo" :total-pages="data.entries.page.totalPages" :total-elements="data.entries.page.totalElements" label="bejegyzés" @change="pageNo = $event; load()" />
 </template>

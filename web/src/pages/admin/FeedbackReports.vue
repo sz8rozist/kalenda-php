@@ -46,47 +46,38 @@ const stamp = (iso: string | null) => (iso ? iso.slice(0, 16).replace('T', ' ') 
 <template>
   <PageHeader title="Bejelentések" subtitle="A felhasználók hiba- és igénybejelentései." />
 
-  <div class="mb-4 flex flex-wrap gap-3">
-    <select v-model="status" class="input max-w-[220px]">
-      <option value="">Minden állapot</option>
-      <option v-for="(l, k) in FEEDBACK_STATUS_LABEL" :key="k" :value="k">{{ l }}</option>
-    </select>
-    <select v-model="type" class="input max-w-[200px]">
-      <option value="">Hiba és igény</option>
-      <option value="bug">Hiba</option>
-      <option value="feature">Igény</option>
-    </select>
+  <div class="mb-4 d-flex flex-wrap ga-3">
+    <v-select density="compact" :items="[{ title: 'Minden állapot', value: '' }, ...Object.entries(FEEDBACK_STATUS_LABEL).map(([k, l]) => ({ title: `${l}`, value: k }))]" v-model="status" class="mw-220 mt-0" />
+    <v-select density="compact" :items="[{ title: 'Hiba és igény', value: '' }, { title: 'Hiba', value: 'bug' }, { title: 'Igény', value: 'feature' }]" v-model="type" class="mw-200 mt-0" />
   </div>
 
   <LoadingSpinner v-if="!rows" />
-  <p v-else-if="rows.content.length === 0" class="card text-muted">Nincs bejelentés.</p>
-  <div v-else class="grid max-w-[820px] gap-4">
-    <article v-for="r in rows.content" :key="r.id" class="card !p-4">
-      <div class="flex flex-wrap items-start justify-between gap-2">
+  <v-card tag="p" v-else-if="rows.content.length === 0" class="text-medium-emphasis pa-6">Nincs bejelentés.</v-card>
+  <div v-else class="d-grid mw-820 ga-4">
+    <v-card tag="article" v-for="r in rows.content" :key="r.id" class="pa-4">
+      <div class="d-flex flex-wrap align-start justify-space-between ga-2">
         <div>
-          <div class="font-bold">{{ r.subject }}</div>
-          <div class="text-sm text-muted">
+          <div class="font-weight-bold">{{ r.subject }}</div>
+          <div class="text-body-medium text-medium-emphasis">
             {{ r.type === 'bug' ? 'Hiba' : 'Igény' }} · {{ r.user?.name }} ({{ r.user?.email }})
             <template v-if="r.business"> · {{ r.business.name }}</template> · {{ stamp(r.created_at) }}
           </div>
         </div>
-        <span class="rounded-full bg-brand-soft px-2.5 py-0.5 text-xs font-bold text-brand">{{ FEEDBACK_STATUS_LABEL[r.status] }}</span>
+        <span class="rounded-pill bg-brand-soft px-3 py-1 text-body-small font-weight-bold text-primary">{{ FEEDBACK_STATUS_LABEL[r.status] }}</span>
       </div>
-      <p class="my-3 whitespace-pre-line">{{ r.message }}</p>
-      <p v-if="r.page_url" class="mb-3 mt-0 text-xs text-muted">Oldal: {{ r.page_url }}</p>
+      <p class="my-3 pre-line">{{ r.message }}</p>
+      <p v-if="r.page_url" class="mb-3 mt-0 text-body-small text-medium-emphasis">Oldal: {{ r.page_url }}</p>
 
       <FormMessage :text="drafts[r.id]?.message" />
       <FormMessage v-if="saved === r.id" text="Mentve." tone="ok" />
-      <div v-if="drafts[r.id]" class="grid gap-3 border-t border-line-soft pt-3">
-        <textarea v-model="drafts[r.id]!.admin_response" class="input" rows="2" placeholder="Válasz a felhasználónak (opcionális)" />
-        <div class="flex flex-wrap gap-3">
-          <select v-model="drafts[r.id]!.status" class="input max-w-[220px]">
-            <option v-for="(l, k) in FEEDBACK_STATUS_LABEL" :key="k" :value="k">{{ l }}</option>
-          </select>
-          <button type="button" class="btn-primary !h-10" @click="save(r)">Mentés</button>
+      <div v-if="drafts[r.id]" class="d-grid ga-3 border-t bc-soft pt-3">
+        <v-textarea density="compact" v-model="drafts[r.id]!.admin_response" rows="2" placeholder="Válasz a felhasználónak (opcionális)" class="mt-0" />
+        <div class="d-flex flex-wrap ga-3">
+          <v-select density="compact" :items="Object.entries(FEEDBACK_STATUS_LABEL).map(([k, l]) => ({ title: `${l}`, value: k }))" v-model="drafts[r.id]!.status" class="mw-220 mt-0" />
+          <v-btn color="primary" size="small" type="button" @click="save(r)">Mentés</v-btn>
         </div>
       </div>
-    </article>
+    </v-card>
     <Pagination v-if="rows.page.totalPages > 1" :page="page" :total-pages="rows.page.totalPages" :total-elements="rows.page.totalElements" label="bejelentés" @change="go" />
   </div>
 </template>

@@ -7,7 +7,7 @@ import LegalLayout from '@/components/LegalLayout.vue'
       <p>Jelen Általános Szerződési Feltételek (ÁSZF) a Kalenda időpontfoglaló és vállalkozásirányítási szolgáltatás (a továbbiakban: <b>Szolgáltatás</b>) igénybevételének feltételeit szabályozzák a Szolgáltató és a Szolgáltatást használó vállalkozás (a továbbiakban: <b>Felhasználó</b>) között.</p>
 
       <h2>1. A Szolgáltató adatai</h2>
-      <table class="data">
+      <v-table density="comfortable" class="data">
         <tr><th>Név</th><td>Rózsa István Ferenc egyéni vállalkozó</td></tr>
         <tr><th>Székhely</th><td>6724 Szeged, Csongrádi sugárút 122/A 7/18</td></tr>
         <tr><th>Nyilvántartási szám</th><td>55463861</td></tr>
@@ -15,7 +15,7 @@ import LegalLayout from '@/components/LegalLayout.vue'
         <tr><th>E-mail</th><td>ristvan98&#64;gmail.com</td></tr>
         <tr><th>Telefon</th><td>+36 30 156 2667</td></tr>
         <tr><th>Weboldal</th><td>www.kalenda.hu</td></tr>
-      </table>
+      </v-table>
       <p>A Szolgáltató alanyi adómentes, ezért a Szolgáltatás díja áfát nem tartalmaz.</p>
 
       <h2>2. A Szolgáltatás leírása</h2>
@@ -37,10 +37,10 @@ import LegalLayout from '@/components/LegalLayout.vue'
       </ul>
 
       <h2>5. Csomagok és díjak</h2>
-      <table class="data">
+      <v-table density="comfortable" class="data">
         <tr><th>Basic</th><td>4 990 Ft / hó (áfamentes)</td></tr>
         <tr><th>Professional</th><td>9 990 Ft / hó (áfamentes)</td></tr>
-      </table>
+      </v-table>
       <p>A csomagok tartalma és korlátai a <RouterLink to="/">kezdőlapon</RouterLink> és a felület csomagválasztó oldalán olvashatók. A Szolgáltató a díjakat és a csomagok tartalmát megváltoztathatja; a változásról az érvényes előfizetéssel rendelkező Felhasználót a hatálybalépés előtt legalább 15 nappal e-mailben értesíti. A módosítást nem elfogadó Felhasználó az előfizetést a változás hatálybalépése előtt lemondhatja.</p>
 
       <h2>6. Előfizetés, fizetés, lemondás</h2>

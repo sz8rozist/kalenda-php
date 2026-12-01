@@ -20,12 +20,12 @@ onMounted(async () => {
 
 <template>
   <FormMessage :text="error" />
-  <p v-if="!result && !error" class="text-muted">Egy pillanat…</p>
-  <section v-if="result" class="card text-center">
-    <h1 class="mt-0 font-display text-[28px] font-extrabold">Leiratkoztál a várólistáról</h1>
-    <p class="text-muted">
+  <p v-if="!result && !error" class="text-medium-emphasis">Egy pillanat…</p>
+  <v-card tag="section" v-if="result" class="text-center pa-6">
+    <h1 class="mt-0 font-display fs-28 font-weight-bold">Leiratkoztál a várólistáról</h1>
+    <p class="text-medium-emphasis">
       Többé nem küldünk értesítőt a(z) <b>{{ result.service_name }}</b> szolgáltatásról ({{ result.business_name }}).
     </p>
-    <RouterLink v-if="result.business_slug" :to="`/booking/${result.business_slug}`" class="btn-primary no-underline">Új időpont foglalása</RouterLink>
-  </section>
+    <v-btn color="primary" v-if="result.business_slug" :to="`/booking/${result.business_slug}`">Új időpont foglalása</v-btn>
+  </v-card>
 </template>

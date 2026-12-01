@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import { useForm } from '@/composables/useForm'
 import { api } from '@/lib/api'
@@ -48,55 +47,43 @@ async function deleteAccount() {
 </script>
 
 <template>
-  <h1 class="m-0 font-display text-[28px] font-extrabold">Fiókbeállítások</h1>
-  <p class="mb-6 mt-1 text-muted">A belépési adataid és a jelszavad.</p>
+  <h1 class="ma-0 font-display fs-28 font-weight-bold">Fiókbeállítások</h1>
+  <p class="mb-6 mt-1 text-medium-emphasis">A belépési adataid és a jelszavad.</p>
 
-  <div class="grid max-w-[640px] gap-5">
-    <form class="card" novalidate @submit.prevent="saveProfile">
-      <h2 class="mb-4 mt-0 font-display text-xl font-bold">Adataid</h2>
+  <div class="d-grid mw-640 ga-5">
+    <v-card tag="form" novalidate @submit.prevent="saveProfile" class="pa-6">
+      <h2 class="mb-4 mt-0 font-display text-title-large font-weight-bold">Adataid</h2>
       <FormMessage v-if="profileSaved" tone="ok" text="Az adataid mentve." />
       <FormMessage :text="profile.message.value" />
-      <FormField label="Név" for="name" :error="profile.error('name')">
-        <input id="name" v-model="profile.values.name" class="input" type="text" autocomplete="name" />
-      </FormField>
-      <FormField label="Email cím" for="email" :error="profile.error('email')" hint="Az email cím módosítása után újra meg kell erősíteni.">
-        <input id="email" v-model="profile.values.email" class="input" type="email" autocomplete="email" />
-      </FormField>
-      <button type="submit" class="btn-primary" :disabled="profile.busy.value">Mentés</button>
-    </form>
+      <v-text-field label="Név" :error-messages="profile.error('name')" id="name" v-model="profile.values.name" autocomplete="name" />
+      <v-text-field type="email" label="Email cím" :error-messages="profile.error('email')" hint="Az email cím módosítása után újra meg kell erősíteni." persistent-hint id="email" v-model="profile.values.email" autocomplete="email" />
+      <v-btn color="primary" type="submit" :disabled="profile.busy.value">Mentés</v-btn>
+    </v-card>
 
-    <form class="card" novalidate @submit.prevent="savePassword">
-      <h2 class="mb-4 mt-0 font-display text-xl font-bold">Jelszó módosítása</h2>
+    <v-card tag="form" novalidate @submit.prevent="savePassword" class="pa-6">
+      <h2 class="mb-4 mt-0 font-display text-title-large font-weight-bold">Jelszó módosítása</h2>
       <FormMessage v-if="passwordSaved" tone="ok" text="A jelszavad megváltozott." />
       <FormMessage :text="password.message.value" />
-      <FormField label="Jelenlegi jelszó" for="current_password" :error="password.error('current_password')">
-        <input id="current_password" v-model="password.values.current_password" class="input" type="password" autocomplete="current-password" />
-      </FormField>
-      <FormField label="Új jelszó" for="new_password" :error="password.error('password')" hint="Legalább 8 karakter.">
-        <input id="new_password" v-model="password.values.password" class="input" type="password" autocomplete="new-password" />
-      </FormField>
-      <FormField label="Új jelszó újra" for="password_confirmation" :error="password.error('password_confirmation')">
-        <input id="password_confirmation" v-model="password.values.password_confirmation" class="input" type="password" autocomplete="new-password" />
-      </FormField>
-      <button type="submit" class="btn-primary" :disabled="password.busy.value">Jelszó mentése</button>
-    </form>
+      <v-text-field type="password" label="Jelenlegi jelszó" :error-messages="password.error('current_password')" id="current_password" v-model="password.values.current_password" autocomplete="current-password" />
+      <v-text-field type="password" label="Új jelszó" :error-messages="password.error('password')" hint="Legalább 8 karakter." persistent-hint id="new_password" v-model="password.values.password" autocomplete="new-password" />
+      <v-text-field type="password" label="Új jelszó újra" :error-messages="password.error('password_confirmation')" id="password_confirmation" v-model="password.values.password_confirmation" autocomplete="new-password" />
+      <v-btn color="primary" type="submit" :disabled="password.busy.value">Jelszó mentése</v-btn>
+    </v-card>
 
-    <section class="card border-danger/30">
-      <h2 class="mb-2 mt-0 font-display text-xl font-bold text-danger">Fiók törlése</h2>
-      <p class="mb-4 mt-0 text-sm text-muted">A fiók és a hozzá tartozó adatok végleg törlődnek. Ez nem vonható vissza.</p>
-      <button v-if="!confirmingDelete" type="button" class="btn-ghost" @click="confirmingDelete = true">Fiók törlése…</button>
+    <v-card tag="section" class="bc-danger-30 pa-6">
+      <h2 class="mb-2 mt-0 font-display text-title-large font-weight-bold text-error">Fiók törlése</h2>
+      <p class="mb-4 mt-0 text-body-medium text-medium-emphasis">A fiók és a hozzá tartozó adatok végleg törlődnek. Ez nem vonható vissza.</p>
+      <v-btn variant="outlined" v-if="!confirmingDelete" type="button" @click="confirmingDelete = true">Fiók törlése…</v-btn>
       <form v-else novalidate @submit.prevent="deleteAccount">
         <FormMessage :text="removal.message.value" />
-        <FormField label="Jelszavad a megerősítéshez" for="delete_password" :error="removal.error('password')">
-          <input id="delete_password" v-model="removal.values.password" class="input" type="password" autocomplete="current-password" />
-        </FormField>
-        <div class="flex gap-3">
-          <button type="submit" class="inline-flex h-12 cursor-pointer items-center rounded-xl bg-danger px-5 font-bold text-white" :disabled="removal.busy.value">
+        <v-text-field type="password" label="Jelszavad a megerősítéshez" :error-messages="removal.error('password')" id="delete_password" v-model="removal.values.password" autocomplete="current-password" />
+        <div class="d-flex ga-3">
+          <button type="submit" class="d-inline-flex h-12 cursor-pointer align-center rounded-lg bg-error px-5 font-weight-bold text-white" :disabled="removal.busy.value">
             Végleges törlés
           </button>
-          <button type="button" class="btn-ghost" @click="confirmingDelete = false">Mégse</button>
+          <v-btn variant="outlined" type="button" @click="confirmingDelete = false">Mégse</v-btn>
         </div>
       </form>
-    </section>
+    </v-card>
   </div>
 </template>

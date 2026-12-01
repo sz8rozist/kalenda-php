@@ -28,9 +28,9 @@ onMounted(async () => {
   <LoadingSpinner v-if="!appointment && !error" />
   <template v-if="appointment">
     <div class="mb-6 text-center">
-      <div class="mx-auto mb-3 grid size-14 place-items-center rounded-full bg-ok-soft text-3xl text-ok" aria-hidden="true">✓</div>
-      <h1 class="m-0 font-display text-[30px] font-extrabold">Köszönjük a foglalást!</h1>
-      <p class="mb-0 mt-2 text-muted">
+      <div class="mx-auto mb-3 d-grid sz-56 pic rounded-pill bg-success-soft text-headline-medium text-success" aria-hidden="true">✓</div>
+      <h1 class="ma-0 font-display fs-30 font-weight-bold">Köszönjük a foglalást!</h1>
+      <p class="mb-0 mt-2 text-medium-emphasis">
         A visszaigazolást elküldtük ide: <b>{{ appointment.customer.email }}</b>.
         <template v-if="appointment.status === 'pending'"> A vállalkozás hamarosan megerősíti az időpontot.</template>
       </p>
@@ -38,15 +38,11 @@ onMounted(async () => {
 
     <PublicAppointmentCard :appointment="appointment" />
 
-    <div class="mt-5 flex flex-wrap gap-3">
-      <RouterLink :to="`/booking/manage/${token}`" class="btn-primary no-underline">Foglalás kezelése</RouterLink>
-      <RouterLink
-        :to="{ path: `${bookingBase()}/${slug}`, query: { service: appointment.service.id, staff: appointment.staff.id } }"
-        class="btn-ghost no-underline"
-        >Újabb foglalás</RouterLink
-      >
+    <div class="mt-5 d-flex flex-wrap ga-3">
+      <v-btn color="primary" :to="`/booking/manage/${token}`">Foglalás kezelése</v-btn>
+      <v-btn variant="outlined" :to="{ path: `${bookingBase()}/${slug}`, query: { service: appointment.service.id, staff: appointment.staff.id } }">Újabb foglalás</v-btn>
     </div>
-    <p class="mt-4 text-sm text-muted">Az összes foglalásodat a <RouterLink to="/foglalasaim" class="font-semibold text-brand">Foglalásaim</RouterLink> oldalon látod.</p>
-    <p class="mt-4 text-sm text-muted">Az időpont módosításához vagy lemondásához a levélben kapott linket is használhatod – jelszó nélkül.</p>
+    <p class="mt-4 text-body-medium text-medium-emphasis">Az összes foglalásodat a <RouterLink to="/foglalasaim" class="font-weight-medium text-primary">Foglalásaim</RouterLink> oldalon látod.</p>
+    <p class="mt-4 text-body-medium text-medium-emphasis">Az időpont módosításához vagy lemondásához a levélben kapott linket is használhatod – jelszó nélkül.</p>
   </template>
 </template>

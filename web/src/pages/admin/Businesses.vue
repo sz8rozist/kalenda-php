@@ -39,42 +39,37 @@ const date = (iso: string | null) => (iso ? iso.slice(0, 10) : '')
 <template>
   <PageHeader title="Vállalkozások" subtitle="Az összes regisztrált vállalkozás." />
 
-  <div class="mb-4 flex flex-wrap gap-3">
-    <input v-model="search" class="input max-w-[320px]" placeholder="Keresés névre vagy e-mailre" />
-    <select v-model="plan" class="input max-w-[200px]">
-      <option value="">Minden csomag</option>
-      <option value="trial">Próba</option>
-      <option value="basic">Alap</option>
-      <option value="professional">Profi</option>
-    </select>
+  <div class="mb-4 d-flex flex-wrap ga-3">
+    <v-text-field density="compact" v-model="search" placeholder="Keresés névre vagy e-mailre" class="mw-320 mt-0" />
+    <v-select density="compact" :items="[{ title: 'Minden csomag', value: '' }, { title: 'Próba', value: 'trial' }, { title: 'Alap', value: 'basic' }, { title: 'Profi', value: 'professional' }]" v-model="plan" class="mw-200 mt-0" />
   </div>
 
   <LoadingSpinner v-if="!rows" />
-  <p v-else-if="rows.content.length === 0" class="card text-muted">Nincs találat.</p>
-  <section v-else class="card overflow-x-auto">
-    <table class="w-full border-collapse text-left text-sm [&_td]:px-2 [&_th]:px-2">
+  <v-card tag="p" v-else-if="rows.content.length === 0" class="text-medium-emphasis pa-6">Nincs találat.</v-card>
+  <v-card tag="section" v-else class="overflow-x-auto pa-6">
+    <v-table density="comfortable" class="td-px2 th-px2">
       <thead>
-        <tr class="text-muted"><th class="py-2">Vállalkozás</th><th>Tulajdonos</th><th>Csomag</th><th>Foglalás</th><th>Munkatárs</th><th>Szolg.</th><th>Regisztrált</th><th /></tr>
+        <tr class="text-medium-emphasis"><th class="py-2">Vállalkozás</th><th>Tulajdonos</th><th>Csomag</th><th>Foglalás</th><th>Munkatárs</th><th>Szolg.</th><th>Regisztrált</th><th /></tr>
       </thead>
       <tbody>
-        <tr v-for="b in rows.content" :key="b.id" class="border-t border-line-soft">
+        <tr v-for="b in rows.content" :key="b.id" class="border-t bc-soft">
           <td class="py-2">
-            <RouterLink :to="`/business/${b.id}/dashboard`" class="font-bold">{{ b.name }}</RouterLink>
-            <span v-if="!b.is_active" class="ml-2 rounded-full bg-danger-soft px-2 py-0.5 text-xs font-bold text-danger">Felfüggesztve</span>
-            <div class="text-xs text-muted">{{ b.city }} {{ b.email }}</div>
+            <RouterLink :to="`/business/${b.id}/dashboard`" class="font-weight-bold">{{ b.name }}</RouterLink>
+            <span v-if="!b.is_active" class="ms-2 rounded-pill bg-danger-soft px-2 py-1 text-body-small font-weight-bold text-error">Felfüggesztve</span>
+            <div class="text-body-small text-medium-emphasis">{{ b.city }} {{ b.email }}</div>
           </td>
-          <td>{{ b.owner?.name }}<div class="text-xs text-muted">{{ b.owner?.email }}</div></td>
+          <td>{{ b.owner?.name }}<div class="text-body-small text-medium-emphasis">{{ b.owner?.email }}</div></td>
           <td>{{ b.plan }}</td>
           <td>{{ b.appointments_count }}</td>
           <td>{{ b.staff_count }}</td>
           <td>{{ b.services_count }}</td>
           <td>{{ date(b.created_at) }}</td>
           <td class="text-right">
-            <button type="button" class="btn-ghost !h-8 !px-3 !text-xs" @click="toggle(b)">{{ b.is_active ? 'Felfüggeszt' : 'Visszakapcsol' }}</button>
+            <v-btn variant="outlined" size="small" type="button" @click="toggle(b)" class="text-body-small">{{ b.is_active ? 'Felfüggeszt' : 'Visszakapcsol' }}</v-btn>
           </td>
         </tr>
       </tbody>
-    </table>
+    </v-table>
     <Pagination v-if="rows.page.totalPages > 1" :page="page" :total-pages="rows.page.totalPages" :total-elements="rows.page.totalElements" label="vállalkozás" @change="go" />
-  </section>
+  </v-card>
 </template>

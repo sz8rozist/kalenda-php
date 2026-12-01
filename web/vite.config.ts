@@ -1,4 +1,3 @@
-import tailwindcss from '@tailwindcss/vite'
 import vue from '@vitejs/plugin-vue'
 import vuetify from 'vite-plugin-vuetify'
 import { fileURLToPath, URL } from 'node:url'
@@ -8,7 +7,9 @@ import { defineConfig } from 'vite'
 const apiTarget = process.env.API_URL ?? 'http://localhost:8000'
 
 export default defineConfig({
-  plugins: [vue(), vuetify({ autoImport: true }), tailwindcss()],
+  plugins: [vue(), vuetify({ autoImport: true })],
+  // A Vuetify-komponenseket a vite-plugin-vuetify tölti be; előcsomagolás nélkül a dev szerver nem újratölt minden új komponensnél
+  optimizeDeps: { exclude: ['vuetify'] },
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   server: {
     port: 5173,

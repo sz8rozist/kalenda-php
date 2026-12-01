@@ -51,17 +51,17 @@ function remove() {
   <div class="mb-5">
     <span class="label">{{ label }}</span>
     <FormMessage :text="message" />
-    <div class="flex flex-wrap items-center gap-4">
-      <img v-if="url" :src="url" :alt="label" class="h-24 max-w-[220px] border border-line-soft bg-page object-cover" :class="round ? 'size-24 rounded-full' : 'rounded-xl'" />
-      <span v-else class="grid h-24 w-24 place-items-center rounded-xl border-[1.5px] border-dashed border-line text-xs text-muted" :class="round ? 'rounded-full' : ''">nincs kép</span>
-      <div class="flex flex-wrap gap-2">
-        <label class="btn-ghost !h-10 cursor-pointer !px-4 !text-sm" :class="{ 'pointer-events-none opacity-60': busy }">
+    <div class="d-flex flex-wrap align-center ga-4">
+      <img v-if="url" :src="url" :alt="label" class="h-24 mw-220 border bc-soft bg-background obj-cover" :class="round ? 'sz-96 rounded-pill' : 'rounded-lg'" />
+      <span v-else class="d-grid h-24 w-24 pic rounded-lg bd-dashed bc-line text-body-small text-medium-emphasis" :class="round ? 'rounded-pill' : ''">nincs kép</span>
+      <div class="d-flex flex-wrap ga-2">
+        <v-btn variant="outlined" size="small" :class="{ 'pa-none op-60': busy }" class="text-body-medium">
           {{ url ? 'Csere' : 'Feltöltés' }}
           <input ref="input" type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" :disabled="busy" @change="upload" />
-        </label>
-        <button v-if="url" type="button" class="btn-ghost !h-10 !px-4 !text-sm" :disabled="busy" @click="remove">Törlés</button>
+        </v-btn>
+        <v-btn variant="outlined" size="small" v-if="url" type="button" :disabled="busy" @click="remove" class="text-body-medium">Törlés</v-btn>
       </div>
     </div>
-    <p v-if="hint" class="mb-0 mt-1.5 text-xs text-muted">{{ hint }}</p>
+    <p v-if="hint" class="mb-0 mt-2 text-body-small text-medium-emphasis">{{ hint }}</p>
   </div>
 </template>

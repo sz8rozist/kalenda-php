@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import BrandLogo from '@/components/BrandLogo.vue'
-import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import { useForm } from '@/composables/useForm'
 import { api } from '@/lib/api'
@@ -61,64 +60,52 @@ async function cancelRegistration() {
 </script>
 
 <template>
-  <div class="min-h-screen bg-page px-4 py-10">
-    <div class="mx-auto max-w-[720px]">
-      <div class="mb-6 flex items-center justify-between">
-        <span class="[&_b]:!text-brand"><BrandLogo dark /></span>
-        <a href="#" class="text-sm font-semibold text-muted" @click.prevent="cancelRegistration">Mégsem, most nem szeretném</a>
+  <div class="min-h-screen bg-background px-4 py-10">
+    <div class="mx-auto mw-720">
+      <div class="mb-6 d-flex align-center justify-space-between">
+        <span class="[&_b]:!text-primary"><BrandLogo dark /></span>
+        <a href="#" class="text-body-medium font-weight-medium text-medium-emphasis" @click.prevent="cancelRegistration">Mégsem, most nem szeretném</a>
       </div>
 
       <div class="mb-6 text-center">
-        <h1 class="m-0 font-display text-[32px] font-extrabold">Készítsd el az első vállalkozásod</h1>
-        <p class="mt-1.5 text-muted">Néhány perc, és már foglalható is vagy – az alapokat most állítjuk be.</p>
+        <h1 class="ma-0 font-display fs-32 font-weight-bold">Készítsd el az első vállalkozásod</h1>
+        <p class="mt-2 text-medium-emphasis">Néhány perc, és már foglalható is vagy – az alapokat most állítjuk be.</p>
       </div>
 
-      <ol class="mb-6 flex list-none items-center justify-center gap-3 p-0 text-sm font-semibold">
+      <ol class="mb-6 d-flex list-none align-center justify-center ga-3 pa-0 text-body-medium font-weight-medium">
         <template v-for="(label, i) in stepLabels" :key="label">
-          <li class="flex items-center gap-2" :class="i + 1 <= step ? 'text-brand' : 'text-muted'">
-            <span class="grid size-7 place-items-center rounded-full text-[13px] font-bold" :class="i + 1 <= step ? 'bg-brand text-white' : 'bg-line-soft'">
+          <li class="d-flex align-center ga-2" :class="i + 1 <= step ? 'text-primary' : 'text-medium-emphasis'">
+            <span class="d-grid sz-28 pic rounded-pill fs-13 font-weight-bold" :class="i + 1 <= step ? 'bg-primary text-white' : 'bg-line-soft'">
               {{ i + 1 < step ? '✓' : i + 1 }}
             </span>
             {{ label }}
           </li>
-          <li v-if="i < stepLabels.length - 1" class="h-0.5 w-8 bg-line" aria-hidden="true" />
+          <li v-if="i < stepLabels.length - 1" class="h-2 w-8 bg-line" aria-hidden="true" />
         </template>
       </ol>
 
-      <form class="card !p-8" novalidate @submit.prevent="step < totalSteps ? next() : submit()">
+      <v-card tag="form" novalidate @submit.prevent="step < totalSteps ? next() : submit()" class="pa-8">
         <FormMessage :text="form.message.value" />
 
         <!-- 1. lépés -->
         <template v-if="step === 1">
-          <h2 class="mb-1 mt-0 font-display text-2xl font-bold">Vállalkozás adatai</h2>
-          <p class="mb-5 mt-0 text-muted">Ezeket bármikor módosíthatod a Beállítások között.</p>
+          <h2 class="mb-1 mt-0 font-display text-headline-small font-weight-bold">Vállalkozás adatai</h2>
+          <p class="mb-5 mt-0 text-medium-emphasis">Ezeket bármikor módosíthatod a Beállítások között.</p>
 
-          <FormField label="Vállalkozás neve" for="name" :error="form.error('name')" hint="Ez jelenik meg az ügyfeleidnek – nem kell megegyeznie a saját neveddel.">
-            <input id="name" v-model="form.values.name" class="input" placeholder="pl. Kovács Fodrászat" />
-          </FormField>
-          <p class="mb-4 rounded-xl bg-surface-2 px-3.5 py-3 text-sm text-ink-2">
+          <v-text-field label="Vállalkozás neve" :error-messages="form.error('name')" hint="Ez jelenik meg az ügyfeleidnek – nem kell megegyeznie a saját neveddel." persistent-hint id="name" v-model="form.values.name" placeholder="pl. Kovács Fodrászat" />
+          <p class="mb-4 rounded-lg bg-surface-variant px-4 py-3 text-body-medium text-medium-emphasis">
             A foglalás-értesítők a <b>{{ auth.user?.email }}</b> címre érkeznek majd – ezt később a Beállításokban módosíthatod.
           </p>
-          <FormField label="Telefonszám" for="phone" :error="form.error('phone')">
-            <input id="phone" v-model="form.values.phone" class="input" type="tel" placeholder="pl. +36301234567" />
-          </FormField>
-          <div class="grid gap-4 sm:grid-cols-2">
-            <FormField label="Cím" for="address" :error="form.error('address')">
-              <input id="address" v-model="form.values.address" class="input" placeholder="pl. Főút 123" />
-            </FormField>
-            <FormField label="Város" for="city" :error="form.error('city')">
-              <input id="city" v-model="form.values.city" class="input" placeholder="pl. Budapest" />
-            </FormField>
+          <v-text-field type="tel" label="Telefonszám" :error-messages="form.error('phone')" id="phone" v-model="form.values.phone" placeholder="pl. +36301234567" />
+          <div class="d-grid ga-4 cols-sm-2">
+            <v-text-field label="Cím" :error-messages="form.error('address')" id="address" v-model="form.values.address" placeholder="pl. Főút 123" />
+            <v-text-field label="Város" :error-messages="form.error('city')" id="city" v-model="form.values.city" placeholder="pl. Budapest" />
           </div>
-          <FormField label="Időzóna" for="timezone" :error="form.error('timezone')">
-            <select id="timezone" v-model="form.values.timezone" class="input">
-              <option v-for="tz in TIMEZONES" :key="tz.value" :value="tz.value">{{ tz.label }}</option>
-            </select>
-          </FormField>
+          <v-select label="Időzóna" :error-messages="form.error('timezone')" id="timezone" :items="TIMEZONES" item-title="label" item-value="value" v-model="form.values.timezone" />
 
           <strong>Hogyan dolgozol?</strong>
-          <p class="mb-3 mt-0.5 text-sm text-muted">Ezt később bármikor megváltoztathatod.</p>
-          <div class="grid gap-3 sm:grid-cols-2">
+          <p class="mb-3 mt-1 text-body-medium text-medium-emphasis">Ezt később bármikor megváltoztathatod.</p>
+          <div class="d-grid ga-3 cols-sm-2">
             <button
               v-for="opt in [
                 { solo: true, icon: User, title: 'Egyedül dolgozom', text: 'Az ügyfelek egyből szolgáltatást és időpontot választanak – nincs „válassz szakembert” lépés.' },
@@ -126,70 +113,60 @@ async function cancelRegistration() {
               ]"
               :key="String(opt.solo)"
               type="button"
-              class="cursor-pointer rounded-2xl border-2 bg-white p-4 text-left"
-              :class="form.values.is_solo === opt.solo ? 'border-brand bg-brand-soft/40' : 'border-line'"
+              class="cursor-pointer rounded-lg bw-2 bg-white pa-4 text-left"
+              :class="form.values.is_solo === opt.solo ? 'bc-brand' : 'bc-line'"
               @click="form.values.is_solo = opt.solo"
             >
-              <component :is="opt.icon" :size="22" class="text-brand" />
-              <div class="mt-2 font-bold">{{ opt.title }}</div>
-              <small class="text-muted">{{ opt.text }}</small>
+              <component :is="opt.icon" :size="22" class="text-primary" />
+              <div class="mt-2 font-weight-bold">{{ opt.title }}</div>
+              <small class="text-medium-emphasis">{{ opt.text }}</small>
             </button>
           </div>
         </template>
 
         <!-- 2. lépés -->
         <template v-else-if="step === 2">
-          <h2 class="mb-1 mt-0 font-display text-2xl font-bold">Mit foglalhatnak nálad?</h2>
-          <p class="mb-5 mt-0 text-muted">Legalább egy szolgáltatás kell ahhoz, hogy legyen mire foglalni – ezt bármikor bővítheted a Szolgáltatások oldalon.</p>
+          <h2 class="mb-1 mt-0 font-display text-headline-small font-weight-bold">Mit foglalhatnak nálad?</h2>
+          <p class="mb-5 mt-0 text-medium-emphasis">Legalább egy szolgáltatás kell ahhoz, hogy legyen mire foglalni – ezt bármikor bővítheted a Szolgáltatások oldalon.</p>
 
-          <div v-for="(row, i) in services" :key="i" class="relative mb-3 rounded-2xl border border-line-soft bg-surface-2/50 p-4">
-            <button v-if="services.length > 1" type="button" class="absolute right-2 top-2 cursor-pointer border-0 bg-transparent p-1 text-muted" aria-label="Törlés" @click="services.splice(i, 1)">
+          <div v-for="(row, i) in services" :key="i" class="position-relative mb-3 rounded-lg border bc-soft bg-s2-50 pa-4">
+            <v-btn variant="text" size="small" density="comfortable" color="primary" v-if="services.length > 1" type="button" aria-label="Törlés" @click="services.splice(i, 1)" class="position-absolute pos-r-8 pos-t-8 pa-1 text-medium-emphasis">
               <X :size="18" />
-            </button>
-            <FormField label="Szolgáltatás neve" :for="`sname${i}`" :error="form.error(`services.${i}.name`)">
-              <input :id="`sname${i}`" v-model="row.name" class="input" placeholder="pl. Női hajvágás" />
-            </FormField>
-            <div class="grid gap-4 sm:grid-cols-2">
-              <FormField label="Időtartam (perc)" :for="`sdur${i}`" :error="form.error(`services.${i}.duration_minutes`)">
-                <input :id="`sdur${i}`" v-model.number="row.duration_minutes" class="input" type="number" min="5" max="480" step="5" />
-              </FormField>
-              <FormField label="Ár (Ft)" :for="`sprice${i}`" :error="form.error(`services.${i}.price_huf`)" hint="opcionális">
-                <input :id="`sprice${i}`" v-model.number="row.price_huf" class="input" type="number" min="0" step="500" />
-              </FormField>
+            </v-btn>
+            <v-text-field label="Szolgáltatás neve" :error-messages="form.error(`services.${i}.name`)" :id="`sname${i}`" v-model="row.name" placeholder="pl. Női hajvágás" :for="`sname${i}`" />
+            <div class="d-grid ga-4 cols-sm-2">
+              <v-text-field type="number" label="Időtartam (perc)" :error-messages="form.error(`services.${i}.duration_minutes`)" :id="`sdur${i}`" v-model.number="row.duration_minutes" min="5" max="480" step="5" :for="`sdur${i}`" />
+              <v-text-field type="number" label="Ár (Ft)" :error-messages="form.error(`services.${i}.price_huf`)" hint="opcionális" persistent-hint :id="`sprice${i}`" v-model.number="row.price_huf" min="0" step="500" :for="`sprice${i}`" />
             </div>
           </div>
-          <button type="button" class="btn-ghost w-full" @click="services.push({ name: '', duration_minutes: 30, price_huf: null })"><Plus :size="18" /> Újabb szolgáltatás</button>
+          <v-btn variant="outlined" type="button" @click="services.push({ name: '', duration_minutes: 30, price_huf: null })" class="w-100"><Plus :size="18" /> Újabb szolgáltatás</v-btn>
         </template>
 
         <!-- 3. lépés (csak csapat módban) -->
         <template v-else>
-          <h2 class="mb-1 mt-0 font-display text-2xl font-bold">Kik dolgoznak veled?</h2>
-          <p class="mb-5 mt-0 text-muted">Opcionális – kihagyhatod, és később a Munkatársak oldalon veszed fel őket. Te (mint tulajdonos) már most is foglalható vagy.</p>
+          <h2 class="mb-1 mt-0 font-display text-headline-small font-weight-bold">Kik dolgoznak veled?</h2>
+          <p class="mb-5 mt-0 text-medium-emphasis">Opcionális – kihagyhatod, és később a Munkatársak oldalon veszed fel őket. Te (mint tulajdonos) már most is foglalható vagy.</p>
 
-          <div v-for="(row, i) in staff" :key="i" class="relative mb-3 rounded-2xl border border-line-soft bg-surface-2/50 p-4">
-            <button type="button" class="absolute right-2 top-2 cursor-pointer border-0 bg-transparent p-1 text-muted" aria-label="Törlés" @click="staff.splice(i, 1)"><X :size="18" /></button>
-            <div class="grid gap-4 sm:grid-cols-2">
-              <FormField label="Név" :for="`mname${i}`" :error="form.error(`staff.${i}.name`)">
-                <input :id="`mname${i}`" v-model="row.name" class="input" placeholder="pl. Nagy Anna" />
-              </FormField>
-              <FormField label="E-mail" :for="`memail${i}`" :error="form.error(`staff.${i}.email`)" hint="opcionális">
-                <input :id="`memail${i}`" v-model="row.email" class="input" type="email" />
-              </FormField>
+          <div v-for="(row, i) in staff" :key="i" class="position-relative mb-3 rounded-lg border bc-soft bg-s2-50 pa-4">
+            <v-btn variant="text" size="small" density="comfortable" color="primary" type="button" aria-label="Törlés" @click="staff.splice(i, 1)" class="position-absolute pos-r-8 pos-t-8 pa-1 text-medium-emphasis"><X :size="18" /></v-btn>
+            <div class="d-grid ga-4 cols-sm-2">
+              <v-text-field label="Név" :error-messages="form.error(`staff.${i}.name`)" :id="`mname${i}`" v-model="row.name" placeholder="pl. Nagy Anna" :for="`mname${i}`" />
+              <v-text-field type="email" label="E-mail" :error-messages="form.error(`staff.${i}.email`)" hint="opcionális" persistent-hint :id="`memail${i}`" v-model="row.email" :for="`memail${i}`" />
             </div>
           </div>
-          <button type="button" class="btn-ghost w-full" @click="staff.push({ name: '', email: '' })"><Plus :size="18" /> Munkatárs hozzáadása</button>
+          <v-btn variant="outlined" type="button" @click="staff.push({ name: '', email: '' })" class="w-100"><Plus :size="18" /> Munkatárs hozzáadása</v-btn>
         </template>
 
-        <div class="mt-6 flex gap-3">
-          <button v-if="step > 1" type="button" class="btn-ghost" @click="step--">← Vissza</button>
-          <button v-if="step < totalSteps" type="submit" class="btn-primary flex-1" :disabled="!canProceed">Tovább →</button>
-          <button v-else type="submit" class="btn-primary flex-1" :disabled="!canProceed || form.busy.value">
+        <div class="mt-6 d-flex ga-3">
+          <v-btn variant="outlined" v-if="step > 1" type="button" @click="step--">← Vissza</v-btn>
+          <v-btn color="primary" v-if="step < totalSteps" type="submit" :disabled="!canProceed" class="flex-grow-1">Tovább →</v-btn>
+          <v-btn color="primary" v-else type="submit" :disabled="!canProceed || form.busy.value" class="flex-grow-1">
             {{ form.busy.value ? 'Létrehozás…' : 'Vállalkozás indítása' }}
-          </button>
+          </v-btn>
         </div>
-      </form>
+      </v-card>
 
-      <p class="mt-4 rounded-xl bg-brand-soft px-4 py-3 text-sm text-ink-2">
+      <p class="mt-4 rounded-lg bg-brand-soft px-4 py-3 text-body-medium text-medium-emphasis">
         A nyitvatartást alapértelmezésre állítjuk (H–P 9–17, Szo 9–13) – ezt is bármikor módosíthatod a Nyitvatartás oldalon.
       </p>
     </div>

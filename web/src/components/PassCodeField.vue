@@ -36,15 +36,15 @@ async function check() {
 
 <template>
   <div class="mb-4">
-    <button v-if="!open" type="button" class="cursor-pointer border-0 bg-transparent p-0 text-sm font-semibold text-brand" @click="open = true">Van bérleted vagy utalványod?</button>
+    <v-btn variant="text" size="small" density="comfortable" color="primary" v-if="!open" type="button" @click="open = true">Van bérleted vagy utalványod?</v-btn>
     <template v-else>
       <label class="label" for="passcode">Bérlet / utalvány kód</label>
-      <div class="flex gap-2">
-        <input id="passcode" v-model="code" class="input uppercase" placeholder="pl. K7X2-M9PD" autocomplete="off" @keydown.enter.prevent="check" />
-        <button type="button" class="btn-ghost shrink-0" :disabled="busy || !code.trim()" @click="check">Ellenőrzés</button>
+      <div class="d-flex ga-2">
+        <v-text-field density="compact" id="passcode" v-model="code" placeholder="pl. K7X2-M9PD" autocomplete="off" @keydown.enter.prevent="check" class="text-uppercase mt-0" />
+        <v-btn variant="outlined" type="button" :disabled="busy || !code.trim()" @click="check" class="flex-shrink-0">Ellenőrzés</v-btn>
       </div>
-      <p v-if="result" class="mt-1 text-[13px] font-semibold" :class="result.valid ? 'text-ok' : 'text-danger'" role="status">{{ result.message }}</p>
-      <p v-if="error && !result" class="mt-1 text-[13px] font-semibold text-danger" role="alert">{{ error }}</p>
+      <p v-if="result" class="mt-1 fs-13 font-weight-medium" :class="result.valid ? 'text-success' : 'text-error'" role="status">{{ result.message }}</p>
+      <p v-if="error && !result" class="mt-1 fs-13 font-weight-medium text-error" role="alert">{{ error }}</p>
     </template>
   </div>
 </template>

@@ -46,21 +46,21 @@ const label = computed(() => `${toISO(weekStart.value).replace(/-/g, '. ')}. –
 <template>
   <PageHeader title="Naptáram" :subtitle="label">
     <template #actions>
-      <button type="button" class="btn-ghost !h-10" @click="shift(-1)">← Előző hét</button>
-      <button type="button" class="btn-ghost !h-10" @click="today">Ma</button>
-      <button type="button" class="btn-ghost !h-10" @click="shift(1)">Következő hét →</button>
+      <v-btn variant="outlined" size="small" type="button" @click="shift(-1)">← Előző hét</v-btn>
+      <v-btn variant="outlined" size="small" type="button" @click="today">Ma</v-btn>
+      <v-btn variant="outlined" size="small" type="button" @click="shift(1)">Következő hét →</v-btn>
     </template>
   </PageHeader>
 
   <LoadingSpinner v-if="loading && !calendar" />
-  <div v-else class="grid max-w-[820px] gap-5">
+  <div v-else class="d-grid mw-820 ga-5">
     <section v-for="(d, i) in days" :key="toISO(d)">
-      <h2 class="mb-2 mt-0 flex flex-wrap items-baseline gap-2 font-display text-lg font-bold">
-        {{ DAY_NAMES[i] }} <span class="text-sm font-medium text-muted">{{ toISO(d) }}</span>
-        <span v-if="offReason(d)" class="rounded-full bg-warn-soft px-2.5 py-0.5 text-xs font-bold text-warn">{{ offReason(d) }}</span>
+      <h2 class="mb-2 mt-0 d-flex flex-wrap align-baseline ga-2 font-display text-title-medium font-weight-bold">
+        {{ DAY_NAMES[i] }} <span class="text-body-medium font-weight-medium text-medium-emphasis">{{ toISO(d) }}</span>
+        <span v-if="offReason(d)" class="rounded-pill bg-warn-soft px-3 py-1 text-body-small font-weight-bold text-warning">{{ offReason(d) }}</span>
       </h2>
-      <p v-if="forDay(d).length === 0" class="m-0 text-sm text-muted">Nincs foglalás.</p>
-      <div v-else class="grid gap-3">
+      <p v-if="forDay(d).length === 0" class="ma-0 text-body-medium text-medium-emphasis">Nincs foglalás.</p>
+      <div v-else class="d-grid ga-3">
         <PortalAppointmentCard v-for="a in forDay(d)" :key="a.id" :appointment="a" @changed="replace" />
       </div>
     </section>

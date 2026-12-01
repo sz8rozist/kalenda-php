@@ -2,7 +2,6 @@
 import Pagination from '@/components/Pagination.vue'
 import Modal from '@/components/Modal.vue'
 import LoadingSpinner from '@/components/LoadingSpinner.vue'
-import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import { useForm } from '@/composables/useForm'
@@ -25,10 +24,10 @@ interface Quote {
 }
 
 const STATUS: Record<Quote['status'], { label: string; cls: string }> = {
-  draft: { label: 'piszkozat', cls: 'bg-surface-2 text-muted' },
-  sent: { label: 'elküldve', cls: 'bg-brand-soft text-brand' },
-  accepted: { label: 'elfogadva', cls: 'bg-ok-soft text-ok' },
-  converted: { label: 'számlává alakítva', cls: 'bg-surface-2 text-muted' },
+  draft: { label: 'piszkozat', cls: 'bg-surface-variant text-medium-emphasis' },
+  sent: { label: 'elküldve', cls: 'bg-brand-soft text-primary' },
+  accepted: { label: 'elfogadva', cls: 'bg-success-soft text-success' },
+  converted: { label: 'számlává alakítva', cls: 'bg-surface-variant text-medium-emphasis' },
 }
 
 const route = useRoute()
@@ -111,7 +110,7 @@ const total = () => items.value.reduce((s, i) => s + Math.round((i.qty || 0) * (
 <template>
   <PageHeader title="Árajánlatok" subtitle="Állíts össze ajánlatot, és ha a vevő elfogadta, alakítsd egy lépésben számlává.">
     <template #actions>
-      <button type="button" class="btn-primary" @click="startNew">Új ajánlat</button>
+      <v-btn color="primary" type="button" @click="startNew">Új ajánlat</v-btn>
     </template>
   </PageHeader>
 
@@ -120,59 +119,55 @@ const total = () => items.value.reduce((s, i) => s + Math.round((i.qty || 0) * (
 
   <Modal v-if="showForm" width="860px" @close="showForm = false">
   <form novalidate @submit.prevent="save">
-    <h2 class="mb-3 mt-0 font-display text-xl font-bold">{{ editingId ? 'Ajánlat szerkesztése' : 'Új ajánlat' }}</h2>
+    <h2 class="mb-3 mt-0 font-display text-title-large font-weight-bold">{{ editingId ? 'Ajánlat szerkesztése' : 'Új ajánlat' }}</h2>
     <FormMessage :text="form.message.value" />
-    <div class="grid gap-x-4 sm:grid-cols-3">
-      <FormField label="Vevő neve" for="qn" :error="form.error('customer_name')"><input id="qn" v-model="form.values.customer_name" class="input" /></FormField>
-      <FormField label="Vevő e-mail" for="qe" :error="form.error('customer_email')"><input id="qe" v-model="form.values.customer_email" class="input" type="email" /></FormField>
-      <FormField label="Érvényes eddig" for="qv" :error="form.error('valid_until')"><input id="qv" v-model="form.values.valid_until" class="input" type="date" /></FormField>
+    <div class="d-grid gc-4 cols-sm-3">
+      <v-text-field label="Vevő neve" :error-messages="form.error('customer_name')" id="qn" v-model="form.values.customer_name" />
+      <v-text-field type="email" label="Vevő e-mail" :error-messages="form.error('customer_email')" id="qe" v-model="form.values.customer_email" />
+      <v-text-field type="date" label="Érvényes eddig" :error-messages="form.error('valid_until')" id="qv" v-model="form.values.valid_until" />
     </div>
-    <h3 class="mb-2 mt-2 font-display text-base font-bold">Tételek</h3>
-    <p v-if="form.error('items')" class="mb-2 text-[13px] font-semibold text-danger">{{ form.error('items') }}</p>
-    <div v-for="(it, i) in items" :key="i" class="mb-3 grid items-start gap-2 sm:grid-cols-[2fr_90px_150px_auto]">
-      <div><input v-model="it.name" class="input" placeholder="Megnevezés" aria-label="Megnevezés" /><p v-if="form.error(`items.${i}.name`)" class="mt-1 text-[13px] font-semibold text-danger">{{ form.error(`items.${i}.name`) }}</p></div>
-      <div><input v-model.number="it.qty" class="input" type="number" min="0" step="any" aria-label="Mennyiség" /><p v-if="form.error(`items.${i}.qty`)" class="mt-1 text-[13px] font-semibold text-danger">{{ form.error(`items.${i}.qty`) }}</p></div>
-      <div><input v-model.number="it.unit_price_huf" class="input" type="number" min="0" aria-label="Bruttó egységár (Ft)" /><p v-if="form.error(`items.${i}.unit_price_huf`)" class="mt-1 text-[13px] font-semibold text-danger">{{ form.error(`items.${i}.unit_price_huf`) }}</p></div>
-      <button type="button" class="btn-ghost" :disabled="items.length === 1" aria-label="Tétel törlése" @click="items.splice(i, 1)">✕</button>
+    <h3 class="mb-2 mt-2 font-display text-body-large font-weight-bold">Tételek</h3>
+    <p v-if="form.error('items')" class="mb-2 fs-13 font-weight-medium text-error">{{ form.error('items') }}</p>
+    <div v-for="(it, i) in items" :key="i" class="mb-3 d-grid align-start ga-2 cols-sm-xf30b58">
+      <div><v-text-field density="compact" label="Megnevezés" v-model="it.name" placeholder="Megnevezés" aria-label="Megnevezés" class="mt-0" /><p v-if="form.error(`items.${i}.name`)" class="mt-1 fs-13 font-weight-medium text-error">{{ form.error(`items.${i}.name`) }}</p></div>
+      <div><v-text-field density="compact" type="number" label="Mennyiség" v-model.number="it.qty" min="0" step="any" aria-label="Mennyiség" class="mt-0" /><p v-if="form.error(`items.${i}.qty`)" class="mt-1 fs-13 font-weight-medium text-error">{{ form.error(`items.${i}.qty`) }}</p></div>
+      <div><v-text-field density="compact" type="number" label="Bruttó egységár (Ft)" v-model.number="it.unit_price_huf" min="0" aria-label="Bruttó egységár (Ft)" class="mt-0" /><p v-if="form.error(`items.${i}.unit_price_huf`)" class="mt-1 fs-13 font-weight-medium text-error">{{ form.error(`items.${i}.unit_price_huf`) }}</p></div>
+      <v-btn variant="outlined" type="button" :disabled="items.length === 1" aria-label="Tétel törlése" @click="items.splice(i, 1)">✕</v-btn>
     </div>
-    <button type="button" class="btn-ghost mb-4" @click="items.push({ name: '', qty: 1, unit_price_huf: 0 })">+ Tétel</button>
-    <p class="mb-4 mt-0 text-sm text-muted">Összesen (bruttó): <b class="text-ink">{{ formatHuf(total()) }}</b></p>
-    <div class="flex gap-3"><button type="submit" class="btn-primary" :disabled="form.busy.value">Mentés</button><button type="button" class="btn-ghost" @click="showForm = false">Mégse</button></div>
+    <v-btn variant="outlined" type="button" @click="items.push({ name: '', qty: 1, unit_price_huf: 0 })" class="mb-4">+ Tétel</v-btn>
+    <p class="mb-4 mt-0 text-body-medium text-medium-emphasis">Összesen (bruttó): <b >{{ formatHuf(total()) }}</b></p>
+    <div class="d-flex ga-3"><v-btn color="primary" type="submit" :disabled="form.busy.value">Mentés</v-btn><v-btn variant="outlined" type="button" @click="showForm = false">Mégse</v-btn></div>
   </form>
   </Modal>
 
-  <div class="mb-5 flex flex-wrap items-end gap-3">
-    <label class="text-sm font-semibold">Állapot
-      <select v-model="status" class="input mt-1 !w-48"><option value="">Mind</option><option v-for="(s, k) in STATUS" :key="k" :value="k">{{ s.label }}</option></select>
-    </label>
+  <div class="mb-5 d-flex flex-wrap align-end ga-3">
+    <v-select label="Állapot" :items="[{ title: 'Mind', value: '' }, ...Object.entries(STATUS).map(([k, s]) => ({ title: `${s.label}`, value: k }))]" v-model="status" class="mt-1 w-48 text-body-medium font-weight-medium" />
   </div>
 
   <LoadingSpinner v-if="!data" />
-  <p v-else-if="data.content.length === 0" class="card text-muted">Nincs ajánlat.</p>
-  <ul v-else class="m-0 grid list-none gap-3 p-0">
-    <li v-for="q in data.content" :key="q.id" class="card !p-4">
-      <div class="flex flex-wrap items-center justify-between gap-3">
+  <v-card tag="p" v-else-if="data.content.length === 0" class="text-medium-emphasis pa-6">Nincs ajánlat.</v-card>
+  <ul v-else class="ma-0 d-grid list-none ga-3 pa-0">
+    <v-card tag="li" v-for="q in data.content" :key="q.id" class="pa-4">
+      <div class="d-flex flex-wrap align-center justify-space-between ga-3">
         <div>
           <b>{{ q.customer?.name }}</b>
-          <span class="ml-2 rounded-full px-2 py-0.5 text-xs font-semibold" :class="STATUS[q.status].cls">{{ STATUS[q.status].label }}</span>
-          <div class="text-sm text-muted">
+          <span class="ms-2 rounded-pill px-2 py-1 text-body-small font-weight-medium" :class="STATUS[q.status].cls">{{ STATUS[q.status].label }}</span>
+          <div class="text-body-medium text-medium-emphasis">
             {{ q.items.map((i) => i.name).join(', ') }} · {{ q.created_at ? dateOf(q.created_at) : '' }}{{ q.valid_until ? ' · érvényes: ' + q.valid_until : '' }}
           </div>
         </div>
-        <div class="flex flex-wrap items-center gap-4 text-sm font-semibold">
-          <b class="text-base">{{ formatHuf(q.total_huf) }}</b>
+        <div class="d-flex flex-wrap align-center ga-4 text-body-medium font-weight-medium">
+          <b class="text-body-large">{{ formatHuf(q.total_huf) }}</b>
           <template v-if="q.status !== 'converted'">
-            <select class="input !h-9 !w-40 !py-0 text-sm" :value="q.status" aria-label="Állapot" @change="setStatus(q, ($event.target as HTMLSelectElement).value as Quote['status'])">
-              <option value="draft">piszkozat</option><option value="sent">elküldve</option><option value="accepted">elfogadva</option>
-            </select>
-            <button type="button" class="cursor-pointer border-0 bg-transparent font-semibold text-brand" @click="startEdit(q)">Szerkesztés</button>
-            <button type="button" class="btn-primary !h-9 !px-4 !text-sm" @click="convert(q)">Számlává alakítás</button>
-            <button type="button" class="cursor-pointer border-0 bg-transparent font-semibold text-danger" @click="remove(q)">Törlés</button>
+            <v-select density="compact" label="Állapot" :items="[{ title: 'piszkozat', value: 'draft' }, { title: 'elküldve', value: 'sent' }, { title: 'elfogadva', value: 'accepted' }]" :value="q.status" aria-label="Állapot" @change="setStatus(q, ($event.target as HTMLSelectElement).value as Quote['status'])" class="h-9 w-40 py-0 text-body-medium mt-0" />
+            <v-btn variant="text" size="small" density="comfortable" color="primary" type="button" @click="startEdit(q)">Szerkesztés</v-btn>
+            <v-btn color="primary" size="small" type="button" @click="convert(q)" class="text-body-medium">Számlává alakítás</v-btn>
+            <v-btn variant="text" size="small" density="comfortable" color="error" type="button" @click="remove(q)">Törlés</v-btn>
           </template>
-          <RouterLink v-else :to="`/business/${businessId}/invoices`" class="text-brand no-underline">Számla megnyitása →</RouterLink>
+          <RouterLink v-else :to="`/business/${businessId}/invoices`" class="text-primary text-decoration-none">Számla megnyitása →</RouterLink>
         </div>
       </div>
-    </li>
+    </v-card>
   </ul>
   <Pagination v-if="data && data.page.totalPages > 1" :page="pageNo" :total-pages="data.page.totalPages" :total-elements="data.page.totalElements" label="ajánlat" @change="pageNo = $event; load()" />
 </template>

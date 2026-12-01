@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import LoadingSpinner from '@/components/LoadingSpinner.vue'
-import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import PassCodeField from '@/components/PassCodeField.vue'
 import { useForm } from '@/composables/useForm'
@@ -119,43 +118,43 @@ async function submit() {
   <LoadingSpinner v-if="loading" />
 
   <section v-else-if="step === 1">
-    <h2 class="mb-3 mt-0 font-display text-2xl font-bold">Mit szeretnél bérelni?</h2>
-    <p v-if="rentals.length === 0" class="card text-muted">Jelenleg nincs bérelhető pálya vagy terem.</p>
-    <ul class="m-0 grid list-none gap-3 p-0">
+    <h2 class="mb-3 mt-0 font-display text-headline-small font-weight-bold">Mit szeretnél bérelni?</h2>
+    <v-card tag="p" v-if="rentals.length === 0" class="text-medium-emphasis pa-6">Jelenleg nincs bérelhető pálya vagy terem.</v-card>
+    <ul class="ma-0 d-grid list-none ga-3 pa-0">
       <li v-for="r in rentals" :key="r.id">
-        <button type="button" class="card flex w-full cursor-pointer items-center justify-between gap-4 !p-4 text-left hover:border-brand" @click="chooseRental(r)">
-          <span class="flex items-center gap-3">
-            <span class="size-3 shrink-0 rounded-full" :style="{ background: r.color }" />
+        <v-card tag="button" type="button" @click="chooseRental(r)" class="d-flex w-100 cursor-pointer align-center justify-space-between ga-4 pa-4 text-left">
+          <span class="d-flex align-center ga-3">
+            <span class="sz-12 flex-shrink-0 rounded-pill" :style="{ background: r.color }" />
             <span>
-              <b class="block">{{ r.name }}</b>
-              <span v-if="r.description" class="block text-sm text-muted">{{ r.description }}</span>
-              <span class="block text-sm text-muted">{{ r.resources.map((x) => x.name).join(', ') }}</span>
-              <span v-if="r.deposit_label" class="block text-xs font-semibold text-warn">{{ r.deposit_label }}</span>
+              <b class="d-block">{{ r.name }}</b>
+              <span v-if="r.description" class="d-block text-body-medium text-medium-emphasis">{{ r.description }}</span>
+              <span class="d-block text-body-medium text-medium-emphasis">{{ r.resources.map((x) => x.name).join(', ') }}</span>
+              <span v-if="r.deposit_label" class="d-block text-body-small font-weight-medium text-warning">{{ r.deposit_label }}</span>
             </span>
           </span>
-          <span class="shrink-0 text-right text-sm"><b>{{ r.price_per_hour_huf === null ? '–' : formatHuf(r.price_per_hour_huf) + ' / óra' }}</b></span>
-        </button>
+          <span class="flex-shrink-0 text-right text-body-medium"><b>{{ r.price_per_hour_huf === null ? '–' : formatHuf(r.price_per_hour_huf) + ' / óra' }}</b></span>
+        </v-card>
       </li>
     </ul>
   </section>
 
   <section v-else-if="step === 2 && rental">
-    <h2 class="mb-4 mt-0 font-display text-2xl font-bold">{{ rental.name }}</h2>
+    <h2 class="mb-4 mt-0 font-display text-headline-small font-weight-bold">{{ rental.name }}</h2>
 
     <div class="mb-5">
       <h3 class="label">Pálya / terem</h3>
-      <div class="flex flex-wrap gap-2">
+      <div class="d-flex flex-wrap ga-2">
         <button
           v-for="r in rental.resources"
           :key="r.id"
           type="button"
-          class="cursor-pointer rounded-xl border-2 bg-white px-4 py-2.5 text-sm font-semibold"
-          :class="resourceId === r.id ? 'border-brand' : 'border-line'"
+          class="cursor-pointer rounded-lg bw-2 bg-white px-4 py-3 text-body-medium font-weight-medium"
+          :class="resourceId === r.id ? 'bc-brand' : 'bc-line'"
           @click="resourceId = r.id"
         >
-          <span class="flex items-center gap-2.5">
-            <img v-if="r.photo_url" :src="r.photo_url" :alt="r.name" loading="lazy" class="size-10 shrink-0 rounded-xl object-cover" />
-            <span v-else class="inline-block size-3 shrink-0 rounded-full" :style="{ background: r.color }" />
+          <span class="d-flex align-center ga-3">
+            <img v-if="r.photo_url" :src="r.photo_url" :alt="r.name" loading="lazy" class="sz-40 flex-shrink-0 rounded-lg obj-cover" />
+            <span v-else class="d-inline-block sz-12 flex-shrink-0 rounded-pill" :style="{ background: r.color }" />
             {{ r.name }}
           </span>
         </button>
@@ -164,43 +163,43 @@ async function submit() {
 
     <div class="mb-5">
       <h3 class="label">Időtartam</h3>
-      <div class="flex flex-wrap gap-2">
+      <div class="d-flex flex-wrap ga-2">
         <button
           v-for="m in durations"
           :key="m"
           type="button"
-          class="h-10 cursor-pointer rounded-xl border-[1.5px] px-3 text-sm font-semibold"
-          :class="minutes === m ? 'border-brand bg-brand text-white' : 'border-line bg-white text-ink'"
+          class="h-10 cursor-pointer rounded-lg px-3 text-body-medium font-weight-medium"
+          :class="minutes === m ? 'bc-brand bg-primary text-white' : 'bc-line bg-white'"
           @click="minutes = m"
         >
           {{ durationText(m) }}
         </button>
       </div>
-      <p v-if="price !== null" class="mb-0 mt-2 text-sm text-muted">Végösszeg: <b class="text-ink">{{ formatHuf(price) }}</b></p>
+      <p v-if="price !== null" class="mb-0 mt-2 text-body-medium text-medium-emphasis">Végösszeg: <b >{{ formatHuf(price) }}</b></p>
     </div>
 
     <h3 class="label">Nap</h3>
-    <div class="mb-2 flex gap-2 overflow-x-auto pb-2">
+    <div class="mb-2 d-flex ga-2 overflow-x-auto pb-2">
       <button
         v-for="d in days"
         :key="d.toISOString()"
         type="button"
-        class="min-w-[58px] shrink-0 cursor-pointer rounded-xl border-2 bg-white px-2 py-2 text-center"
-        :class="date === toISO(d) ? 'border-brand bg-brand-soft/40' : 'border-line'"
+        class="w-58 flex-shrink-0 cursor-pointer rounded-lg bw-2 bg-white px-2 py-2 text-center"
+        :class="date === toISO(d) ? 'bc-brand' : 'bc-line'"
         :aria-pressed="date === toISO(d)"
         @click="date = toISO(d)"
       >
-        <span class="block text-xs font-semibold text-muted">{{ dayName(d) }}</span>
-        <span class="block text-lg font-extrabold">{{ d.getDate() }}</span>
+        <span class="d-block text-body-small font-weight-medium text-medium-emphasis">{{ dayName(d) }}</span>
+        <span class="d-block text-title-medium font-weight-bold">{{ d.getDate() }}</span>
       </button>
     </div>
-    <input v-model="date" type="date" class="input mb-5 !w-48" :min="toISO(new Date())" aria-label="Másik nap" />
+    <v-text-field density="compact" type="date" label="Másik nap" v-model="date" :min="toISO(new Date())" aria-label="Másik nap" class="mb-5 w-48 mt-0" />
 
     <h3 class="label">Kezdés</h3>
-    <p v-if="!resourceId" class="text-sm text-muted">Válassz pályát / termet.</p>
+    <p v-if="!resourceId" class="text-body-medium text-medium-emphasis">Válassz pályát / termet.</p>
     <LoadingSpinner v-else-if="slotsLoading" size="sm" />
-    <p v-else-if="slots.length === 0" class="text-sm text-muted">Ezen a napon nincs szabad időpont – válassz másik napot vagy rövidebb időtartamot.</p>
-    <div v-else class="flex flex-wrap gap-2" role="radiogroup" aria-label="Kezdés">
+    <p v-else-if="slots.length === 0" class="text-body-medium text-medium-emphasis">Ezen a napon nincs szabad időpont – válassz másik napot vagy rövidebb időtartamot.</p>
+    <div v-else class="d-flex flex-wrap ga-2" role="radiogroup" aria-label="Kezdés">
       <button
         v-for="slot in slots"
         :key="slot.time"
@@ -208,53 +207,45 @@ async function submit() {
         role="radio"
         :aria-checked="time === slot.time"
         :disabled="!slot.available"
-        class="h-10 min-w-[68px] cursor-pointer rounded-xl border-[1.5px] px-3 text-sm font-semibold disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-muted disabled:line-through"
-        :class="time === slot.time ? 'border-brand bg-brand text-white' : 'border-line bg-white text-ink'"
+        class="h-10 w-68 cursor-pointer rounded-lg px-3 text-body-medium font-weight-medium"
+        :class="time === slot.time ? 'bc-brand bg-primary text-white' : 'bc-line bg-white'"
         @click="time = slot.time"
       >
         {{ slot.time }}
       </button>
     </div>
 
-    <div class="mt-6 flex gap-3">
-      <button type="button" class="btn-ghost" @click="step = 1">← Vissza</button>
-      <button type="button" class="btn-primary" :disabled="!time || !resourceId" @click="step = 3">Tovább →</button>
+    <div class="mt-6 d-flex ga-3">
+      <v-btn variant="outlined" type="button" @click="step = 1">← Vissza</v-btn>
+      <v-btn color="primary" type="button" :disabled="!time || !resourceId" @click="step = 3">Tovább →</v-btn>
     </div>
   </section>
 
   <form v-else-if="step === 3 && rental" novalidate @submit.prevent="submit">
-    <h2 class="mb-4 mt-0 font-display text-2xl font-bold">Add meg az adataidat</h2>
-    <div class="card mb-5 !p-4 text-sm">
+    <h2 class="mb-4 mt-0 font-display text-headline-small font-weight-bold">Add meg az adataidat</h2>
+    <v-card class="mb-5 pa-4 text-body-medium">
       <b>{{ rental.name }}</b> · {{ resource?.name }}<br />
       {{ date }} {{ time }} · {{ durationText(minutes) }}{{ price === null ? '' : ' · ' }}<b v-if="price !== null">{{ formatHuf(price) }}</b>
-    </div>
+    </v-card>
 
     <FormMessage :text="form.message.value" />
     <FormMessage v-if="rental.requires_payment && !passCovered" :text="`Ehhez a bérléshez előleg szükséges (${rental.deposit_label}).`" />
 
-    <div class="card">
-      <FormField label="Neved" for="rname" :error="form.error('customer_name')"><input id="rname" v-model="form.values.customer_name" class="input" autocomplete="name" /></FormField>
-      <FormField label="E-mail címed" for="remail" :error="form.error('customer_email')" hint="Ide küldjük a visszaigazolást.">
-        <input id="remail" v-model="form.values.customer_email" class="input" type="email" autocomplete="email" />
-      </FormField>
-      <FormField label="Telefonszámod" for="rphone" :error="form.error('customer_phone')" hint="opcionális"><input id="rphone" v-model="form.values.customer_phone" class="input" type="tel" autocomplete="tel" /></FormField>
-      <FormField label="Megjegyzés" for="rnotes" :error="form.error('notes')" hint="opcionális"><textarea id="rnotes" v-model="form.values.notes" class="input !h-20 py-3" /></FormField>
+    <v-card class="pa-6">
+      <v-text-field label="Neved" :error-messages="form.error('customer_name')" id="rname" v-model="form.values.customer_name" autocomplete="name" />
+      <v-text-field type="email" label="E-mail címed" :error-messages="form.error('customer_email')" hint="Ide küldjük a visszaigazolást." persistent-hint id="remail" v-model="form.values.customer_email" autocomplete="email" />
+      <v-text-field type="tel" label="Telefonszámod" :error-messages="form.error('customer_phone')" hint="opcionális" persistent-hint id="rphone" v-model="form.values.customer_phone" autocomplete="tel" />
+      <v-textarea label="Megjegyzés" :error-messages="form.error('notes')" hint="opcionális" persistent-hint id="rnotes" v-model="form.values.notes" class="h-20 py-3" />
 
       <PassCodeField v-model="passCode" v-model:covered="passCovered" :slug="slug" :service-id="rentalId" :error="form.error('pass_code')" />
-      <label class="mb-3 flex items-start gap-2 text-sm">
-        <input v-model="marketing" type="checkbox" class="mt-0.5 size-[18px] shrink-0 accent-brand" />
-        <span>Kérek e-mailt az ajánlatokról és akciókról (bármikor leiratkozhatsz).</span>
-      </label>
-      <label class="mb-1 flex items-start gap-2 text-sm">
-        <input v-model="accepted" type="checkbox" class="mt-0.5 size-[18px] shrink-0 accent-brand" />
-        <span>Elfogadom az <a href="/adatkezeles" target="_blank" class="font-semibold text-brand">adatkezelési tájékoztatót</a>.</span>
-      </label>
-      <p v-if="termsError" class="mb-3 text-[13px] font-semibold text-danger" role="alert">{{ termsError }}</p>
+      <v-checkbox v-model="marketing" class="mb-3"><template #label><span>Kérek e-mailt az ajánlatokról és akciókról (bármikor leiratkozhatsz).</span></template></v-checkbox>
+      <v-checkbox v-model="accepted" class="mb-1"><template #label><span>Elfogadom az <a href="/adatkezeles" target="_blank" class="font-weight-medium text-primary">adatkezelési tájékoztatót</a>.</span></template></v-checkbox>
+      <p v-if="termsError" class="mb-3 fs-13 font-weight-medium text-error" role="alert">{{ termsError }}</p>
 
-      <div class="mt-4 flex gap-3">
-        <button type="button" class="btn-ghost" @click="step = 2">← Vissza</button>
-        <button type="submit" class="btn-primary flex-1" :disabled="form.busy.value">{{ form.busy.value ? 'Foglalás…' : 'Bérlés megerősítése' }}</button>
+      <div class="mt-4 d-flex ga-3">
+        <v-btn variant="outlined" type="button" @click="step = 2">← Vissza</v-btn>
+        <v-btn color="primary" type="submit" :disabled="form.busy.value" class="flex-grow-1">{{ form.busy.value ? 'Foglalás…' : 'Bérlés megerősítése' }}</v-btn>
       </div>
-    </div>
+    </v-card>
   </form>
 </template>

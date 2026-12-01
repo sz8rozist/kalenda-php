@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import { useForm } from '@/composables/useForm'
 import { useAuthStore } from '@/stores/auth'
@@ -22,41 +21,27 @@ async function submit() {
 </script>
 
 <template>
-  <form class="w-full max-w-[400px]" novalidate @submit.prevent="submit">
-    <h1 class="m-0 font-display text-[32px] font-extrabold">Regisztráció</h1>
-    <p class="mb-7 mt-1.5 text-muted">Hozd létre a fiókod, és indítsd el az online foglalást.</p>
+  <form class="w-100 mw-400" novalidate @submit.prevent="submit">
+    <h1 class="ma-0 font-display fs-32 font-weight-bold">Regisztráció</h1>
+    <p class="mb-7 mt-2 text-medium-emphasis">Hozd létre a fiókod, és indítsd el az online foglalást.</p>
 
     <FormMessage :text="form.message.value" />
 
-    <FormField label="Teljes neved" for="name" :error="form.error('name')">
-      <input id="name" v-model="form.values.name" class="input" type="text" autocomplete="name" />
-    </FormField>
-    <FormField label="Email cím" for="email" :error="form.error('email')">
-      <input id="email" v-model="form.values.email" class="input" type="email" autocomplete="email" placeholder="email@example.com" />
-    </FormField>
-    <FormField label="Jelszó" for="password" :error="form.error('password')" hint="Legalább 8 karakter.">
-      <input id="password" v-model="form.values.password" class="input" type="password" autocomplete="new-password" />
-    </FormField>
-    <FormField label="Jelszó újra" for="password_confirmation" :error="form.error('password_confirmation')">
-      <input id="password_confirmation" v-model="form.values.password_confirmation" class="input" type="password" autocomplete="new-password" />
-    </FormField>
+    <v-text-field label="Teljes neved" :error-messages="form.error('name')" id="name" v-model="form.values.name" autocomplete="name" />
+    <v-text-field type="email" label="Email cím" :error-messages="form.error('email')" id="email" v-model="form.values.email" autocomplete="email" placeholder="email@example.com" />
+    <v-text-field type="password" label="Jelszó" :error-messages="form.error('password')" hint="Legalább 8 karakter." persistent-hint id="password" v-model="form.values.password" autocomplete="new-password" />
+    <v-text-field type="password" label="Jelszó újra" :error-messages="form.error('password_confirmation')" id="password_confirmation" v-model="form.values.password_confirmation" autocomplete="new-password" />
 
     <div class="mb-6">
-      <label class="flex items-start gap-2 text-sm">
-        <input v-model="accepted" type="checkbox" class="mt-0.5 size-[18px] shrink-0 accent-brand" />
-        <span>
-          Elfogadom az <a href="/aszf" target="_blank" class="font-semibold text-brand">ÁSZF</a>-et és az
-          <a href="/adatkezeles" target="_blank" class="font-semibold text-brand">adatkezelési tájékoztatót</a>.
-        </span>
-      </label>
-      <p v-if="termsError" class="mt-1 text-[13px] font-semibold text-danger" role="alert">{{ termsError }}</p>
+      <v-checkbox v-model="accepted"><template #label><span> Elfogadom az <a href="/aszf" target="_blank" class="font-weight-medium text-primary">ÁSZF</a>-et és az <a href="/adatkezeles" target="_blank" class="font-weight-medium text-primary">adatkezelési tájékoztatót</a>. </span></template></v-checkbox>
+      <p v-if="termsError" class="mt-1 fs-13 font-weight-medium text-error" role="alert">{{ termsError }}</p>
     </div>
 
-    <button type="submit" class="btn-primary w-full" :disabled="form.busy.value">
+    <v-btn color="primary" type="submit" :disabled="form.busy.value" class="w-100">
       {{ form.busy.value ? 'Létrehozás…' : 'Fiók létrehozása' }}
-    </button>
-    <p class="mt-6 text-center text-sm text-muted">
-      Van már fiókod? <RouterLink to="/login" class="font-bold text-brand">Belépés</RouterLink>
+    </v-btn>
+    <p class="mt-6 text-center text-body-medium text-medium-emphasis">
+      Van már fiókod? <RouterLink to="/login" class="font-weight-bold text-primary">Belépés</RouterLink>
     </p>
   </form>
 </template>

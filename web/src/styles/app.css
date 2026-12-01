@@ -1,0 +1,79 @@
+/* Saját alap-CSS a Vuetify mellé (a Tailwindet kivettük): színtokenek, betűtípus és néhány segédosztály, amit a Vuetify nem ad. */
+
+:root {
+  --font-sans: 'Figtree', system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque', 'Figtree', sans-serif;
+  --color-brand: #086288;
+  --color-brand-dark: #064c6b;
+  --color-brand-soft: #e3f3ff;
+  --color-brand-light: #97d7ff;
+  --color-ink: #0a3d57;
+  --color-ink-2: #3d6177;
+  --color-muted: #577387;
+  --color-line: #cfe0ee;
+  --color-line-soft: #d9e8f5;
+  --color-page: #f2f9ff;
+  --color-surface-2: #eaf4fc;
+  --color-ok: #1b6e3c;
+  --color-ok-soft: #dff3e6;
+  --color-warn: #7a4c00;
+  --color-warn-soft: #fff1d2;
+  --color-danger: #c62828;
+  --color-danger-soft: #fde8e8;
+}
+
+/* A Tailwind alapreset pótlása (alacsony prioritású réteg: a Vuetify és a komponensek stílusa felülírja) */
+@layer app-reset {
+  a { color: inherit; text-decoration: inherit; }
+  img, svg, video { display: block; vertical-align: middle; }
+  img, video { max-width: 100%; height: auto; }
+  ul, ol { list-style: none; margin: 0; padding: 0; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+}
+
+html, body { margin: 0; }
+.v-application { font-family: var(--font-sans); letter-spacing: 0; }
+:focus-visible { outline: 3px solid rgb(var(--v-theme-primary)); outline-offset: 2px; }
+
+/* Cím-betűtípus és tipográfiai segédek */
+.font-display, .v-application h1, .v-application h2 { font-family: var(--font-display); }
+.v-application h1, .v-application h2, .v-application h3 { letter-spacing: 0; }
+.font-mono { font-family: ui-monospace, Consolas, monospace; }
+
+/* Elrendezés */
+.d-grid { display: grid; }
+.min-w-0 { min-width: 0; }
+.min-h-screen { min-height: 100vh; }
+.list-none { list-style: none; margin: 0; padding: 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.pa-none { pointer-events: none; }
+
+/* Színek, amiket a Vuetify-téma nem ad (halvány háttér-kiemelések) */
+.bg-ok-soft { background: var(--color-ok-soft) !important; }
+.bg-warn-soft { background: var(--color-warn-soft) !important; }
+.bg-danger-soft { background: var(--color-danger-soft) !important; }
+.bg-brand-soft { background: var(--color-brand-soft) !important; }
+.bc-soft { border-color: var(--color-line-soft) !important; }
+.bc-line { border-color: var(--color-line) !important; }
+.bc-brand { border-color: var(--color-brand) !important; }
+.bc-danger { border-color: var(--color-danger) !important; }
+.bc-transparent { border-color: transparent !important; }
+.text-warn { color: var(--color-warn) !important; }
+
+/* Rács-ritkítás mobilon: a cols-* osztályok kisebb képernyőn egy oszlopra esnek vissza */
+[class*='cols-'] { grid-template-columns: minmax(0, 1fr); }
+
+/* Maradék egyedi segédosztályok */
+.label { display: block; margin-bottom: 6px; font-size: 0.875rem; font-weight: 600; }
+.text-line { color: var(--color-line); }
+.h-10px { height: 10px; }
+.fs-48 { font-size: 48px; }
+.obj-contain { object-fit: contain; }
+.content-start { align-content: start; }
+.cols-auto-200 { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+@media (min-width: 1024px) {
+  .cols-lg-split-a { grid-template-columns: minmax(0, 1fr) 320px; }
+  .cols-lg-split-b { grid-template-columns: 320px minmax(0, 1fr); }
+}
+@media print { .print-hide { display: none !important; } }
+/* Törzsszöveg a jogi oldalakon marad a LegalLayout saját stílusával */

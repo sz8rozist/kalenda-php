@@ -33,7 +33,7 @@ watch(mdAndUp, (wide) => (drawer.value = wide))
   <v-navigation-drawer v-model="drawer" :permanent="mdAndUp" :temporary="!mdAndUp" color="primary" width="256" class="shell-drawer">
     <div class="px-4 pt-5 pb-2">
       <RouterLink :to="home" class="text-decoration-none d-block"><BrandLogo /></RouterLink>
-      <div v-if="subtitle" class="text-overline text-primary-lighten mt-2" style="opacity: 0.8">{{ subtitle }}</div>
+      <div v-if="subtitle" class="text-label-small text-uppercase text-accent mt-2" style="opacity: 0.8">{{ subtitle }}</div>
     </div>
 
     <v-list nav density="compact" bg-color="transparent" class="px-2">
@@ -43,12 +43,12 @@ watch(mdAndUp, (wide) => (drawer.value = wide))
           <div v-if="item.reason" :title="item.reason" class="shell-locked">
             <v-list-item rounded="lg" disabled>
               <template #prepend><component :is="item.icon" :size="18" class="mr-3" /></template>
-              <v-list-item-title class="text-body-2">{{ item.label }}</v-list-item-title>
+              <v-list-item-title class="text-body-medium">{{ item.label }}</v-list-item-title>
             </v-list-item>
           </div>
           <v-list-item v-else :to="item.to" :exact="item.exact" rounded="lg" active-class="shell-active" @click="!mdAndUp && (drawer = false)">
             <template #prepend><component :is="item.icon" :size="18" class="mr-3" /></template>
-            <v-list-item-title class="text-body-2">{{ item.label }}</v-list-item-title>
+            <v-list-item-title class="text-body-medium">{{ item.label }}</v-list-item-title>
           </v-list-item>
         </template>
       </template>
@@ -57,18 +57,18 @@ watch(mdAndUp, (wide) => (drawer.value = wide))
     <template #append>
       <v-divider class="border-opacity-25" />
       <div class="px-4 pt-3 pb-1">
-        <div class="text-body-2 font-weight-bold text-truncate">{{ userName }}</div>
-        <div v-if="userSub" class="text-caption text-truncate" style="opacity: 0.8">{{ userSub }}</div>
+        <div class="text-body-medium font-weight-bold text-truncate">{{ userName }}</div>
+        <div v-if="userSub" class="text-body-small text-truncate" style="opacity: 0.8">{{ userSub }}</div>
         <slot name="user-extra" />
       </div>
       <v-list nav density="compact" bg-color="transparent" class="px-2 pb-3">
         <v-list-item v-for="item in footerItems" :key="item.to" :to="item.to" rounded="lg" active-class="shell-active">
           <template #prepend><component :is="item.icon" :size="18" class="mr-3" /></template>
-          <v-list-item-title class="text-body-2">{{ item.label }}</v-list-item-title>
+          <v-list-item-title class="text-body-medium">{{ item.label }}</v-list-item-title>
         </v-list-item>
         <v-list-item rounded="lg" @click="emit('logout')">
           <template #prepend><LogOut :size="18" class="mr-3" /></template>
-          <v-list-item-title class="text-body-2">Kilépés</v-list-item-title>
+          <v-list-item-title class="text-body-medium">Kilépés</v-list-item-title>
         </v-list-item>
       </v-list>
     </template>

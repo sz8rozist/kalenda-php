@@ -4,24 +4,29 @@ import { ArrowLeft } from 'lucide-vue-next'
 </script>
 
 <template>
-  <div class="flex min-h-screen flex-wrap">
-    <section class="flex flex-[1_1_420px] flex-col justify-between gap-10 bg-brand p-14 text-white">
+  <div class="d-flex min-h-screen flex-wrap">
+    <section class="d-flex auth-left flex-column justify-space-between ga-10 bg-primary pa-14 text-white">
       <BrandLogo :size="44" />
       <div>
-        <h2 class="mb-4 font-display text-[40px] font-extrabold leading-[1.1] tracking-tight">
+        <h2 class="mb-4 font-display fs-40 font-weight-bold">
           Időpontfoglalás és vállalkozásirányítás egy helyen.
         </h2>
-        <p class="max-w-[440px] text-[17px] leading-relaxed text-[#cfe9f7]">
+        <p class="mw-440 fs-17 text-accent">
           Naptár, ügyfelek, számlázás és online foglalási oldal – magyar vállalkozóknak.
         </p>
       </div>
-      <small class="text-brand-light">© Kalenda</small>
+      <small class="text-accent">© Kalenda</small>
     </section>
-    <section class="relative flex flex-[1_1_480px] items-center justify-center p-6 pt-16 sm:p-10">
-      <RouterLink to="/" class="absolute left-6 top-5 inline-flex items-center gap-1.5 text-sm font-semibold text-brand no-underline hover:underline sm:left-10 sm:top-8">
+    <section class="position-relative d-flex auth-right align-center justify-center pa-6 pt-16 sm-pa-40">
+      <RouterLink to="/" class="position-absolute pos-l-24 pos-t-20 d-inline-flex align-center ga-2 text-body-medium font-weight-medium text-primary text-decoration-none pos-sm-l-40 pos-sm-t-32">
         <ArrowLeft :size="16" /> Vissza a kezdőlapra
       </RouterLink>
       <RouterView />
     </section>
   </div>
 </template>
+
+<style scoped>
+.auth-left { flex: 1 1 420px; gap: 40px; padding: 56px; color: #fff; }
+.auth-right { flex: 1 1 480px; }
+</style>

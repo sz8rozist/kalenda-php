@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import { useForm } from '@/composables/useForm'
 import { api } from '@/lib/api'
@@ -24,19 +23,19 @@ async function submit() {
 </script>
 
 <template>
-  <form class="card mt-4 !p-5" novalidate @submit.prevent="submit">
-    <h4 class="mb-1 mt-0 font-display text-lg font-bold">Értesítést kérek, ha felszabadul egy időpont</h4>
-    <p class="mb-4 mt-0 text-sm text-muted">Feliratkozol a várólistára erre a napra – lemondás esetén e-mailben elsőként értesítünk.</p>
+  <v-card tag="form" novalidate @submit.prevent="submit" class="mt-4 pa-5">
+    <h4 class="mb-1 mt-0 font-display text-title-medium font-weight-bold">Értesítést kérek, ha felszabadul egy időpont</h4>
+    <p class="mb-4 mt-0 text-body-medium text-medium-emphasis">Feliratkozol a várólistára erre a napra – lemondás esetén e-mailben elsőként értesítünk.</p>
     <FormMessage v-if="done" tone="ok" :text="done" />
     <template v-else>
       <FormMessage :text="form.message.value" />
-      <div class="grid gap-x-4 sm:grid-cols-2">
-        <FormField label="Neved" for="wl-name" :error="form.error('customer_name')"><input id="wl-name" v-model="form.values.customer_name" class="input" autocomplete="name" /></FormField>
-        <FormField label="E-mail címed" for="wl-email" :error="form.error('customer_email')"><input id="wl-email" v-model="form.values.customer_email" class="input" type="email" autocomplete="email" /></FormField>
+      <div class="d-grid gc-4 cols-sm-2">
+        <v-text-field label="Neved" :error-messages="form.error('customer_name')" id="wl-name" v-model="form.values.customer_name" autocomplete="name" />
+        <v-text-field type="email" label="E-mail címed" :error-messages="form.error('customer_email')" id="wl-email" v-model="form.values.customer_email" autocomplete="email" />
       </div>
-      <FormField label="Telefonszám" for="wl-phone" :error="form.error('customer_phone')" hint="opcionális"><input id="wl-phone" v-model="form.values.customer_phone" class="input" type="tel" /></FormField>
+      <v-text-field type="tel" label="Telefonszám" :error-messages="form.error('customer_phone')" hint="opcionális" persistent-hint id="wl-phone" v-model="form.values.customer_phone" />
       <FormMessage :text="form.error('service_id') || form.error('staff_id') || form.error('preferred_date')" />
-      <button type="submit" class="btn-primary" :disabled="form.busy.value">Feliratkozás a várólistára</button>
+      <v-btn color="primary" type="submit" :disabled="form.busy.value">Feliratkozás a várólistára</v-btn>
     </template>
-  </form>
+  </v-card>
 </template>

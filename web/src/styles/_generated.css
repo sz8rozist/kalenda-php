@@ -1,0 +1,102 @@
+/* A Tailwind → Vuetify átállás során generált segédosztályok (rács, méretek). */
+.bb-3{border-bottom-width:3px!important}
+.bc-danger-30{border-color:rgba(198,40,40,.3)!important}
+.bc-ink{border-color:#0a3d57!important}
+.bd-dashed{border-style:dashed!important}
+.bg-line-soft{background:#d9e8f5}
+.bg-line{background:#cfe0ee}
+.bg-s2-40{background:rgba(234,244,252,.4)}
+.bg-s2-50{background:rgba(234,244,252,.5)}
+.bl-4{border-left:4px solid rgb(var(--v-theme-primary))!important}
+.bw-2{border-width:2px!important}
+.cols-7{grid-template-columns:repeat(7,minmax(0,1fr))}
+.cols-x0a8e4b{grid-template-columns:1fr auto}
+.cols-x307cca{grid-template-columns:56px repeat(7,1fr)}
+.cols-x5fbe25{grid-template-columns:130px 1fr}
+.cols-xf3e258{grid-template-columns:120px 1fr}
+.first-mt0:first-child{margin-top:0!important}
+.font-mono{font-family:ui-monospace,Consolas,monospace}
+.fs-11{font-size:11px}
+.fs-13{font-size:13px}
+.fs-17{font-size:17px}
+.fs-22{font-size:22px}
+.fs-26{font-size:26px}
+.fs-28{font-size:28px}
+.fs-30{font-size:30px}
+.fs-32{font-size:32px}
+.fs-34{font-size:34px}
+.fs-40{font-size:40px}
+.fs-44{font-size:44px}
+.h-108{height:108px}
+.h-2{height:2px}
+.h-620{height:620px}
+.inset-x-0{left:0;right:0}
+.inset-x-1{left:2px;right:2px}
+.last-nb:last-child{border-bottom:0!important}
+.list-disc{list-style:disc;padding-left:22px}
+.mb-npx{margin-bottom:-1px!important}
+.min-h-16{min-height:16px}
+.mw-200{max-width:200px;width:100%}
+.mw-220{max-width:220px;width:100%}
+.mw-320{max-width:320px;width:100%}
+.mw-400{max-width:400px;width:100%}
+.mw-420{max-width:420px;width:100%}
+.mw-440{max-width:440px;width:100%}
+.mw-520{max-width:520px;width:100%}
+.mw-560{max-width:560px;width:100%}
+.mw-620{max-width:620px;width:100%}
+.mw-640{max-width:640px;width:100%}
+.mw-720{max-width:720px;width:100%}
+.mw-760{max-width:760px;width:100%}
+.mw-820{max-width:820px;width:100%}
+.mw-860{max-width:860px;width:100%}
+.mw-900{max-width:900px;width:100%}
+.mw-920{max-width:920px;width:100%}
+.nth7-nb:nth-child(7n){border-right:0!important}
+.obj-cover{object-fit:cover}
+.op-50{opacity:0.5}
+.op-60{opacity:0.6}
+.op-70{opacity:0.7}
+.pic{display:grid;place-items:center}
+.pos-l-24{left:24px}
+.pos-r-8{right:8px}
+.pos-t-20{top:20px}
+.pos-t-8{top:8px}
+.pre-line{white-space:pre-line}
+.sz-10{width:10px;height:10px}
+.sz-12{width:12px;height:12px}
+.sz-18{width:18px;height:18px}
+.sz-24{width:24px;height:24px}
+.sz-28{width:28px;height:28px}
+.sz-32{width:32px;height:32px}
+.sz-40{width:40px;height:40px}
+.sz-56{width:56px;height:56px}
+.sz-64{width:64px;height:64px}
+.sz-96{width:96px;height:96px}
+.td-px2 td{padding-left:8px!important;padding-right:8px!important}
+.th-px2 th{padding-left:8px!important;padding-right:8px!important}
+.ty-n2{transform:translateY(-8px)}
+.w-110{width:110px}
+.w-58{width:58px}
+.w-68{width:68px}
+.w-6{width:6px}
+.w-760{width:760px}
+@media (min-width:1024px){.cols-lg-2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1024px){.cols-lg-3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:1024px){.cols-lg-4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (min-width:1024px){.span-lg-2{grid-column:span 2/span 2}}
+@media (min-width:640px){.cols-sm-2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:640px){.cols-sm-3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:640px){.cols-sm-4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (min-width:640px){.cols-sm-5{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media (min-width:640px){.cols-sm-x28c928{grid-template-columns:110px 1fr auto}}
+@media (min-width:640px){.cols-sm-x2dbd1a{grid-template-columns:1fr 130px auto}}
+@media (min-width:640px){.cols-sm-x4ffefb{grid-template-columns:2fr 80px 130px 100px auto}}
+@media (min-width:640px){.cols-sm-x809d67{grid-template-columns:220px 1fr}}
+@media (min-width:640px){.cols-sm-xf30b58{grid-template-columns:2fr 90px 150px auto}}
+@media (min-width:640px){.cols-sm-xff0c37{grid-template-columns:1.2fr 1.6fr 90px 120px auto}}
+@media (min-width:640px){.pos-sm-l-40{left:40px}}
+@media (min-width:640px){.pos-sm-t-32{top:32px}}
+@media (min-width:640px){.sm-pa-40{padding:40px!important}}
+@media (min-width:640px){.span-sm-2{grid-column:span 2/span 2}}
+/* A Tailwind → Vuetify átállás során generált segédosztályok (rács, méretek). */

@@ -95,56 +95,56 @@ const cancel = () =>
 </script>
 
 <template>
-  <h1 class="mb-5 mt-0 font-display text-[30px] font-extrabold">Foglalásod</h1>
+  <h1 class="mb-5 mt-0 font-display fs-30 font-weight-bold">Foglalásod</h1>
   <FormMessage :text="error" />
   <FormMessage :text="notice" tone="ok" />
-  <a v-if="backHost" :href="backHost" class="btn-ghost mb-5 inline-block no-underline">← Vissza az oldalra</a>
+  <v-btn variant="outlined" v-if="backHost" :href="backHost" class="mb-5 d-inline-block">← Vissza az oldalra</v-btn>
   <LoadingSpinner v-if="!appointment && !error" />
 
   <template v-if="appointment">
     <PublicAppointmentCard :appointment="appointment" />
 
-    <section v-if="appointment.payment.status === 'pending' && (appointment.payment.amount_huf ?? 0) > 0 && ['pending', 'confirmed'].includes(appointment.status)" class="card mt-5 flex flex-wrap items-center justify-between gap-3">
+    <v-card tag="section" v-if="appointment.payment.status === 'pending' && (appointment.payment.amount_huf ?? 0) > 0 && ['pending', 'confirmed'].includes(appointment.status)" class="mt-5 d-flex flex-wrap align-center justify-space-between ga-3 pa-6">
       <div>
         <b>Az előleg még nincs kifizetve</b>
-        <div class="text-sm text-muted">A foglalás az előleg megfizetésével érvényes: {{ formatHuf(appointment.payment.amount_huf) }}.</div>
+        <div class="text-body-medium text-medium-emphasis">A foglalás az előleg megfizetésével érvényes: {{ formatHuf(appointment.payment.amount_huf) }}.</div>
       </div>
-      <button type="button" class="btn-primary" :disabled="busy" @click="payNow">Fizetés most</button>
-    </section>
+      <v-btn color="primary" type="button" :disabled="busy" @click="payNow">Fizetés most</v-btn>
+    </v-card>
 
-    <section v-if="appointment.can_modify || appointment.can_cancel" class="card mt-5">
-      <div class="flex flex-wrap gap-3">
-        <button v-if="appointment.can_modify" type="button" class="btn-primary" @click="rescheduling = !rescheduling">Időpont módosítása</button>
-        <button v-if="appointment.can_cancel" type="button" class="btn-ghost !text-danger" :disabled="busy" @click="cancel">Foglalás lemondása</button>
+    <v-card tag="section" v-if="appointment.can_modify || appointment.can_cancel" class="mt-5 pa-6">
+      <div class="d-flex flex-wrap ga-3">
+        <v-btn color="primary" v-if="appointment.can_modify" type="button" @click="rescheduling = !rescheduling">Időpont módosítása</v-btn>
+        <v-btn variant="outlined" color="error" v-if="appointment.can_cancel" type="button" :disabled="busy" @click="cancel">Foglalás lemondása</v-btn>
       </div>
 
       <div v-if="rescheduling" class="mt-5">
         <label class="label" for="new-date">Új nap</label>
-        <input id="new-date" v-model="date" type="date" class="input mb-4 !w-48" :min="toISO(new Date())" />
-        <p v-if="slots.length === 0" class="text-sm text-muted">Ezen a napon nincs szabad időpont.</p>
-        <div v-else class="mb-4 flex flex-wrap gap-2" role="radiogroup" aria-label="Új időpont">
+        <v-text-field density="compact" type="date" id="new-date" v-model="date" :min="toISO(new Date())" class="mb-4 w-48 mt-0" />
+        <p v-if="slots.length === 0" class="text-body-medium text-medium-emphasis">Ezen a napon nincs szabad időpont.</p>
+        <div v-else class="mb-4 d-flex flex-wrap ga-2" role="radiogroup" aria-label="Új időpont">
           <button
             v-for="s in slots"
             :key="s"
             type="button"
             role="radio"
             :aria-checked="time === s"
-            class="h-10 min-w-[68px] cursor-pointer rounded-xl border-[1.5px] px-3 text-sm font-semibold"
-            :class="time === s ? 'border-brand bg-brand text-white' : 'border-line bg-white text-ink'"
+            class="h-10 w-68 cursor-pointer rounded-lg px-3 text-body-medium font-weight-medium"
+            :class="time === s ? 'bc-brand bg-primary text-white' : 'bc-line bg-white'"
             @click="time = s"
           >
             {{ s }}
           </button>
         </div>
-        <button type="button" class="btn-primary" :disabled="!time || busy" @click="reschedule">Áthelyezés megerősítése</button>
+        <v-btn color="primary" type="button" :disabled="!time || busy" @click="reschedule">Áthelyezés megerősítése</v-btn>
       </div>
-    </section>
+    </v-card>
 
-    <p v-else-if="appointment.status === 'pending' || appointment.status === 'confirmed'" class="card mt-5 text-sm text-muted">
+    <v-card tag="p" v-else-if="appointment.status === 'pending' || appointment.status === 'confirmed'" class="mt-5 text-body-medium text-medium-emphasis pa-6">
       A módosítási és lemondási határidő lejárt
       <template v-if="appointment.policy.deadline_at"> ({{ appointment.policy.deadline_at.slice(0, 16).replace('T', ' ') }})</template>. Kérjük, vedd fel a kapcsolatot a vállalkozással{{ appointment.business.phone ? ': ' + appointment.business.phone : '' }}.
-    </p>
+    </v-card>
 
-    <p class="mt-4 text-xs text-muted">{{ appointment.policy.refund_policy_text }}</p>
+    <p class="mt-4 text-body-small text-medium-emphasis">{{ appointment.policy.refund_policy_text }}</p>
   </template>
 </template>

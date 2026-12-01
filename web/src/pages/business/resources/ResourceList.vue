@@ -42,8 +42,8 @@ async function remove(r: Staff) {
 <template>
   <PageHeader title="Pályák és termek" subtitle="Bérelhető helyszínek – a bérlés szolgáltatásokat (óradíjjal) rendeld hozzájuk.">
     <template #actions>
-      <RouterLink :to="`${base}/services/create`" class="btn-ghost no-underline">Új bérlés-szolgáltatás</RouterLink>
-      <RouterLink :to="`${base}/resources/create`" class="btn-primary no-underline">Új pálya / terem</RouterLink>
+      <v-btn variant="outlined" :to="`${base}/services/create`">Új bérlés-szolgáltatás</v-btn>
+      <v-btn color="primary" :to="`${base}/resources/create`">Új pálya / terem</v-btn>
     </template>
   </PageHeader>
 
@@ -51,22 +51,22 @@ async function remove(r: Staff) {
   <FormMessage :text="error" />
 
   <LoadingSpinner v-if="loading" />
-  <p v-else-if="resources.length === 0" class="card text-muted">Még nincs pálya vagy terem. Vegyél fel egyet, majd rendelj hozzá bérlés-szolgáltatást.</p>
-  <ul v-else class="m-0 grid list-none gap-3 p-0">
-    <li v-for="r in resources" :key="r.id" class="card flex flex-wrap items-center justify-between gap-3 !p-4" :class="{ 'opacity-60': !r.is_active }">
-      <div class="flex items-center gap-3">
-        <span class="size-10 rounded-xl" :style="{ background: r.color }" aria-hidden="true" />
+  <v-card tag="p" v-else-if="resources.length === 0" class="text-medium-emphasis pa-6">Még nincs pálya vagy terem. Vegyél fel egyet, majd rendelj hozzá bérlés-szolgáltatást.</v-card>
+  <ul v-else class="ma-0 d-grid list-none ga-3 pa-0">
+    <v-card tag="li" v-for="r in resources" :key="r.id" :class="{ 'op-60': !r.is_active }" class="d-flex flex-wrap align-center justify-space-between ga-3 pa-4">
+      <div class="d-flex align-center ga-3">
+        <span class="sz-40 rounded-lg" :style="{ background: r.color }" aria-hidden="true" />
         <div>
           <b>{{ r.name }}</b>
-          <span v-if="!r.is_active" class="ml-2 rounded-full bg-surface-2 px-2 py-0.5 text-xs font-semibold text-muted">inaktív</span>
-          <div class="text-sm text-muted">{{ rentalNames(r).join(', ') || 'Nincs hozzárendelt bérlés-szolgáltatás' }}</div>
+          <span v-if="!r.is_active" class="ms-2 rounded-pill bg-surface-variant px-2 py-1 text-body-small font-weight-medium text-medium-emphasis">inaktív</span>
+          <div class="text-body-medium text-medium-emphasis">{{ rentalNames(r).join(', ') || 'Nincs hozzárendelt bérlés-szolgáltatás' }}</div>
         </div>
       </div>
-      <div class="flex gap-4 text-sm font-semibold">
-        <RouterLink :to="`${base}/resources/${r.id}/edit`" class="text-brand no-underline">Szerkesztés</RouterLink>
-        <RouterLink :to="`${base}/staff/${r.id}/hours`" class="text-brand no-underline">Nyitvatartás</RouterLink>
-        <button type="button" class="cursor-pointer border-0 bg-transparent font-semibold text-danger" @click="remove(r)">Törlés</button>
+      <div class="d-flex ga-4 text-body-medium font-weight-medium">
+        <RouterLink :to="`${base}/resources/${r.id}/edit`" class="text-primary text-decoration-none">Szerkesztés</RouterLink>
+        <RouterLink :to="`${base}/staff/${r.id}/hours`" class="text-primary text-decoration-none">Nyitvatartás</RouterLink>
+        <v-btn variant="text" size="small" density="comfortable" color="error" type="button" @click="remove(r)">Törlés</v-btn>
       </div>
-    </li>
+    </v-card>
   </ul>
 </template>

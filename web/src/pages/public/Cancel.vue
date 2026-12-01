@@ -39,15 +39,15 @@ async function cancel() {
   <FormMessage :text="error" />
   <LoadingSpinner v-if="!appointment && !error" />
   <template v-if="appointment">
-    <h1 class="mb-5 mt-0 font-display text-[30px] font-extrabold">{{ appointment.status === 'cancelled' ? 'A foglalás lemondva' : 'Foglalás lemondása' }}</h1>
+    <h1 class="mb-5 mt-0 font-display fs-30 font-weight-bold">{{ appointment.status === 'cancelled' ? 'A foglalás lemondva' : 'Foglalás lemondása' }}</h1>
     <PublicAppointmentCard :appointment="appointment" />
     <div v-if="appointment.can_cancel" class="mt-5">
-      <p class="text-sm text-muted">Biztosan lemondod ezt a foglalást? A lemondás nem vonható vissza.</p>
-      <button type="button" class="btn-primary !bg-danger" :disabled="busy" @click="cancel">Igen, lemondom</button>
+      <p class="text-body-medium text-medium-emphasis">Biztosan lemondod ezt a foglalást? A lemondás nem vonható vissza.</p>
+      <v-btn color="primary" type="button" :disabled="busy" @click="cancel" class="bg-error">Igen, lemondom</v-btn>
     </div>
-    <p v-else-if="appointment.status !== 'cancelled'" class="card mt-5 text-sm text-muted">Ez a foglalás már nem mondható le a linken – kérjük, vedd fel a kapcsolatot a vállalkozással.</p>
+    <v-card tag="p" v-else-if="appointment.status !== 'cancelled'" class="mt-5 text-body-medium text-medium-emphasis pa-6">Ez a foglalás már nem mondható le a linken – kérjük, vedd fel a kapcsolatot a vállalkozással.</v-card>
     <p v-if="appointment.status === 'cancelled'" class="mt-5">
-      <RouterLink :to="`/booking/${appointment.business.slug}`" class="font-semibold text-brand">Új időpont foglalása →</RouterLink>
+      <RouterLink :to="`/booking/${appointment.business.slug}`" class="font-weight-medium text-primary">Új időpont foglalása →</RouterLink>
     </p>
   </template>
 </template>

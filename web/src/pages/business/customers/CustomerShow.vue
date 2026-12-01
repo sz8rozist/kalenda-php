@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import LoadingSpinner from '@/components/LoadingSpinner.vue'
-import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import { useForm } from '@/composables/useForm'
@@ -101,104 +100,92 @@ async function save() {
 
 <template>
   <PageHeader :title="detail?.customer.name ?? 'Ügyfél'" :subtitle="detail ? [detail.customer.email, detail.customer.phone].filter(Boolean).join(' · ') : ''">
-    <template #actions><RouterLink :to="`/business/${businessId}/customers`" class="btn-ghost no-underline">← Ügyfelek</RouterLink></template>
+    <template #actions><v-btn variant="outlined" :to="`/business/${businessId}/customers`">← Ügyfelek</v-btn></template>
   </PageHeader>
 
   <LoadingSpinner v-if="!detail" />
   <template v-else>
-    <p v-if="detail.no_show_protection.flagged" class="mb-5 rounded-xl bg-warn-soft px-4 py-3 text-sm font-semibold text-warn">
+    <p v-if="detail.no_show_protection.flagged" class="mb-5 rounded-lg bg-warn-soft px-4 py-3 text-body-medium font-weight-medium text-warning">
       {{ detail.no_show_protection.threshold }} vagy több nem megjelenés miatt online foglaláskor előleget kér a rendszer – hacsak nem mentesíted.
     </p>
 
-    <div class="mb-6 grid gap-3 sm:grid-cols-5">
-      <div v-for="s in [
+    <div class="mb-6 d-grid ga-3 cols-sm-5">
+      <v-card v-for="s in [
         { label: 'Foglalás', value: detail.stats.total },
         { label: 'Teljesített', value: detail.stats.completed },
         { label: 'Nem jelent meg', value: detail.stats.no_show },
         { label: 'Lemondott', value: detail.stats.cancelled },
         { label: 'Költés', value: formatHuf(detail.stats.total_spent_huf) },
-      ]" :key="s.label" class="card !p-4">
-        <div class="text-xs font-semibold text-muted">{{ s.label }}</div>
-        <div class="font-display text-xl font-extrabold">{{ s.value }}</div>
-      </div>
+      ]" :key="s.label" class="pa-4">
+        <div class="text-body-small font-weight-medium text-medium-emphasis">{{ s.label }}</div>
+        <div class="font-display text-title-large font-weight-bold">{{ s.value }}</div>
+      </v-card>
     </div>
 
-    <div class="grid items-start gap-5 lg:grid-cols-2">
-      <section class="card">
-        <h2 class="mb-3 mt-0 font-display text-xl font-bold">Foglalások</h2>
-        <p v-if="appointments.length === 0" class="text-sm text-muted">Nincs foglalás.</p>
-        <ul v-else class="m-0 list-none p-0">
-          <li v-for="a in appointments" :key="a.id" class="flex items-center justify-between gap-3 border-b border-line-soft py-2.5 last:border-0">
-            <div class="text-sm">
-              <RouterLink :to="`/business/${businessId}/appointments/${a.id}`" class="font-semibold text-brand no-underline">{{ a.service_name }}</RouterLink>
-              <div class="text-muted">{{ dateOf(a.starts_at) }} {{ timeOf(a.starts_at) }} · {{ a.staff_name }}{{ a.price_huf ? ' · ' + formatHuf(a.price_huf) : '' }}</div>
+    <div class="d-grid align-start ga-5 cols-lg-2">
+      <v-card tag="section" class="pa-6">
+        <h2 class="mb-3 mt-0 font-display text-title-large font-weight-bold">Foglalások</h2>
+        <p v-if="appointments.length === 0" class="text-body-medium text-medium-emphasis">Nincs foglalás.</p>
+        <ul v-else class="ma-0 list-none pa-0">
+          <li v-for="a in appointments" :key="a.id" class="d-flex align-center justify-space-between ga-3 border-b bc-soft py-3 last-nb">
+            <div class="text-body-medium">
+              <RouterLink :to="`/business/${businessId}/appointments/${a.id}`" class="font-weight-medium text-primary text-decoration-none">{{ a.service_name }}</RouterLink>
+              <div class="text-medium-emphasis">{{ dateOf(a.starts_at) }} {{ timeOf(a.starts_at) }} · {{ a.staff_name }}{{ a.price_huf ? ' · ' + formatHuf(a.price_huf) : '' }}</div>
             </div>
-            <span class="shrink-0 rounded-full bg-surface-2 px-2.5 py-0.5 text-xs font-semibold">{{ STATUS_LABEL[a.status] }}</span>
+            <span class="flex-shrink-0 rounded-pill bg-surface-variant px-3 py-1 text-body-small font-weight-medium">{{ STATUS_LABEL[a.status] }}</span>
           </li>
         </ul>
-        <div v-if="page.totalPages > 1" class="mt-3 flex items-center gap-3 text-sm">
-          <button type="button" class="btn-ghost" :disabled="page.number === 0" @click="loadAppointments(page.number - 1)">←</button>
-          <span class="text-muted">{{ page.number + 1 }} / {{ page.totalPages }}</span>
-          <button type="button" class="btn-ghost" :disabled="page.number + 1 >= page.totalPages" @click="loadAppointments(page.number + 1)">→</button>
+        <div v-if="page.totalPages > 1" class="mt-3 d-flex align-center ga-3 text-body-medium">
+          <v-btn variant="outlined" type="button" :disabled="page.number === 0" @click="loadAppointments(page.number - 1)">←</v-btn>
+          <span class="text-medium-emphasis">{{ page.number + 1 }} / {{ page.totalPages }}</span>
+          <v-btn variant="outlined" type="button" :disabled="page.number + 1 >= page.totalPages" @click="loadAppointments(page.number + 1)">→</v-btn>
         </div>
-      </section>
+      </v-card>
 
-      <div class="grid gap-5">
-        <form class="card" novalidate @submit.prevent="save">
-          <h2 class="mb-3 mt-0 font-display text-xl font-bold">Belső adatok</h2>
+      <div class="d-grid ga-5">
+        <v-card tag="form" novalidate @submit.prevent="save" class="pa-6">
+          <h2 class="mb-3 mt-0 font-display text-title-large font-weight-bold">Belső adatok</h2>
           <FormMessage v-if="saved" tone="ok" text="Mentve." />
           <FormMessage :text="form.message.value" />
 
-          <FormField label="Belső jegyzet" for="note" :error="form.error('internal_note')" hint="Csak te látod.">
-            <textarea id="note" v-model="form.values.internal_note" class="input !h-24 py-3" />
-          </FormField>
-          <label class="mb-3 flex items-start gap-2.5 text-sm">
-            <input v-model="form.values.deposit_exempt" type="checkbox" class="mt-0.5 size-[18px] accent-brand" />
-            <span><b>Előleg-mentes</b><br /><span class="text-muted">A no-show védelem nem kér tőle előleget.</span></span>
-          </label>
-          <label class="mb-5 flex items-start gap-2.5 text-sm">
-            <input v-model="form.values.marketing_consent" type="checkbox" class="mt-0.5 size-[18px] accent-brand" />
-            <span>
-              <b>Marketing-hozzájárulás</b>
-              <span v-if="detail.profile.marketing_consent_at" class="text-muted"> (rögzítve: {{ detail.profile.marketing_consent_at }})</span><br />
-              <span class="text-muted">Csak akkor jelöld be, ha az ügyfél ehhez írásban vagy személyesen hozzájárult.</span>
-            </span>
-          </label>
+          <v-textarea label="Belső jegyzet" :error-messages="form.error('internal_note')" hint="Csak te látod." persistent-hint id="note" v-model="form.values.internal_note" class="h-24 py-3" />
+          <v-checkbox v-model="form.values.deposit_exempt" class="mb-3"><template #label><span><b>Előleg-mentes</b><br /><span class="text-medium-emphasis">A no-show védelem nem kér tőle előleget.</span></span></template></v-checkbox>
+          <v-checkbox v-model="form.values.marketing_consent" class="mb-5"><template #label><span> <b>Marketing-hozzájárulás</b> <span v-if="detail.profile.marketing_consent_at" class="text-medium-emphasis"> (rögzítve: {{ detail.profile.marketing_consent_at }})</span><br /> <span class="text-medium-emphasis">Csak akkor jelöld be, ha az ügyfél ehhez írásban vagy személyesen hozzájárult.</span> </span></template></v-checkbox>
 
-          <h3 class="mb-2 mt-5 font-display text-base font-bold">Számlázási adatok</h3>
-          <div class="grid gap-x-4 sm:grid-cols-3">
-            <FormField label="Irányítószám" for="post" :error="form.error('billing_post_code')"><input id="post" v-model="form.values.billing_post_code" class="input" /></FormField>
-            <FormField class="sm:col-span-2" label="Város" for="city" :error="form.error('billing_city')"><input id="city" v-model="form.values.billing_city" class="input" /></FormField>
+          <h3 class="mb-2 mt-5 font-display text-body-large font-weight-bold">Számlázási adatok</h3>
+          <div class="d-grid gc-4 cols-sm-3">
+            <v-text-field label="Irányítószám" :error-messages="form.error('billing_post_code')" id="post" v-model="form.values.billing_post_code" />
+            <v-text-field label="Város" :error-messages="form.error('billing_city')" id="city" v-model="form.values.billing_city" class="span-sm-2" />
           </div>
-          <FormField label="Utca, házszám" for="addr" :error="form.error('billing_address')"><input id="addr" v-model="form.values.billing_address" class="input" /></FormField>
-          <div class="grid gap-x-4 sm:grid-cols-2">
-            <FormField label="Adószám" for="tax" :error="form.error('billing_tax_number')"><input id="tax" v-model="form.values.billing_tax_number" class="input" /></FormField>
-            <FormField label="Bizonylat e-mail" for="bmail" :error="form.error('billing_email')" hint="üresen az ügyfél e-mail címe"><input id="bmail" v-model="form.values.billing_email" class="input" type="email" /></FormField>
+          <v-text-field label="Utca, házszám" :error-messages="form.error('billing_address')" id="addr" v-model="form.values.billing_address" />
+          <div class="d-grid gc-4 cols-sm-2">
+            <v-text-field label="Adószám" :error-messages="form.error('billing_tax_number')" id="tax" v-model="form.values.billing_tax_number" />
+            <v-text-field type="email" label="Bizonylat e-mail" :error-messages="form.error('billing_email')" hint="üresen az ügyfél e-mail címe" persistent-hint id="bmail" v-model="form.values.billing_email" />
           </div>
-          <button type="submit" class="btn-primary" :disabled="form.busy.value">Mentés</button>
-        </form>
+          <v-btn color="primary" type="submit" :disabled="form.busy.value">Mentés</v-btn>
+        </v-card>
 
-        <section v-if="detail.loyalty" class="card">
-          <h2 class="mb-1 mt-0 font-display text-xl font-bold">Hűségpontok</h2>
-          <p class="mb-3 mt-0 text-sm text-muted">
-            Egyenleg: <b class="text-ink">{{ detail.loyalty.balance }} pont</b> · {{ detail.loyalty.reward_points }} pont = {{ formatHuf(detail.loyalty.reward_value_huf) }} kedvezmény
+        <v-card tag="section" v-if="detail.loyalty" class="pa-6">
+          <h2 class="mb-1 mt-0 font-display text-title-large font-weight-bold">Hűségpontok</h2>
+          <p class="mb-3 mt-0 text-body-medium text-medium-emphasis">
+            Egyenleg: <b >{{ detail.loyalty.balance }} pont</b> · {{ detail.loyalty.reward_points }} pont = {{ formatHuf(detail.loyalty.reward_value_huf) }} kedvezmény
           </p>
           <FormMessage :text="loyaltyMessage" tone="ok" />
           <FormMessage :text="adjust.message.value || adjust.error('loyalty')" />
-          <button type="button" class="btn-primary mb-4" :disabled="detail.loyalty.balance < detail.loyalty.reward_points" @click="redeem">Jutalom beváltása</button>
-          <p v-if="detail.loyalty.transactions.length === 0" class="text-sm text-muted">Még nincs pontmozgás.</p>
-          <ul v-else class="m-0 list-none p-0 text-sm">
-            <li v-for="t in detail.loyalty.transactions" :key="t.id" class="flex justify-between border-b border-line-soft py-2 last:border-0">
-              <span>{{ LOYALTY_REASON[t.reason] ?? t.reason }}<span v-if="t.note" class="text-muted"> · {{ t.note }}</span></span>
-              <b :class="t.points < 0 ? 'text-danger' : 'text-ok'">{{ t.points > 0 ? '+' : '' }}{{ t.points }}</b>
+          <v-btn color="primary" type="button" :disabled="detail.loyalty.balance < detail.loyalty.reward_points" @click="redeem" class="mb-4">Jutalom beváltása</v-btn>
+          <p v-if="detail.loyalty.transactions.length === 0" class="text-body-medium text-medium-emphasis">Még nincs pontmozgás.</p>
+          <ul v-else class="ma-0 list-none pa-0 text-body-medium">
+            <li v-for="t in detail.loyalty.transactions" :key="t.id" class="d-flex justify-space-between border-b bc-soft py-2 last-nb">
+              <span>{{ LOYALTY_REASON[t.reason] ?? t.reason }}<span v-if="t.note" class="text-medium-emphasis"> · {{ t.note }}</span></span>
+              <b :class="t.points < 0 ? 'text-error' : 'text-success'">{{ t.points > 0 ? '+' : '' }}{{ t.points }}</b>
             </li>
           </ul>
-          <form class="mt-4 grid gap-3 border-t border-line-soft pt-4 sm:grid-cols-[110px_1fr_auto]" novalidate @submit.prevent="adjustPoints">
-            <FormField class="!mb-0" label="Pont (+/−)" for="adjp" :error="adjust.error('points')"><input id="adjp" v-model.number="adjust.values.points" class="input" type="number" /></FormField>
-            <FormField class="!mb-0" label="Indok" for="adjn" :error="adjust.error('note')"><input id="adjn" v-model="adjust.values.note" class="input" /></FormField>
-            <button type="submit" class="btn-ghost self-end" :disabled="adjust.busy.value">Módosítás</button>
+          <form class="mt-4 d-grid ga-3 border-t bc-soft pt-4 cols-sm-x28c928" novalidate @submit.prevent="adjustPoints">
+            <v-text-field type="number" label="Pont (+/−)" :error-messages="adjust.error('points')" id="adjp" v-model.number="adjust.values.points" class="mb-0" />
+            <v-text-field label="Indok" :error-messages="adjust.error('note')" id="adjn" v-model="adjust.values.note" class="mb-0" />
+            <v-btn variant="outlined" type="submit" :disabled="adjust.busy.value" class="align-self-end">Módosítás</v-btn>
           </form>
-        </section>
+        </v-card>
       </div>
     </div>
   </template>

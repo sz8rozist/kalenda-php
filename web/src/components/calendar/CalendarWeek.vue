@@ -25,42 +25,42 @@ function height(start: string, end: string): number {
 </script>
 
 <template>
-  <div class="overflow-x-auto rounded-2xl border border-line-soft bg-white">
-    <div class="grid min-w-[760px] grid-cols-[56px_repeat(7,1fr)]">
-      <div class="border-b border-line-soft bg-surface-2" />
+  <div class="overflow-x-auto rounded-lg border bc-soft bg-white">
+    <div class="d-grid w-760 cols-x307cca">
+      <div class="border-b bc-soft bg-surface-variant" />
       <div
         v-for="(date, i) in days"
         :key="date.toISOString()"
-        class="border-b border-l border-line-soft bg-surface-2 py-2 text-center"
-        :class="toISO(date) === today ? 'text-brand' : 'text-muted'"
+        class="border-b border-l bc-soft bg-surface-variant py-2 text-center"
+        :class="toISO(date) === today ? 'text-primary' : 'text-medium-emphasis'"
       >
-        <div class="text-xs font-bold uppercase">{{ DAY_SHORT[i] }}</div>
-        <div class="text-lg font-extrabold" :class="toISO(date) === today ? 'text-brand' : 'text-ink'">{{ date.getDate() }}</div>
-        <div class="min-h-4 text-[11px] font-semibold">
+        <div class="text-body-small font-weight-bold text-uppercase">{{ DAY_SHORT[i] }}</div>
+        <div class="text-title-medium font-weight-bold" :class="toISO(date) === today ? 'text-primary' : ''">{{ date.getDate() }}</div>
+        <div class="min-h-16 fs-11 font-weight-medium">
           <template v-if="index.closuresOn(toISO(date))[0]">Zárva</template>
           <template v-else-if="index.leavesOn(toISO(date)).length">{{ index.leavesOn(toISO(date)).length }} fő távol</template>
         </div>
       </div>
 
-      <div class="relative" :style="{ height: hours.length * HOUR_PX + 'px' }">
-        <div v-for="h in hours" :key="h" class="absolute right-2 -translate-y-2 text-[11px] text-muted" :style="{ top: (h - FIRST_HOUR) * HOUR_PX + 'px' }">
+      <div class="position-relative" :style="{ height: hours.length * HOUR_PX + 'px' }">
+        <div v-for="h in hours" :key="h" class="position-absolute pos-r-8 ty-n2 fs-11 text-medium-emphasis" :style="{ top: (h - FIRST_HOUR) * HOUR_PX + 'px' }">
           {{ String(h).padStart(2, '0') }}:00
         </div>
       </div>
       <div
         v-for="date in days"
         :key="'col' + date.toISOString()"
-        class="relative cursor-pointer border-l border-line-soft"
-        :class="index.closuresOn(toISO(date))[0] ? 'bg-surface-2' : ''"
+        class="position-relative cursor-pointer border-l bc-soft"
+        :class="index.closuresOn(toISO(date))[0] ? 'bg-surface-variant' : ''"
         :style="{ height: hours.length * HOUR_PX + 'px' }"
         @click="emit('create', toISO(date))"
       >
-        <div v-for="h in hours" :key="h" class="absolute inset-x-0 border-t border-line-soft" :style="{ top: (h - FIRST_HOUR) * HOUR_PX + 'px' }" />
+        <div v-for="h in hours" :key="h" class="position-absolute inset-x-0 border-t bc-soft" :style="{ top: (h - FIRST_HOUR) * HOUR_PX + 'px' }" />
         <button
           v-for="a in index.appointmentsOn(toISO(date))"
           :key="a.id"
           type="button"
-          class="absolute inset-x-0.5 cursor-pointer overflow-hidden rounded-md border-0 border-l-4 px-1.5 py-0.5 text-left text-[11px] font-semibold text-ink"
+          class="position-absolute inset-x-1 cursor-pointer overflow-hidden rounded-md border-0 bl-4 px-2 py-1 text-left fs-11 font-weight-medium"
           :class="eventClass(a.status)"
           :style="{ top: top(a.start) + 'px', height: height(a.start, a.end) + 'px', background: a.color + '33', borderLeftColor: a.color }"
           :title="a.title"

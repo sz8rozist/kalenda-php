@@ -21,5 +21,5 @@ onBeforeUnmount(() => observer?.disconnect())
 </script>
 
 <template>
-  <main class="mx-auto max-w-[860px] px-2 py-2"><RouterView /></main>
+  <main class="mx-auto mw-860 px-2 py-2"><RouterView /></main>
 </template>

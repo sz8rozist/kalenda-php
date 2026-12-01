@@ -64,7 +64,7 @@ const remove = (s: Staff) =>
 <template>
   <PageHeader title="Munkatársak" subtitle="Saját munkaidővel, szolgáltatásokkal és – ha szeretnéd – bejelentkezési fiókkal.">
     <template #actions>
-      <RouterLink :to="`${base}/staff/create`" class="btn-primary no-underline">Új munkatárs</RouterLink>
+      <v-btn color="primary" :to="`${base}/staff/create`">Új munkatárs</v-btn>
     </template>
   </PageHeader>
 
@@ -72,25 +72,25 @@ const remove = (s: Staff) =>
   <FormMessage :text="error" />
 
   <LoadingSpinner v-if="loading" />
-  <ul v-else class="m-0 grid list-none gap-3 p-0">
-    <li v-for="s in staff" :key="s.id" class="card flex flex-wrap items-center justify-between gap-3 !p-4" :class="{ 'opacity-60': !s.is_active }">
-      <div class="flex items-center gap-3">
-        <span class="size-10 rounded-full" :style="{ background: s.color }" aria-hidden="true" />
+  <ul v-else class="ma-0 d-grid list-none ga-3 pa-0">
+    <v-card tag="li" v-for="s in staff" :key="s.id" :class="{ 'op-60': !s.is_active }" class="d-flex flex-wrap align-center justify-space-between ga-3 pa-4">
+      <div class="d-flex align-center ga-3">
+        <span class="sz-40 rounded-pill" :style="{ background: s.color }" aria-hidden="true" />
         <div>
           <b>{{ s.name }}</b>
-          <span v-if="s.has_account" class="ml-2 rounded-full bg-ok-soft px-2 py-0.5 text-xs font-semibold text-ok">van fiókja</span>
-          <span v-if="!s.is_active" class="ml-2 rounded-full bg-surface-2 px-2 py-0.5 text-xs font-semibold text-muted">inaktív</span>
-          <div class="text-sm text-muted">{{ s.email ?? 'nincs e-mail' }} · {{ s.service_ids.length }} szolgáltatás</div>
+          <span v-if="s.has_account" class="ms-2 rounded-pill bg-success-soft px-2 py-1 text-body-small font-weight-medium text-success">van fiókja</span>
+          <span v-if="!s.is_active" class="ms-2 rounded-pill bg-surface-variant px-2 py-1 text-body-small font-weight-medium text-medium-emphasis">inaktív</span>
+          <div class="text-body-medium text-medium-emphasis">{{ s.email ?? 'nincs e-mail' }} · {{ s.service_ids.length }} szolgáltatás</div>
         </div>
       </div>
-      <div class="flex flex-wrap gap-x-4 gap-y-1 text-sm font-semibold">
-        <RouterLink :to="`${base}/staff/${s.id}/edit`" class="text-brand no-underline">Szerkesztés</RouterLink>
-        <RouterLink :to="`${base}/staff/${s.id}/hours`" class="text-brand no-underline">Munkaidő</RouterLink>
-        <RouterLink :to="`${base}/staff/${s.id}/services`" class="text-brand no-underline">Szolgáltatások</RouterLink>
-        <button v-if="!s.has_account && s.email" type="button" class="cursor-pointer border-0 bg-transparent font-semibold text-brand" @click="invite(s)">Meghívás</button>
-        <button v-if="s.has_account" type="button" class="cursor-pointer border-0 bg-transparent font-semibold text-warn" @click="revoke(s)">Hozzáférés megvonása</button>
-        <button type="button" class="cursor-pointer border-0 bg-transparent font-semibold text-danger" @click="remove(s)">Törlés</button>
+      <div class="d-flex flex-wrap gc-4 gr-1 text-body-medium font-weight-medium">
+        <RouterLink :to="`${base}/staff/${s.id}/edit`" class="text-primary text-decoration-none">Szerkesztés</RouterLink>
+        <RouterLink :to="`${base}/staff/${s.id}/hours`" class="text-primary text-decoration-none">Munkaidő</RouterLink>
+        <RouterLink :to="`${base}/staff/${s.id}/services`" class="text-primary text-decoration-none">Szolgáltatások</RouterLink>
+        <v-btn variant="text" size="small" density="comfortable" color="primary" v-if="!s.has_account && s.email" type="button" @click="invite(s)">Meghívás</v-btn>
+        <v-btn variant="text" size="small" density="comfortable" color="primary" v-if="s.has_account" type="button" @click="revoke(s)" class="text-warning">Hozzáférés megvonása</v-btn>
+        <v-btn variant="text" size="small" density="comfortable" color="error" type="button" @click="remove(s)">Törlés</v-btn>
       </div>
-    </li>
+    </v-card>
   </ul>
 </template>

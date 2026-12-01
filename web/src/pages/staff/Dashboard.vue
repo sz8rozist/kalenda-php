@@ -35,24 +35,24 @@ async function clock(kind: 'clock-in' | 'clock-out') {
 <template>
   <PageHeader :title="`Szia, ${data.staff.name}!`" :subtitle="`${data.business.name} – ma ${data.today_count} foglalásod van.`" />
 
-  <section v-if="data.time_clock" class="card mb-6 max-w-[760px]">
-    <h2 class="mb-1 mt-0 font-display text-xl font-bold">Munkaidő</h2>
+  <v-card tag="section" v-if="data.time_clock" class="mb-6 mw-760 pa-6">
+    <h2 class="mb-1 mt-0 font-display text-title-large font-weight-bold">Munkaidő</h2>
     <FormMessage :text="message" />
-    <div v-if="data.time_clock.open_since" class="flex flex-wrap items-center justify-between gap-3">
-      <p class="m-0">Be vagy csekkolva <b>{{ sinceLabel }}</b> óta.
-        <span v-if="data.time_clock.is_stale" class="font-semibold text-warn">Lehet, hogy elfelejtettél kicsekkolni.</span>
+    <div v-if="data.time_clock.open_since" class="d-flex flex-wrap align-center justify-space-between ga-3">
+      <p class="ma-0">Be vagy csekkolva <b>{{ sinceLabel }}</b> óta.
+        <span v-if="data.time_clock.is_stale" class="font-weight-medium text-warning">Lehet, hogy elfelejtettél kicsekkolni.</span>
       </p>
-      <button type="button" class="btn-primary" :disabled="busy" @click="clock('clock-out')">Kicsekkolás</button>
+      <v-btn color="primary" type="button" :disabled="busy" @click="clock('clock-out')">Kicsekkolás</v-btn>
     </div>
-    <div v-else class="flex flex-wrap items-center justify-between gap-3">
-      <p class="m-0 text-muted">Nem vagy becsekkolva.</p>
-      <button type="button" class="btn-primary" :disabled="busy" @click="clock('clock-in')">Becsekkolás</button>
+    <div v-else class="d-flex flex-wrap align-center justify-space-between ga-3">
+      <p class="ma-0 text-medium-emphasis">Nem vagy becsekkolva.</p>
+      <v-btn color="primary" type="button" :disabled="busy" @click="clock('clock-in')">Becsekkolás</v-btn>
     </div>
-  </section>
+  </v-card>
 
-  <h2 class="mb-3 mt-0 font-display text-xl font-bold">Következő foglalásaid</h2>
-  <p v-if="data.upcoming.length === 0" class="card max-w-[760px] text-muted">Nincs közelgő foglalásod.</p>
-  <div v-else class="grid max-w-[760px] gap-3">
+  <h2 class="mb-3 mt-0 font-display text-title-large font-weight-bold">Következő foglalásaid</h2>
+  <v-card tag="p" v-if="data.upcoming.length === 0" class="mw-760 text-medium-emphasis pa-6">Nincs közelgő foglalásod.</v-card>
+  <div v-else class="d-grid mw-760 ga-3">
     <PortalAppointmentCard
       v-for="(a, i) in data.upcoming"
       :key="a.id"

@@ -50,26 +50,26 @@ async function save() {
 </script>
 
 <template>
-  <section class="card mt-6 max-w-[640px]">
-    <h2 class="mb-1 mt-0 font-display text-xl font-bold">Anyagszükséglet (recept)</h2>
-    <p class="mb-4 mt-0 text-sm text-muted">Mit használ fel egy alkalom? Teljesítéskor a készlet automatikusan csökken.</p>
+  <v-card tag="section" class="mt-6 mw-640 pa-6">
+    <h2 class="mb-1 mt-0 font-display text-title-large font-weight-bold">Anyagszükséglet (recept)</h2>
+    <p class="mb-4 mt-0 text-body-medium text-medium-emphasis">Mit használ fel egy alkalom? Teljesítéskor a készlet automatikusan csökken.</p>
     <FormMessage :text="message" tone="ok" />
     <FormMessage :text="error" />
-    <div v-for="(r, i) in rows" :key="i" class="mb-3 grid items-start gap-2 sm:grid-cols-[1fr_130px_auto]">
+    <div v-for="(r, i) in rows" :key="i" class="mb-3 d-grid align-start ga-2 cols-sm-x2dbd1a">
       <div>
-        <select v-model="r.product_id" class="input" aria-label="Termék"><option :value="null" disabled>Válassz…</option><option v-for="p in products" :key="p.id" :value="p.id">{{ p.name }}</option></select>
-        <p v-if="errors[`materials.${i}.product_id`]" class="mt-1 text-[13px] font-semibold text-danger">{{ errors[`materials.${i}.product_id`]![0] }}</p>
+        <v-select density="compact" label="Termék" :items="[{ name: 'Válassz…', id: null }, ...products]" item-title="name" item-value="id" v-model="r.product_id" aria-label="Termék" class="mt-0" />
+        <p v-if="errors[`materials.${i}.product_id`]" class="mt-1 fs-13 font-weight-medium text-error">{{ errors[`materials.${i}.product_id`]![0] }}</p>
       </div>
       <div>
-        <div class="flex items-center gap-1"><input v-model.number="r.quantity" class="input" type="number" min="0" step="any" aria-label="Mennyiség" /><span class="text-sm text-muted">{{ unit(r.product_id) }}</span></div>
-        <p v-if="errors[`materials.${i}.quantity`]" class="mt-1 text-[13px] font-semibold text-danger">{{ errors[`materials.${i}.quantity`]![0] }}</p>
+        <div class="d-flex align-center ga-1"><v-text-field density="compact" type="number" label="Mennyiség" v-model.number="r.quantity" min="0" step="any" aria-label="Mennyiség" class="mt-0" /><span class="text-body-medium text-medium-emphasis">{{ unit(r.product_id) }}</span></div>
+        <p v-if="errors[`materials.${i}.quantity`]" class="mt-1 fs-13 font-weight-medium text-error">{{ errors[`materials.${i}.quantity`]![0] }}</p>
       </div>
-      <button type="button" class="btn-ghost" aria-label="Sor törlése" @click="rows.splice(i, 1)">✕</button>
+      <v-btn variant="outlined" type="button" aria-label="Sor törlése" @click="rows.splice(i, 1)">✕</v-btn>
     </div>
-    <div class="flex flex-wrap items-center gap-3">
-      <button type="button" class="btn-ghost" @click="rows.push({ product_id: null, quantity: 1 })">+ Anyag</button>
-      <button type="button" class="btn-primary" @click="save">Recept mentése</button>
-      <span v-if="margin" class="text-sm text-muted">Anyagköltség: <b class="text-ink">{{ formatHuf(margin.material_cost_huf) }}</b> · fedezet: <b class="text-ink">{{ formatHuf(margin.margin_huf) }}</b><template v-if="margin.margin_percent !== null"> ({{ margin.margin_percent }}%)</template></span>
+    <div class="d-flex flex-wrap align-center ga-3">
+      <v-btn variant="outlined" type="button" @click="rows.push({ product_id: null, quantity: 1 })">+ Anyag</v-btn>
+      <v-btn color="primary" type="button" @click="save">Recept mentése</v-btn>
+      <span v-if="margin" class="text-body-medium text-medium-emphasis">Anyagköltség: <b >{{ formatHuf(margin.material_cost_huf) }}</b> · fedezet: <b >{{ formatHuf(margin.margin_huf) }}</b><template v-if="margin.margin_percent !== null"> ({{ margin.margin_percent }}%)</template></span>
     </div>
-  </section>
+  </v-card>
 </template>

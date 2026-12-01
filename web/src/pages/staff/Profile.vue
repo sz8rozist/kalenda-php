@@ -44,23 +44,23 @@ async function savePassword() {
 <template>
   <PageHeader title="Profilom" subtitle="Az itt megadott adatokat a vállalkozó és az ügyfelek is láthatják." />
 
-  <form class="card mb-5 max-w-[620px]" novalidate @submit.prevent="save">
-    <h2 class="mb-4 mt-0 font-display text-xl font-bold">Munkatársi profil</h2>
+  <v-card tag="form" novalidate @submit.prevent="save" class="mb-5 mw-620 pa-6">
+    <h2 class="mb-4 mt-0 font-display text-title-large font-weight-bold">Munkatársi profil</h2>
     <FormMessage v-if="saved" text="Mentve." tone="ok" />
     <FormMessage :text="profile.message.value" />
-    <FormField label="Telefon" for="phone" :error="profile.error('phone')"><input id="phone" v-model="profile.values.phone" class="input" /></FormField>
-    <FormField label="Bemutatkozás" for="bio" :error="profile.error('bio')"><textarea id="bio" v-model="profile.values.bio" class="input" rows="3" /></FormField>
+    <v-text-field label="Telefon" :error-messages="profile.error('phone')" id="phone" v-model="profile.values.phone" />
+    <v-textarea label="Bemutatkozás" :error-messages="profile.error('bio')" id="bio" v-model="profile.values.bio" rows="3" />
     <FormField label="Szín a naptárban" for="color" :error="profile.error('color')"><ColorField v-model="profile.values.color" /></FormField>
-    <button type="submit" class="btn-primary" :disabled="profile.busy.value">Mentés</button>
-  </form>
+    <v-btn color="primary" type="submit" :disabled="profile.busy.value">Mentés</v-btn>
+  </v-card>
 
-  <form class="card max-w-[620px]" novalidate @submit.prevent="savePassword">
-    <h2 class="mb-4 mt-0 font-display text-xl font-bold">Jelszó módosítása</h2>
+  <v-card tag="form" novalidate @submit.prevent="savePassword" class="mw-620 pa-6">
+    <h2 class="mb-4 mt-0 font-display text-title-large font-weight-bold">Jelszó módosítása</h2>
     <FormMessage v-if="passwordSaved" text="A jelszó módosítva." tone="ok" />
     <FormMessage :text="password.message.value" />
-    <FormField label="Jelenlegi jelszó" for="cp" :error="password.error('current_password')"><input id="cp" v-model="password.values.current_password" class="input" type="password" autocomplete="current-password" /></FormField>
-    <FormField label="Új jelszó" for="np" :error="password.error('password')"><input id="np" v-model="password.values.password" class="input" type="password" autocomplete="new-password" /></FormField>
-    <FormField label="Új jelszó újra" for="npc" :error="password.error('password_confirmation')"><input id="npc" v-model="password.values.password_confirmation" class="input" type="password" autocomplete="new-password" /></FormField>
-    <button type="submit" class="btn-primary" :disabled="password.busy.value">Jelszó mentése</button>
-  </form>
+    <v-text-field type="password" label="Jelenlegi jelszó" :error-messages="password.error('current_password')" id="cp" v-model="password.values.current_password" autocomplete="current-password" />
+    <v-text-field type="password" label="Új jelszó" :error-messages="password.error('password')" id="np" v-model="password.values.password" autocomplete="new-password" />
+    <v-text-field type="password" label="Új jelszó újra" :error-messages="password.error('password_confirmation')" id="npc" v-model="password.values.password_confirmation" autocomplete="new-password" />
+    <v-btn color="primary" type="submit" :disabled="password.busy.value">Jelszó mentése</v-btn>
+  </v-card>
 </template>

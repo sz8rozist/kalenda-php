@@ -2,8 +2,8 @@
 <html lang="hu">
   <head>
     <meta charset="UTF-8" />
-    <!-- A CSS-rétegek sorrendje a dokumentum legelején dől el (Tailwind alapreset → Vuetify → saját osztályok), különben a Vuetify-komponensek stílusait a Tailwind-reset felülírja -->
-    <style>@layer theme, base, vuetify-core, vuetify-components, vuetify-overrides, components, vuetify-utilities, utilities, vuetify-final;</style>
+    <!-- A CSS-rétegek sorrendje a dokumentum legelején dől el (Vuetify rétegei; a saját CSS rétegen kívül van, így felülírja őket),  -->
+    <style>@layer app-reset, vuetify-core, vuetify-components, vuetify-overrides, vuetify-utilities, vuetify-final;</style>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="theme-color" content="#086288" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />

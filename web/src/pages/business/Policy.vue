@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import { useForm } from '@/composables/useForm'
 import { api } from '@/lib/api'
@@ -34,25 +33,20 @@ async function save() {
 </script>
 
 <template>
-  <h1 class="m-0 font-display text-[28px] font-extrabold">Lemondási szabályok</h1>
-  <p class="mb-5 mt-1 text-muted">Az ügyfelek ezt látják foglaláskor és a lemondó oldalon.</p>
+  <h1 class="ma-0 font-display fs-28 font-weight-bold">Lemondási szabályok</h1>
+  <p class="mb-5 mt-1 text-medium-emphasis">Az ügyfelek ezt látják foglaláskor és a lemondó oldalon.</p>
 
-  <form class="card max-w-[640px]" novalidate @submit.prevent="save">
+  <v-card tag="form" novalidate @submit.prevent="save" class="mw-640 pa-6">
     <FormMessage v-if="saved" tone="ok" text="A lemondási szabályok mentve." />
     <FormMessage :text="form.message.value" />
 
-    <h2 class="mb-3 mt-0 font-display text-xl font-bold">Lemondás és módosítás</h2>
-    <FormField label="Díjmentes lemondás ennyi órával a kezdés előtt" for="deadline" :error="form.error('cancellation_deadline_hours')" hint="0 = a kezdésig bármikor lemondható (legfeljebb 168 óra).">
-      <input id="deadline" v-model.number="form.values.cancellation_deadline_hours" class="input" type="number" min="0" max="168" />
-    </FormField>
+    <h2 class="mb-3 mt-0 font-display text-title-large font-weight-bold">Lemondás és módosítás</h2>
+    <v-text-field type="number" label="Díjmentes lemondás ennyi órával a kezdés előtt" :error-messages="form.error('cancellation_deadline_hours')" hint="0 = a kezdésig bármikor lemondható (legfeljebb 168 óra)." persistent-hint id="deadline" v-model.number="form.values.cancellation_deadline_hours" min="0" max="168" />
 
-    <label class="mb-4 flex items-start gap-2.5 text-sm">
-      <input v-model="form.values.allow_customer_reschedule" type="checkbox" class="mt-0.5 size-[18px] accent-brand" />
-      <span><b>Az ügyfél maga is módosíthatja az időpontját</b><br /><span class="text-muted">A foglalás-kezelő linken át, a lemondási határidőn belül.</span></span>
-    </label>
+    <v-checkbox v-model="form.values.allow_customer_reschedule" class="mb-4"><template #label><span><b>Az ügyfél maga is módosíthatja az időpontját</b><br /><span class="text-medium-emphasis">A foglalás-kezelő linken át, a lemondási határidőn belül.</span></span></template></v-checkbox>
 
-    <p class="mb-5 rounded-xl bg-brand-soft px-3.5 py-3 text-sm text-ink-2">Előnézet: „{{ preview }}”</p>
+    <p class="mb-5 rounded-lg bg-brand-soft px-4 py-3 text-body-medium text-medium-emphasis">Előnézet: „{{ preview }}”</p>
 
-    <button type="submit" class="btn-primary" :disabled="form.busy.value">Mentés</button>
-  </form>
+    <v-btn color="primary" type="submit" :disabled="form.busy.value">Mentés</v-btn>
+  </v-card>
 </template>

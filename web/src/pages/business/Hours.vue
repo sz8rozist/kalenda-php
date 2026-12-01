@@ -53,33 +53,31 @@ async function save() {
 </script>
 
 <template>
-  <h1 class="m-0 font-display text-[28px] font-extrabold">Nyitvatartás</h1>
-  <p class="mb-5 mt-1 text-muted">A heti nyitvatartás. A konkrét szabadságok és zárva tartások a Szabadságok oldalon vannak.</p>
+  <h1 class="ma-0 font-display fs-28 font-weight-bold">Nyitvatartás</h1>
+  <p class="mb-5 mt-1 text-medium-emphasis">A heti nyitvatartás. A konkrét szabadságok és zárva tartások a Szabadságok oldalon vannak.</p>
 
-  <form class="card max-w-[640px]" novalidate @submit.prevent="save">
+  <v-card tag="form" novalidate @submit.prevent="save" class="mw-640 pa-6">
     <FormMessage v-if="saved" tone="ok" text="A nyitvatartás mentve." />
     <FormMessage :text="form.message.value" />
 
     <LoadingSpinner v-if="loading" />
-    <ul v-else class="m-0 mb-5 list-none p-0">
-      <li v-for="(row, i) in rows" :key="row.day_of_week" class="border-b border-line-soft py-3 last:border-0">
-        <div class="flex flex-wrap items-center gap-3">
-          <span class="w-28 font-semibold">{{ DAY_NAMES[row.day_of_week] }}</span>
-          <label class="flex items-center gap-2 text-sm">
-            <input v-model="row.is_closed" type="checkbox" class="size-[18px] accent-brand" /> Zárva
-          </label>
+    <ul v-else class="ma-0 mb-5 list-none pa-0">
+      <li v-for="(row, i) in rows" :key="row.day_of_week" class="border-b bc-soft py-3 last-nb">
+        <div class="d-flex flex-wrap align-center ga-3">
+          <span class="w-28 font-weight-medium">{{ DAY_NAMES[row.day_of_week] }}</span>
+          <v-checkbox v-model="row.is_closed" label="Zárva" />
           <template v-if="!row.is_closed">
-            <input v-model="row.open_at" class="input !h-10 !w-28" type="time" :aria-label="`${DAY_NAMES[row.day_of_week]} nyitás`" />
-            <span class="text-muted">–</span>
-            <input v-model="row.close_at" class="input !h-10 !w-28" type="time" :aria-label="`${DAY_NAMES[row.day_of_week]} zárás`" />
+            <v-text-field density="compact" type="time" v-model="row.open_at" :aria-label="`${DAY_NAMES[row.day_of_week]} nyitás`" class="h-10 w-28 mt-0" />
+            <span class="text-medium-emphasis">–</span>
+            <v-text-field density="compact" type="time" v-model="row.close_at" :aria-label="`${DAY_NAMES[row.day_of_week]} zárás`" class="h-10 w-28 mt-0" />
           </template>
         </div>
-        <p v-if="form.error(`hours.${i}.close_at`) || form.error(`hours.${i}.day_of_week`)" class="mt-1 text-[13px] font-semibold text-danger" role="alert">
+        <p v-if="form.error(`hours.${i}.close_at`) || form.error(`hours.${i}.day_of_week`)" class="mt-1 fs-13 font-weight-medium text-error" role="alert">
           {{ form.error(`hours.${i}.close_at`) ?? form.error(`hours.${i}.day_of_week`) }}
         </p>
       </li>
     </ul>
 
-    <button type="submit" class="btn-primary" :disabled="form.busy.value || loading">Nyitvatartás mentése</button>
-  </form>
+    <v-btn color="primary" type="submit" :disabled="form.busy.value || loading">Nyitvatartás mentése</v-btn>
+  </v-card>
 </template>

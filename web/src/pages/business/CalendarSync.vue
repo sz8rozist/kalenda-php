@@ -42,22 +42,22 @@ async function regenerate() {
 </script>
 
 <template>
-  <h1 class="m-0 font-display text-[28px] font-extrabold">Naptár-szinkron</h1>
-  <p class="mb-5 mt-1 text-muted">Iratkozz fel a foglalásaidra a Google, Apple vagy Outlook naptáradban.</p>
+  <h1 class="ma-0 font-display fs-28 font-weight-bold">Naptár-szinkron</h1>
+  <p class="mb-5 mt-1 text-medium-emphasis">Iratkozz fel a foglalásaidra a Google, Apple vagy Outlook naptáradban.</p>
 
-  <div class="card max-w-[720px]">
-    <p v-if="error" class="mb-3 text-sm text-red-600">{{ error }}</p>
-    <label class="mb-1 block text-sm font-semibold" for="feed">Feliratkozási link (iCal)</label>
-    <div class="flex gap-2">
-      <input id="feed" class="input flex-1" readonly :value="url" @focus="($event.target as HTMLInputElement).select()" />
-      <button type="button" class="btn-primary" :disabled="!url" @click="copy">{{ copied ? 'Másolva' : 'Másolás' }}</button>
+  <v-card class="mw-720 pa-6">
+    <p v-if="error" class="mb-3 text-body-medium text-error">{{ error }}</p>
+    <label class="mb-1 d-block text-body-medium font-weight-medium" for="feed">Feliratkozási link (iCal)</label>
+    <div class="d-flex ga-2">
+      <v-text-field density="compact" id="feed" readonly :value="url" @focus="($event.target as HTMLInputElement).select()" class="flex-grow-1 mt-0" />
+      <v-btn color="primary" type="button" :disabled="!url" @click="copy">{{ copied ? 'Másolva' : 'Másolás' }}</v-btn>
     </div>
-    <ul class="mb-4 mt-4 list-disc pl-5 text-sm text-ink-2">
+    <ul class="mb-4 mt-4 list-disc ps-5 text-body-medium text-medium-emphasis">
       <li><b>Google Naptár:</b> Más naptárak → Hozzáadás → URL-ből, illeszd be a linket.</li>
       <li><b>Apple Naptár:</b> Fájl → Új naptár-feliratkozás.</li>
       <li><b>Outlook:</b> Naptár hozzáadása → Feliratkozás az internetről.</li>
     </ul>
-    <p class="mb-4 text-sm text-muted">A feed a következő 180 nap és az elmúlt 30 nap foglalásait, valamint a szabadságokat tartalmazza. A naptáralkalmazás óránként frissíti (a Google akár tovább tart). A link titkos – aki ismeri, látja a foglalásaidat.</p>
-    <button type="button" class="btn-ghost" :disabled="busy" @click="regenerate">Új link generálása</button>
-  </div>
+    <p class="mb-4 text-body-medium text-medium-emphasis">A feed a következő 180 nap és az elmúlt 30 nap foglalásait, valamint a szabadságokat tartalmazza. A naptáralkalmazás óránként frissíti (a Google akár tovább tart). A link titkos – aki ismeri, látja a foglalásaidat.</p>
+    <v-btn variant="outlined" type="button" :disabled="busy" @click="regenerate">Új link generálása</v-btn>
+  </v-card>
 </template>

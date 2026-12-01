@@ -31,27 +31,27 @@ const options = [
 </script>
 
 <template>
-  <form class="card" novalidate @submit.prevent="save">
-    <p class="mb-4 mt-0 text-muted">Szóló módról csapat módra bármikor válthatsz. Visszaváltáshoz előbb a többi munkatársat törölni kell.</p>
+  <v-card tag="form" novalidate @submit.prevent="save" class="pa-6">
+    <p class="mb-4 mt-0 text-medium-emphasis">Szóló módról csapat módra bármikor válthatsz. Visszaváltáshoz előbb a többi munkatársat törölni kell.</p>
 
     <FormMessage v-if="saved" tone="ok" text="Az üzemmód mentve." />
     <FormMessage :text="form.message.value || form.error('is_solo')" />
 
-    <div class="mb-5 grid gap-3 sm:grid-cols-2">
+    <div class="mb-5 d-grid ga-3 cols-sm-2">
       <button
         v-for="opt in options"
         :key="String(opt.solo)"
         type="button"
-        class="cursor-pointer rounded-2xl border-2 bg-white p-4 text-left"
-        :class="form.values.is_solo === opt.solo ? 'border-brand bg-brand-soft/40' : 'border-line'"
+        class="cursor-pointer rounded-lg bw-2 bg-white pa-4 text-left"
+        :class="form.values.is_solo === opt.solo ? 'bc-brand' : 'bc-line'"
         @click="form.values.is_solo = opt.solo"
       >
-        <component :is="opt.icon" :size="22" class="text-brand" />
-        <div class="mt-2 font-bold">{{ opt.title }}</div>
-        <small class="text-muted">{{ opt.text }}</small>
+        <component :is="opt.icon" :size="22" class="text-primary" />
+        <div class="mt-2 font-weight-bold">{{ opt.title }}</div>
+        <small class="text-medium-emphasis">{{ opt.text }}</small>
       </button>
     </div>
 
-    <button type="submit" class="btn-primary" :disabled="form.busy.value || form.values.is_solo === b.is_solo">Mentés</button>
-  </form>
+    <v-btn color="primary" type="submit" :disabled="form.busy.value || form.values.is_solo === b.is_solo">Mentés</v-btn>
+  </v-card>
 </template>

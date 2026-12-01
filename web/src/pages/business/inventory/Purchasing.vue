@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import Modal from '@/components/Modal.vue'
-import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import { useForm } from '@/composables/useForm'
@@ -143,13 +142,13 @@ async function confirmReceive() {
 <template>
   <PageHeader title="Beszerzés" subtitle="Beszállítók és beszerzési rendelések – bevételezéskor nő a készlet.">
     <template #actions>
-      <button v-if="tab === 'orders'" type="button" class="btn-primary" :disabled="!suppliers.length" :title="!suppliers.length ? 'Előbb vegyél fel egy beszállítót a Beszállítók fülön' : undefined" @click="newOrder">Új rendelés</button>
-      <button v-else type="button" class="btn-primary" @click="newSupplier">Új beszállító</button>
+      <v-btn color="primary" v-if="tab === 'orders'" type="button" :disabled="!suppliers.length" :title="!suppliers.length ? 'Előbb vegyél fel egy beszállítót a Beszállítók fülön' : undefined" @click="newOrder">Új rendelés</v-btn>
+      <v-btn color="primary" v-else type="button" @click="newSupplier">Új beszállító</v-btn>
     </template>
   </PageHeader>
 
-  <nav class="mb-5 flex gap-1 border-b border-line-soft">
-    <button v-for="t in [{ k: 'orders', l: 'Rendelések' }, { k: 'suppliers', l: 'Beszállítók' }] as const" :key="t.k" type="button" class="-mb-px cursor-pointer border-0 border-b-[3px] bg-transparent px-4 py-2.5 text-sm font-semibold" :class="tab === t.k ? 'border-brand text-brand' : 'border-transparent text-muted'" @click="tab = t.k">{{ t.l }}</button>
+  <nav class="mb-5 d-flex ga-1 border-b bc-soft">
+    <v-btn variant="text" size="small" density="comfortable" color="primary" v-for="t in [{ k: 'orders', l: 'Rendelések' }, { k: 'suppliers', l: 'Beszállítók' }] as const" :key="t.k" type="button" :class="tab === t.k ? 'bc-brand text-primary' : 'bc-transparent text-medium-emphasis'" @click="tab = t.k" class="mb-npx bb-3 px-4 py-3">{{ t.l }}</v-btn>
   </nav>
 
   <FormMessage :text="message" tone="ok" />
@@ -160,30 +159,30 @@ async function confirmReceive() {
     <Modal v-if="showSupplier" width="640px" @close="showSupplier = false">
     <form novalidate @submit.prevent="saveSupplier">
       <FormMessage :text="sform.message.value" />
-      <div class="grid gap-x-4 sm:grid-cols-2">
-        <FormField label="Név" for="sn" :error="sform.error('name')"><input id="sn" v-model="sform.values.name" class="input" /></FormField>
-        <FormField label="Kapcsolattartó" for="sc" :error="sform.error('contact_name')"><input id="sc" v-model="sform.values.contact_name" class="input" /></FormField>
-        <FormField label="E-mail" for="se" :error="sform.error('email')"><input id="se" v-model="sform.values.email" class="input" type="email" /></FormField>
-        <FormField label="Telefon" for="sp" :error="sform.error('phone')"><input id="sp" v-model="sform.values.phone" class="input" /></FormField>
-        <FormField label="Adószám" for="st" :error="sform.error('tax_number')"><input id="st" v-model="sform.values.tax_number" class="input" /></FormField>
-        <FormField label="Megjegyzés" for="so" :error="sform.error('note')"><input id="so" v-model="sform.values.note" class="input" /></FormField>
+      <div class="d-grid gc-4 cols-sm-2">
+        <v-text-field label="Név" :error-messages="sform.error('name')" id="sn" v-model="sform.values.name" />
+        <v-text-field label="Kapcsolattartó" :error-messages="sform.error('contact_name')" id="sc" v-model="sform.values.contact_name" />
+        <v-text-field type="email" label="E-mail" :error-messages="sform.error('email')" id="se" v-model="sform.values.email" />
+        <v-text-field label="Telefon" :error-messages="sform.error('phone')" id="sp" v-model="sform.values.phone" />
+        <v-text-field label="Adószám" :error-messages="sform.error('tax_number')" id="st" v-model="sform.values.tax_number" />
+        <v-text-field label="Megjegyzés" :error-messages="sform.error('note')" id="so" v-model="sform.values.note" />
       </div>
-      <label class="mb-5 flex items-center gap-2 text-sm"><input v-model="sform.values.is_active" type="checkbox" class="size-[18px] accent-brand" /> Aktív</label>
-      <div class="flex gap-3"><button type="submit" class="btn-primary" :disabled="sform.busy.value">Mentés</button><button type="button" class="btn-ghost" @click="showSupplier = false">Mégse</button></div>
+      <v-checkbox v-model="sform.values.is_active" label="Aktív" class="mb-5" />
+      <div class="d-flex ga-3"><v-btn color="primary" type="submit" :disabled="sform.busy.value">Mentés</v-btn><v-btn variant="outlined" type="button" @click="showSupplier = false">Mégse</v-btn></div>
     </form>
     </Modal>
-    <p v-if="suppliers.length === 0" class="card text-muted">Még nincs beszállító.</p>
-    <ul v-else class="m-0 grid list-none gap-3 p-0">
-      <li v-for="s in suppliers" :key="s.id" class="card flex flex-wrap items-center justify-between gap-3 !p-4" :class="{ 'opacity-60': !s.is_active }">
+    <v-card tag="p" v-if="suppliers.length === 0" class="text-medium-emphasis pa-6">Még nincs beszállító.</v-card>
+    <ul v-else class="ma-0 d-grid list-none ga-3 pa-0">
+      <v-card tag="li" v-for="s in suppliers" :key="s.id" :class="{ 'op-60': !s.is_active }" class="d-flex flex-wrap align-center justify-space-between ga-3 pa-4">
         <div>
-          <b>{{ s.name }}</b><span v-if="!s.is_active" class="ml-2 rounded-full bg-surface-2 px-2 py-0.5 text-xs font-semibold text-muted">inaktív</span>
-          <div class="text-sm text-muted">{{ [s.contact_name, s.email, s.phone].filter(Boolean).join(' · ') }} · {{ s.products_count ?? 0 }} termék · {{ s.purchase_orders_count ?? 0 }} rendelés</div>
+          <b>{{ s.name }}</b><span v-if="!s.is_active" class="ms-2 rounded-pill bg-surface-variant px-2 py-1 text-body-small font-weight-medium text-medium-emphasis">inaktív</span>
+          <div class="text-body-medium text-medium-emphasis">{{ [s.contact_name, s.email, s.phone].filter(Boolean).join(' · ') }} · {{ s.products_count ?? 0 }} termék · {{ s.purchase_orders_count ?? 0 }} rendelés</div>
         </div>
-        <div class="flex gap-4 text-sm font-semibold">
-          <button type="button" class="cursor-pointer border-0 bg-transparent font-semibold text-brand" @click="editSupplier(s)">Szerkesztés</button>
-          <button type="button" class="cursor-pointer border-0 bg-transparent font-semibold text-danger" @click="removeSupplier(s)">Törlés</button>
+        <div class="d-flex ga-4 text-body-medium font-weight-medium">
+          <v-btn variant="text" size="small" density="comfortable" color="primary" type="button" @click="editSupplier(s)">Szerkesztés</v-btn>
+          <v-btn variant="text" size="small" density="comfortable" color="error" type="button" @click="removeSupplier(s)">Törlés</v-btn>
         </div>
-      </li>
+      </v-card>
     </ul>
   </template>
 
@@ -191,51 +190,49 @@ async function confirmReceive() {
   <template v-else>
     <Modal v-if="showOrder" width="860px" @close="showOrder = false">
     <form novalidate @submit.prevent="saveOrder">
-      <h2 class="mb-3 mt-0 font-display text-xl font-bold">{{ orderId ? 'Rendelés szerkesztése' : 'Új rendelés' }}</h2>
+      <h2 class="mb-3 mt-0 font-display text-title-large font-weight-bold">{{ orderId ? 'Rendelés szerkesztése' : 'Új rendelés' }}</h2>
       <FormMessage :text="oform.message.value || oform.error('order')" />
-      <div class="grid gap-x-4 sm:grid-cols-3">
-        <FormField label="Beszállító" for="osup" :error="oform.error('supplier_id')">
-          <select id="osup" v-model="oform.values.supplier_id" class="input"><option v-for="s in suppliers.filter((x) => x.is_active)" :key="s.id" :value="s.id">{{ s.name }}</option></select>
-        </FormField>
-        <FormField label="Várható érkezés" for="oexp" :error="oform.error('expected_date')"><input id="oexp" v-model="oform.values.expected_date" class="input" type="date" /></FormField>
-        <FormField label="Megjegyzés" for="onote" :error="oform.error('note')"><input id="onote" v-model="oform.values.note" class="input" /></FormField>
+      <div class="d-grid gc-4 cols-sm-3">
+        <v-select label="Beszállító" :error-messages="oform.error('supplier_id')" id="osup" :items="suppliers.filter((x) => x.is_active)" item-title="name" item-value="id" v-model="oform.values.supplier_id" />
+        <v-text-field type="date" label="Várható érkezés" :error-messages="oform.error('expected_date')" id="oexp" v-model="oform.values.expected_date" />
+        <v-text-field label="Megjegyzés" :error-messages="oform.error('note')" id="onote" v-model="oform.values.note" />
       </div>
-      <div class="mb-3 flex items-center justify-between"><h3 class="m-0 font-display text-base font-bold">Tételek</h3><button type="button" class="btn-ghost" @click="suggest">Javaslat az alacsony készletből</button></div>
-      <div v-for="(l, i) in lines" :key="i" class="mb-3 grid items-start gap-2 sm:grid-cols-[1.2fr_1.6fr_90px_120px_auto]">
-        <select v-model="l.product_id" class="input" aria-label="Termék" @change="pickProduct(l)"><option :value="null">Szabad tétel</option><option v-for="p in products" :key="p.id" :value="p.id">{{ p.name }}</option></select>
-        <div><input v-model="l.description" class="input" placeholder="Megnevezés" aria-label="Megnevezés" /><p v-if="oform.error(`items.${i}.description`)" class="mt-1 text-[13px] font-semibold text-danger">{{ oform.error(`items.${i}.description`) }}</p></div>
-        <div><input v-model.number="l.quantity" class="input" type="number" min="1" aria-label="Mennyiség" /><p v-if="oform.error(`items.${i}.quantity`)" class="mt-1 text-[13px] font-semibold text-danger">{{ oform.error(`items.${i}.quantity`) }}</p></div>
-        <input v-model.number="l.unit_cost_huf" class="input" type="number" min="0" aria-label="Egységár (Ft)" />
-        <button type="button" class="btn-ghost" :disabled="lines.length === 1" aria-label="Tétel törlése" @click="lines.splice(i, 1)">✕</button>
+      <div class="mb-3 d-flex align-center justify-space-between"><h3 class="ma-0 font-display text-body-large font-weight-bold">Tételek</h3><v-btn variant="outlined" type="button" @click="suggest">Javaslat az alacsony készletből</v-btn></div>
+      <div v-for="(l, i) in lines" :key="i" class="mb-3 d-grid align-start ga-2 cols-sm-xff0c37">
+        <v-select density="compact" label="Termék" :items="[{ name: 'Szabad tétel', id: null }, ...products]" item-title="name" item-value="id" v-model="l.product_id" aria-label="Termék" @change="pickProduct(l)" class="mt-0" />
+        <div><v-text-field density="compact" label="Megnevezés" v-model="l.description" placeholder="Megnevezés" aria-label="Megnevezés" class="mt-0" /><p v-if="oform.error(`items.${i}.description`)" class="mt-1 fs-13 font-weight-medium text-error">{{ oform.error(`items.${i}.description`) }}</p></div>
+        <div><v-text-field density="compact" type="number" label="Mennyiség" v-model.number="l.quantity" min="1" aria-label="Mennyiség" class="mt-0" /><p v-if="oform.error(`items.${i}.quantity`)" class="mt-1 fs-13 font-weight-medium text-error">{{ oform.error(`items.${i}.quantity`) }}</p></div>
+        <v-text-field density="compact" type="number" label="Egységár (Ft)" v-model.number="l.unit_cost_huf" min="0" aria-label="Egységár (Ft)" class="mt-0" />
+        <v-btn variant="outlined" type="button" :disabled="lines.length === 1" aria-label="Tétel törlése" @click="lines.splice(i, 1)">✕</v-btn>
       </div>
-      <button type="button" class="btn-ghost mb-4" @click="lines.push({ product_id: null, description: '', quantity: 1, unit_cost_huf: 0 })">+ Tétel</button>
-      <p class="mb-4 mt-0 text-sm text-muted">Összesen: <b class="text-ink">{{ formatHuf(total) }}</b></p>
-      <div class="flex gap-3"><button type="submit" class="btn-primary" :disabled="oform.busy.value">Mentés</button><button type="button" class="btn-ghost" @click="showOrder = false">Mégse</button></div>
+      <v-btn variant="outlined" type="button" @click="lines.push({ product_id: null, description: '', quantity: 1, unit_cost_huf: 0 })" class="mb-4">+ Tétel</v-btn>
+      <p class="mb-4 mt-0 text-body-medium text-medium-emphasis">Összesen: <b >{{ formatHuf(total) }}</b></p>
+      <div class="d-flex ga-3"><v-btn color="primary" type="submit" :disabled="oform.busy.value">Mentés</v-btn><v-btn variant="outlined" type="button" @click="showOrder = false">Mégse</v-btn></div>
     </form>
     </Modal>
 
-    <div v-if="receiving" class="card mb-6 max-w-[640px]">
-      <h2 class="mb-3 mt-0 font-display text-xl font-bold">Bevételezés – {{ receiving.number }}</h2>
-      <p class="mt-0 text-sm text-muted">Add meg a ténylegesen kapott mennyiséget; a készlet ennyivel nő, és az összeg anyagköltség-kiadásként is rögzül.</p>
-      <div v-for="i in receiving.items" :key="i.id" class="mb-2 flex items-center justify-between gap-3 text-sm"><span>{{ i.description }} <span class="text-muted">(rendelt: {{ i.quantity }})</span></span><input v-model.number="received[i.id]" class="input !w-24" type="number" min="0" /></div>
-      <div class="mt-4 flex gap-3"><button type="button" class="btn-primary" @click="confirmReceive">Bevételezés</button><button type="button" class="btn-ghost" @click="receiving = null">Mégse</button></div>
-    </div>
+    <v-card v-if="receiving" class="mb-6 mw-640 pa-6">
+      <h2 class="mb-3 mt-0 font-display text-title-large font-weight-bold">Bevételezés – {{ receiving.number }}</h2>
+      <p class="mt-0 text-body-medium text-medium-emphasis">Add meg a ténylegesen kapott mennyiséget; a készlet ennyivel nő, és az összeg anyagköltség-kiadásként is rögzül.</p>
+      <div v-for="i in receiving.items" :key="i.id" class="mb-2 d-flex align-center justify-space-between ga-3 text-body-medium"><span>{{ i.description }} <span class="text-medium-emphasis">(rendelt: {{ i.quantity }})</span></span><v-text-field density="compact" type="number" v-model.number="received[i.id]" min="0" class="w-24 mt-0" /></div>
+      <div class="mt-4 d-flex ga-3"><v-btn color="primary" type="button" @click="confirmReceive">Bevételezés</v-btn><v-btn variant="outlined" type="button" @click="receiving = null">Mégse</v-btn></div>
+    </v-card>
 
-    <p v-if="orders.length === 0" class="card text-muted">Még nincs rendelés.</p>
-    <ul v-else class="m-0 grid list-none gap-3 p-0">
-      <li v-for="o in orders" :key="o.id" class="card flex flex-wrap items-center justify-between gap-3 !p-4">
+    <v-card tag="p" v-if="orders.length === 0" class="text-medium-emphasis pa-6">Még nincs rendelés.</v-card>
+    <ul v-else class="ma-0 d-grid list-none ga-3 pa-0">
+      <v-card tag="li" v-for="o in orders" :key="o.id" class="d-flex flex-wrap align-center justify-space-between ga-3 pa-4">
         <div>
-          <b>{{ o.number }}</b> <span class="text-muted">· {{ o.supplier?.name }}</span>
-          <span class="ml-2 rounded-full px-2 py-0.5 text-xs font-semibold" :class="o.status === 'received' ? 'bg-ok-soft text-ok' : o.status === 'cancelled' ? 'bg-danger-soft text-danger' : 'bg-surface-2 text-muted'">{{ ORDER_STATUS[o.status] }}</span>
-          <div class="text-sm text-muted">{{ o.items.length }} tétel · {{ formatHuf(o.total_huf) }}{{ o.expected_date ? ' · érkezés: ' + o.expected_date : '' }}</div>
+          <b>{{ o.number }}</b> <span class="text-medium-emphasis">· {{ o.supplier?.name }}</span>
+          <span class="ms-2 rounded-pill px-2 py-1 text-body-small font-weight-medium" :class="o.status === 'received' ? 'bg-success-soft text-success' : o.status === 'cancelled' ? 'bg-danger-soft text-error' : 'bg-surface-variant text-medium-emphasis'">{{ ORDER_STATUS[o.status] }}</span>
+          <div class="text-body-medium text-medium-emphasis">{{ o.items.length }} tétel · {{ formatHuf(o.total_huf) }}{{ o.expected_date ? ' · érkezés: ' + o.expected_date : '' }}</div>
         </div>
-        <div v-if="o.status === 'draft' || o.status === 'ordered'" class="flex flex-wrap gap-4 text-sm font-semibold">
-          <button v-if="o.status === 'draft'" type="button" class="cursor-pointer border-0 bg-transparent font-semibold text-brand" @click="markOrdered(o)">Megrendelve</button>
-          <button type="button" class="cursor-pointer border-0 bg-transparent font-semibold text-brand" @click="startReceive(o)">Bevételezés</button>
-          <button type="button" class="cursor-pointer border-0 bg-transparent font-semibold text-brand" @click="editOrder(o)">Szerkesztés</button>
-          <button type="button" class="cursor-pointer border-0 bg-transparent font-semibold text-danger" @click="cancelOrder(o)">Sztornó</button>
+        <div v-if="o.status === 'draft' || o.status === 'ordered'" class="d-flex flex-wrap ga-4 text-body-medium font-weight-medium">
+          <v-btn variant="text" size="small" density="comfortable" color="primary" v-if="o.status === 'draft'" type="button" @click="markOrdered(o)">Megrendelve</v-btn>
+          <v-btn variant="text" size="small" density="comfortable" color="primary" type="button" @click="startReceive(o)">Bevételezés</v-btn>
+          <v-btn variant="text" size="small" density="comfortable" color="primary" type="button" @click="editOrder(o)">Szerkesztés</v-btn>
+          <v-btn variant="text" size="small" density="comfortable" color="error" type="button" @click="cancelOrder(o)">Sztornó</v-btn>
         </div>
-      </li>
+      </v-card>
     </ul>
   </template>
 </template>

@@ -9,7 +9,7 @@ function go(p: number) {
 </script>
 
 <template>
-  <nav v-if="totalPages > 1" class="d-flex flex-wrap align-center justify-space-between ga-3 mt-4 text-body-2" aria-label="Lapozás">
+  <nav v-if="totalPages > 1" class="d-flex flex-wrap align-center justify-space-between ga-3 mt-4 text-body-medium" aria-label="Lapozás">
     <span class="text-medium-emphasis">
       {{ page + 1 }} / {{ totalPages }} oldal<template v-if="totalElements !== undefined"> · összesen {{ totalElements.toLocaleString('hu-HU') }} {{ label }}</template>
     </span>

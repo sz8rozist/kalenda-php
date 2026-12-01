@@ -36,22 +36,18 @@ async function save() {
 
 <template>
   <PageHeader :title="`Szolgáltatások – ${staff?.name ?? ''}`" subtitle="Foglalni csak olyan szolgáltatásra lehet, amit a munkatárs végez.">
-    <template #actions><RouterLink :to="`/business/${businessId}/staff`" class="btn-ghost no-underline">← Munkatársak</RouterLink></template>
+    <template #actions><v-btn variant="outlined" :to="`/business/${businessId}/staff`">← Munkatársak</v-btn></template>
   </PageHeader>
 
-  <form class="card max-w-[640px]" novalidate @submit.prevent="save">
+  <v-card tag="form" novalidate @submit.prevent="save" class="mw-640 pa-6">
     <FormMessage v-if="saved" tone="ok" text="A szolgáltatások mentve." />
     <FormMessage :text="form.message.value || form.error('service_ids.0')" />
 
     <LoadingSpinner v-if="loading" />
     <template v-else>
-      <p v-if="services.length === 0" class="text-muted">Még nincs szolgáltatás – előbb vegyél fel egyet.</p>
-      <label v-for="s in services" :key="s.id" class="mb-2 flex items-center gap-2.5">
-        <input v-model="selected" type="checkbox" :value="s.id" class="size-[18px] accent-brand" />
-        <span class="inline-block size-3 rounded-full" :style="{ background: s.color }" /> {{ s.name }}
-        <span class="text-sm text-muted">· {{ s.duration_minutes }} perc</span>
-      </label>
-      <button type="submit" class="btn-primary mt-4" :disabled="form.busy.value">Mentés</button>
+      <p v-if="services.length === 0" class="text-medium-emphasis">Még nincs szolgáltatás – előbb vegyél fel egyet.</p>
+      <v-checkbox v-model="selected" :value="s.id" v-for="s in services" :key="s.id" class="mb-2"><template #label><span class="d-inline-block sz-12 rounded-pill" :style="{ background: s.color }" /> {{ s.name }} <span class="text-body-medium text-medium-emphasis">· {{ s.duration_minutes }} perc</span></template></v-checkbox>
+      <v-btn color="primary" type="submit" :disabled="form.busy.value" class="mt-4">Mentés</v-btn>
     </template>
-  </form>
+  </v-card>
 </template>

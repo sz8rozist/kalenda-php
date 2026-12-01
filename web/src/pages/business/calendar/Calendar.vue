@@ -94,20 +94,20 @@ const create = (date: string) => router.push({ path: `${base}/appointments/creat
 <template>
   <PageHeader title="Naptár" subtitle="Foglalások, szabadnapok és zárvatartások.">
     <template #actions>
-      <RouterLink :to="`${base}/appointments/create`" class="btn-primary no-underline"><Plus :size="18" /> Új foglalás</RouterLink>
+      <v-btn color="primary" :to="`${base}/appointments/create`"><Plus :size="18" /> Új foglalás</v-btn>
     </template>
   </PageHeader>
 
-  <div class="mb-4 flex flex-wrap items-center gap-3">
-    <div role="tablist" class="inline-flex overflow-hidden rounded-xl border border-line bg-white">
+  <div class="mb-4 d-flex flex-wrap align-center ga-3">
+    <div role="tablist" class="d-inline-flex overflow-hidden rounded-lg border bc-line bg-white">
       <button
         v-for="v in VIEWS"
         :key="v.key"
         type="button"
         role="tab"
         :aria-selected="view === v.key"
-        class="cursor-pointer border-0 px-4 py-2 text-sm font-semibold"
-        :class="view === v.key ? 'bg-brand text-white' : 'bg-white text-ink'"
+        class="cursor-pointer border-0 px-4 py-2 text-body-medium font-weight-medium"
+        :class="view === v.key ? 'bg-primary text-white' : 'bg-white'"
         @click="view = v.key"
       >
         {{ v.label }}
@@ -115,18 +115,15 @@ const create = (date: string) => router.push({ path: `${base}/appointments/creat
     </div>
 
     <template v-if="view !== 'table'">
-      <div class="inline-flex items-center gap-1">
-        <button type="button" class="btn-ghost !h-10 !px-3" aria-label="Előző" @click="step(-1)"><ChevronLeft :size="18" /></button>
-        <button type="button" class="btn-ghost !h-10 !px-4 !text-sm" @click="cursor = new Date()">Ma</button>
-        <button type="button" class="btn-ghost !h-10 !px-3" aria-label="Következő" @click="step(1)"><ChevronRight :size="18" /></button>
+      <div class="d-inline-flex align-center ga-1">
+        <v-btn variant="outlined" size="small" type="button" aria-label="Előző" @click="step(-1)"><ChevronLeft :size="18" /></v-btn>
+        <v-btn variant="outlined" size="small" type="button" @click="cursor = new Date()" class="text-body-medium">Ma</v-btn>
+        <v-btn variant="outlined" size="small" type="button" aria-label="Következő" @click="step(1)"><ChevronRight :size="18" /></v-btn>
       </div>
-      <h2 class="m-0 font-display text-xl font-bold">{{ title }}</h2>
+      <h2 class="ma-0 font-display text-title-large font-weight-bold">{{ title }}</h2>
 
-      <select v-if="team" v-model="staffFilter" class="input !h-10 !w-48" aria-label="Munkatárs szűrő">
-        <option value="">Minden munkatárs</option>
-        <option v-for="s in staff" :key="s.id" :value="s.id">{{ s.name }}</option>
-      </select>
-      <label class="flex items-center gap-2 text-sm"><input v-model="showCancelled" type="checkbox" class="size-[18px] accent-brand" /> Lemondottak is</label>
+      <v-select density="compact" label="Munkatárs szűrő" :items="[{ name: 'Minden munkatárs', id: '' }, ...staff]" item-title="name" item-value="id" v-if="team" v-model="staffFilter" aria-label="Munkatárs szűrő" class="h-10 w-48 mt-0" />
+      <v-checkbox v-model="showCancelled" label="Lemondottak is" />
     </template>
   </div>
 

@@ -59,64 +59,64 @@ const { page: svcPage, items: svcItems, total: svcTotal, totalPages: svcPages } 
 <template>
   <PageHeader title="Könyvelői riport" subtitle="Havi összesítő a könyvelőnek – nem könyvelés és nem bevallás.">
     <template #actions>
-      <input v-model="month" type="month" class="input !w-44" aria-label="Hónap" />
-      <a :href="`/api/v1/businesses/${businessId}/reports/accounting/download?month=${month}`" class="btn-primary no-underline">Letöltés (ZIP)</a>
+      <v-text-field density="compact" type="month" label="Hónap" v-model="month" aria-label="Hónap" class="w-44 mt-0" />
+      <v-btn color="primary" :href="`/api/v1/businesses/${businessId}/reports/accounting/download?month=${month}`">Letöltés (ZIP)</v-btn>
     </template>
   </PageHeader>
 
   <LoadingSpinner v-if="!report" />
   <template v-else>
-    <div class="mb-6 grid gap-3 sm:grid-cols-4">
-      <div class="card !p-4"><div class="text-xs font-semibold text-muted">Bruttó bevétel</div><div class="font-display text-xl font-extrabold">{{ formatHuf(report.revenue.gross_total_huf) }}</div></div>
-      <div class="card !p-4"><div class="text-xs font-semibold text-muted">Kiadások</div><div class="font-display text-xl font-extrabold">{{ formatHuf(report.expenses_total_huf) }}</div></div>
-      <div class="card !p-4"><div class="text-xs font-semibold text-muted">Eredmény</div><div class="font-display text-xl font-extrabold" :class="report.result_huf < 0 ? 'text-danger' : 'text-ok'">{{ formatHuf(report.result_huf) }}</div></div>
-      <div class="card !p-4"><div class="text-xs font-semibold text-muted">Kintlévőség hónap végén</div><div class="font-display text-xl font-extrabold">{{ formatHuf(report.receivables_at_month_end_huf) }}</div></div>
+    <div class="mb-6 d-grid ga-3 cols-sm-4">
+      <v-card class="pa-4"><div class="text-body-small font-weight-medium text-medium-emphasis">Bruttó bevétel</div><div class="font-display text-title-large font-weight-bold">{{ formatHuf(report.revenue.gross_total_huf) }}</div></v-card>
+      <v-card class="pa-4"><div class="text-body-small font-weight-medium text-medium-emphasis">Kiadások</div><div class="font-display text-title-large font-weight-bold">{{ formatHuf(report.expenses_total_huf) }}</div></v-card>
+      <v-card class="pa-4"><div class="text-body-small font-weight-medium text-medium-emphasis">Eredmény</div><div class="font-display text-title-large font-weight-bold" :class="report.result_huf < 0 ? 'text-error' : 'text-success'">{{ formatHuf(report.result_huf) }}</div></v-card>
+      <v-card class="pa-4"><div class="text-body-small font-weight-medium text-medium-emphasis">Kintlévőség hónap végén</div><div class="font-display text-title-large font-weight-bold">{{ formatHuf(report.receivables_at_month_end_huf) }}</div></v-card>
     </div>
 
-    <div class="grid items-start gap-5 lg:grid-cols-2">
-      <section class="card">
-        <h2 class="mb-3 mt-0 font-display text-xl font-bold">Bevétel</h2>
-        <ul class="m-0 list-none p-0 text-sm">
-          <li class="flex justify-between border-b border-line-soft py-2"><span>Szolgáltatás (megtartott foglalások)</span><b>{{ formatHuf(report.revenue.services_huf) }}</b></li>
-          <li class="flex justify-between border-b border-line-soft py-2 text-muted"><span>ebből bérlettel fedezett</span><span>{{ formatHuf(report.revenue.services_pass_covered_huf) }}</span></li>
-          <li class="flex justify-between border-b border-line-soft py-2"><span>Megtartott előleg</span><b>{{ formatHuf(report.revenue.retained_deposits_huf) }}</b></li>
-          <li class="flex justify-between border-b border-line-soft py-2"><span>Termékeladás</span><b>{{ formatHuf(report.revenue.products_huf) }}</b></li>
-          <li class="flex justify-between border-b border-line-soft py-2"><span>Bérlet / utalvány eladás</span><b>{{ formatHuf(report.revenue.passes_sold_huf) }}</b></li>
-          <li class="flex justify-between py-2"><span>Online előleg (Stripe, tájékoztató)</span><span>{{ formatHuf(report.revenue.online_deposits_huf) }}</span></li>
+    <div class="d-grid align-start ga-5 cols-lg-2">
+      <v-card tag="section" class="pa-6">
+        <h2 class="mb-3 mt-0 font-display text-title-large font-weight-bold">Bevétel</h2>
+        <ul class="ma-0 list-none pa-0 text-body-medium">
+          <li class="d-flex justify-space-between border-b bc-soft py-2"><span>Szolgáltatás (megtartott foglalások)</span><b>{{ formatHuf(report.revenue.services_huf) }}</b></li>
+          <li class="d-flex justify-space-between border-b bc-soft py-2 text-medium-emphasis"><span>ebből bérlettel fedezett</span><span>{{ formatHuf(report.revenue.services_pass_covered_huf) }}</span></li>
+          <li class="d-flex justify-space-between border-b bc-soft py-2"><span>Megtartott előleg</span><b>{{ formatHuf(report.revenue.retained_deposits_huf) }}</b></li>
+          <li class="d-flex justify-space-between border-b bc-soft py-2"><span>Termékeladás</span><b>{{ formatHuf(report.revenue.products_huf) }}</b></li>
+          <li class="d-flex justify-space-between border-b bc-soft py-2"><span>Bérlet / utalvány eladás</span><b>{{ formatHuf(report.revenue.passes_sold_huf) }}</b></li>
+          <li class="d-flex justify-space-between py-2"><span>Online előleg (Stripe, tájékoztató)</span><span>{{ formatHuf(report.revenue.online_deposits_huf) }}</span></li>
         </ul>
-        <h3 class="mb-2 mt-4 font-display text-base font-bold">Pénztár – fizetési módok</h3>
-        <ul class="m-0 list-none p-0 text-sm text-muted">
-          <li v-for="(amount, m) in report.revenue.register_by_method" :key="m" class="flex justify-between py-1"><span>{{ METHOD_LABEL[m] ?? m }}</span><span>{{ formatHuf(amount) }}</span></li>
+        <h3 class="mb-2 mt-4 font-display text-body-large font-weight-bold">Pénztár – fizetési módok</h3>
+        <ul class="ma-0 list-none pa-0 text-body-medium text-medium-emphasis">
+          <li v-for="(amount, m) in report.revenue.register_by_method" :key="m" class="d-flex justify-space-between py-1"><span>{{ METHOD_LABEL[m] ?? m }}</span><span>{{ formatHuf(amount) }}</span></li>
         </ul>
-      </section>
+      </v-card>
 
-      <section class="card">
-        <h2 class="mb-3 mt-0 font-display text-xl font-bold">ÁFA (tájékoztató)</h2>
-        <p class="mt-0 text-sm">Kulcs: <b>{{ report.vat.code }}</b> · nettó {{ formatHuf(report.vat.net_huf) }} · ÁFA {{ formatHuf(report.vat.vat_huf) }}</p>
-        <ul v-if="report.vat.lines.length > 1" class="m-0 mb-4 list-none p-0 text-sm text-muted">
-          <li v-for="l in report.vat.lines" :key="l.code" class="flex justify-between py-1"><span>{{ l.code }}</span><span>{{ formatHuf(l.gross_huf) }} → {{ formatHuf(l.net_huf) }} + {{ formatHuf(l.vat_huf) }}</span></li>
+      <v-card tag="section" class="pa-6">
+        <h2 class="mb-3 mt-0 font-display text-title-large font-weight-bold">ÁFA (tájékoztató)</h2>
+        <p class="mt-0 text-body-medium">Kulcs: <b>{{ report.vat.code }}</b> · nettó {{ formatHuf(report.vat.net_huf) }} · ÁFA {{ formatHuf(report.vat.vat_huf) }}</p>
+        <ul v-if="report.vat.lines.length > 1" class="ma-0 mb-4 list-none pa-0 text-body-medium text-medium-emphasis">
+          <li v-for="l in report.vat.lines" :key="l.code" class="d-flex justify-space-between py-1"><span>{{ l.code }}</span><span>{{ formatHuf(l.gross_huf) }} → {{ formatHuf(l.net_huf) }} + {{ formatHuf(l.vat_huf) }}</span></li>
         </ul>
-        <h2 class="mb-3 mt-4 font-display text-xl font-bold">Kiadások kategóriánként</h2>
-        <p v-if="!Object.keys(report.expenses_by_category).length" class="text-sm text-muted">Nincs kiadás ebben a hónapban.</p>
-        <ul v-else class="m-0 list-none p-0 text-sm">
-          <li v-for="(amount, c) in report.expenses_by_category" :key="c" class="flex justify-between border-b border-line-soft py-2 last:border-0"><span>{{ String(c).replace('_', ' ') }}</span><b>{{ formatHuf(amount) }}</b></li>
+        <h2 class="mb-3 mt-4 font-display text-title-large font-weight-bold">Kiadások kategóriánként</h2>
+        <p v-if="!Object.keys(report.expenses_by_category).length" class="text-body-medium text-medium-emphasis">Nincs kiadás ebben a hónapban.</p>
+        <ul v-else class="ma-0 list-none pa-0 text-body-medium">
+          <li v-for="(amount, c) in report.expenses_by_category" :key="c" class="d-flex justify-space-between border-b bc-soft py-2 last-nb"><span>{{ String(c).replace('_', ' ') }}</span><b>{{ formatHuf(amount) }}</b></li>
         </ul>
-        <p class="mb-0 mt-4 text-sm text-muted">Becsült bérköltség: {{ report.payroll_estimate_huf === null ? '–' : formatHuf(report.payroll_estimate_huf) }} · anyagfelhasználás: {{ formatHuf(report.material_cost_huf) }}</p>
-      </section>
+        <p class="mb-0 mt-4 text-body-medium text-medium-emphasis">Becsült bérköltség: {{ report.payroll_estimate_huf === null ? '–' : formatHuf(report.payroll_estimate_huf) }} · anyagfelhasználás: {{ formatHuf(report.material_cost_huf) }}</p>
+      </v-card>
     </div>
 
-    <h2 class="mb-3 mt-8 font-display text-xl font-bold">Bizonylatok ({{ report.documents.length }}, összesen {{ formatHuf(report.documents_total_huf) }}{{ report.documents_cancelled_count ? `, ebből ${report.documents_cancelled_count} sztornózva` : '' }})</h2>
-    <p v-if="report.documents.length === 0" class="card text-muted">Nincs bizonylat ebben a hónapban.</p>
-    <div v-else class="card overflow-x-auto !p-0">
-      <table class="w-full border-collapse text-left text-sm">
-        <thead><tr class="border-b border-line-soft text-muted"><th class="px-4 py-3 font-semibold">Dátum</th><th class="px-4 py-3 font-semibold">Sorszám</th><th class="px-4 py-3 font-semibold">Típus</th><th class="px-4 py-3 font-semibold">Forrás</th><th class="px-4 py-3 font-semibold">Vevő</th><th class="px-4 py-3 font-semibold">Összeg</th></tr></thead>
+    <h2 class="mb-3 mt-8 font-display text-title-large font-weight-bold">Bizonylatok ({{ report.documents.length }}, összesen {{ formatHuf(report.documents_total_huf) }}{{ report.documents_cancelled_count ? `, ebből ${report.documents_cancelled_count} sztornózva` : '' }})</h2>
+    <v-card tag="p" v-if="report.documents.length === 0" class="text-medium-emphasis pa-6">Nincs bizonylat ebben a hónapban.</v-card>
+    <v-card v-else class="overflow-x-auto pa-0">
+      <v-table density="comfortable">
+        <thead><tr class="border-b bc-soft text-medium-emphasis"><th class="px-4 py-3 font-weight-medium">Dátum</th><th class="px-4 py-3 font-weight-medium">Sorszám</th><th class="px-4 py-3 font-weight-medium">Típus</th><th class="px-4 py-3 font-weight-medium">Forrás</th><th class="px-4 py-3 font-weight-medium">Vevő</th><th class="px-4 py-3 font-weight-medium">Összeg</th></tr></thead>
         <tbody>
-          <tr v-for="(d, i) in svcItems" :key="i" class="border-b border-line-soft last:border-0" :class="{ 'text-muted line-through': d.cancelled }">
+          <tr v-for="(d, i) in svcItems" :key="i" class="border-b bc-soft last-nb" :class="{ 'text-medium-emphasis text-decoration-line-through': d.cancelled }">
             <td class="px-4 py-3">{{ d.date }}</td><td class="px-4 py-3">{{ d.number ?? '–' }}</td><td class="px-4 py-3">{{ docType(d) }}</td><td class="px-4 py-3">{{ d.source }}</td><td class="px-4 py-3">{{ d.customer }}</td><td class="px-4 py-3">{{ formatHuf(d.amount_huf) }}</td>
           </tr>
         </tbody>
-      </table>
+      </v-table>
       <Pagination :page="svcPage" :total-pages="svcPages" :total-elements="svcTotal" label="bizonylat" @change="svcPage = $event" />
-    </div>
+    </v-card>
   </template>
 </template>

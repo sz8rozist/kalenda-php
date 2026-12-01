@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import Modal from '@/components/Modal.vue'
 import LoadingSpinner from '@/components/LoadingSpinner.vue'
-import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import { useForm } from '@/composables/useForm'
@@ -107,9 +106,9 @@ async function savePay() {
 <template>
   <PageHeader title="Munkaidő és bér" subtitle="Műszakok, óraszám és becsült bér havonta.">
     <template #actions>
-      <input v-model="month" type="month" class="input !w-44" aria-label="Hónap" />
-      <a :href="`/api/v1${base}/timesheet/export?month=${month}`" class="btn-ghost no-underline">CSV</a>
-      <button type="button" class="btn-primary" :disabled="closed()" @click="newEntry">Új műszak</button>
+      <v-text-field density="compact" type="month" label="Hónap" v-model="month" aria-label="Hónap" class="w-44 mt-0" />
+      <v-btn variant="outlined" :href="`/api/v1${base}/timesheet/export?month=${month}`">CSV</v-btn>
+      <v-btn color="primary" type="button" :disabled="closed()" @click="newEntry">Új műszak</v-btn>
     </template>
   </PageHeader>
 
@@ -118,90 +117,90 @@ async function savePay() {
 
   <LoadingSpinner v-if="!data" />
   <template v-else>
-    <p v-if="data.summary.closed_at" class="mb-5 rounded-xl bg-surface-2 px-4 py-3 text-sm font-semibold text-muted">
+    <p v-if="data.summary.closed_at" class="mb-5 rounded-lg bg-surface-variant px-4 py-3 text-body-medium font-weight-medium text-medium-emphasis">
       Ez a hónap le van zárva ({{ dateOf(data.summary.closed_at) }}) – az összesítő rögzített pillanatkép.
-      <button type="button" class="ml-2 cursor-pointer border-0 bg-transparent font-semibold text-brand" @click="reopenMonth">Lezárás feloldása</button>
+      <v-btn variant="text" size="small" density="comfortable" color="primary" type="button" @click="reopenMonth" class="ms-2">Lezárás feloldása</v-btn>
     </p>
-    <p v-if="data.summary.totals.stale_open_count" class="mb-5 rounded-xl bg-warn-soft px-4 py-3 text-sm font-semibold text-warn">Van elfelejtett (14 órája nyitott) műszak – zárd le kicsekkolással.</p>
+    <p v-if="data.summary.totals.stale_open_count" class="mb-5 rounded-lg bg-warn-soft px-4 py-3 text-body-medium font-weight-medium text-warning">Van elfelejtett (14 órája nyitott) műszak – zárd le kicsekkolással.</p>
 
-    <div class="mb-6 grid gap-3 sm:grid-cols-4">
-      <div class="card !p-4"><div class="text-xs font-semibold text-muted">Tervezett óra</div><div class="font-display text-xl font-extrabold">{{ hoursText(data.summary.totals.planned_minutes) }}</div></div>
-      <div class="card !p-4"><div class="text-xs font-semibold text-muted">Elszámolt óra</div><div class="font-display text-xl font-extrabold">{{ hoursText(data.summary.totals.worked_minutes) }}</div></div>
-      <div class="card !p-4"><div class="text-xs font-semibold text-muted">Túlóra</div><div class="font-display text-xl font-extrabold">{{ hoursText(data.summary.totals.overtime_minutes) }}</div></div>
-      <div class="card !p-4"><div class="text-xs font-semibold text-muted">Becsült bruttó bér</div><div class="font-display text-xl font-extrabold">{{ formatHuf(data.summary.totals.estimated_pay_huf) }}</div><div v-if="data.summary.totals.missing_pay_setup" class="text-xs text-warn">{{ data.summary.totals.missing_pay_setup }} főnél nincs bér beállítva</div></div>
+    <div class="mb-6 d-grid ga-3 cols-sm-4">
+      <v-card class="pa-4"><div class="text-body-small font-weight-medium text-medium-emphasis">Tervezett óra</div><div class="font-display text-title-large font-weight-bold">{{ hoursText(data.summary.totals.planned_minutes) }}</div></v-card>
+      <v-card class="pa-4"><div class="text-body-small font-weight-medium text-medium-emphasis">Elszámolt óra</div><div class="font-display text-title-large font-weight-bold">{{ hoursText(data.summary.totals.worked_minutes) }}</div></v-card>
+      <v-card class="pa-4"><div class="text-body-small font-weight-medium text-medium-emphasis">Túlóra</div><div class="font-display text-title-large font-weight-bold">{{ hoursText(data.summary.totals.overtime_minutes) }}</div></v-card>
+      <v-card class="pa-4"><div class="text-body-small font-weight-medium text-medium-emphasis">Becsült bruttó bér</div><div class="font-display text-title-large font-weight-bold">{{ formatHuf(data.summary.totals.estimated_pay_huf) }}</div><div v-if="data.summary.totals.missing_pay_setup" class="text-body-small text-warning">{{ data.summary.totals.missing_pay_setup }} főnél nincs bér beállítva</div></v-card>
     </div>
 
-    <div class="card mb-6 overflow-x-auto !p-0">
-      <table class="w-full border-collapse text-left text-sm">
-        <thead><tr class="border-b border-line-soft text-muted"><th class="px-4 py-3 font-semibold">Munkatárs</th><th class="px-4 py-3 font-semibold">Tervezett</th><th class="px-4 py-3 font-semibold">Csekkolt</th><th class="px-4 py-3 font-semibold">Foglalások</th><th class="px-4 py-3 font-semibold">Elszámolt</th><th class="px-4 py-3 font-semibold">Becsült bér</th><th class="px-4 py-3" /></tr></thead>
+    <v-card class="mb-6 overflow-x-auto pa-0">
+      <v-table density="comfortable">
+        <thead><tr class="border-b bc-soft text-medium-emphasis"><th class="px-4 py-3 font-weight-medium">Munkatárs</th><th class="px-4 py-3 font-weight-medium">Tervezett</th><th class="px-4 py-3 font-weight-medium">Csekkolt</th><th class="px-4 py-3 font-weight-medium">Foglalások</th><th class="px-4 py-3 font-weight-medium">Elszámolt</th><th class="px-4 py-3 font-weight-medium">Becsült bér</th><th class="px-4 py-3" /></tr></thead>
         <tbody>
-          <tr v-for="r in data.summary.rows" :key="r.staff_id" class="border-b border-line-soft last:border-0" :class="{ 'opacity-60': !r.is_active }">
-            <td class="px-4 py-3"><span class="mr-2 inline-block size-3 rounded-full align-middle" :style="{ background: r.color }" /><b>{{ r.name }}</b><div v-if="r.open_since" class="text-xs" :class="r.open_is_stale ? 'font-bold text-warn' : 'text-ok'">bent van {{ timeOf(r.open_since) }} óta</div></td>
+          <tr v-for="r in data.summary.rows" :key="r.staff_id" class="border-b bc-soft last-nb" :class="{ 'op-60': !r.is_active }">
+            <td class="px-4 py-3"><span class="me-2 d-inline-block sz-12 rounded-pill align-middle" :style="{ background: r.color }" /><b>{{ r.name }}</b><div v-if="r.open_since" class="text-body-small" :class="r.open_is_stale ? 'font-weight-bold text-warning' : 'text-success'">bent van {{ timeOf(r.open_since) }} óta</div></td>
             <td class="px-4 py-3">{{ hoursText(r.planned_minutes) }}</td>
             <td class="px-4 py-3">{{ hoursText(r.clocked_minutes) }}</td>
             <td class="px-4 py-3">{{ hoursText(r.appointment_minutes) }}</td>
-            <td class="px-4 py-3"><b>{{ hoursText(r.worked_minutes) }}</b><span v-if="r.overtime_minutes" class="ml-1 text-xs text-warn">(+{{ hoursText(r.overtime_minutes) }})</span></td>
-            <td class="px-4 py-3">{{ r.estimated_pay_huf === null ? '–' : formatHuf(r.estimated_pay_huf) }}<div v-if="r.commission_huf" class="text-xs text-muted">ebből jutalék {{ formatHuf(r.commission_huf) }}</div></td>
-            <td class="whitespace-nowrap px-4 py-3 text-right">
+            <td class="px-4 py-3"><b>{{ hoursText(r.worked_minutes) }}</b><span v-if="r.overtime_minutes" class="ms-1 text-body-small text-warning">(+{{ hoursText(r.overtime_minutes) }})</span></td>
+            <td class="px-4 py-3">{{ r.estimated_pay_huf === null ? '–' : formatHuf(r.estimated_pay_huf) }}<div v-if="r.commission_huf" class="text-body-small text-medium-emphasis">ebből jutalék {{ formatHuf(r.commission_huf) }}</div></td>
+            <td class="text-no-wrap px-4 py-3 text-right">
               <template v-if="!closed()">
-                <button v-if="r.open_since" type="button" class="mr-3 cursor-pointer border-0 bg-transparent font-semibold text-brand" @click="clockOut(r)">Kicsekkolás</button>
-                <button v-else type="button" class="mr-3 cursor-pointer border-0 bg-transparent font-semibold text-brand" @click="clockIn(r)">Becsekkolás</button>
+                <v-btn variant="text" size="small" density="comfortable" color="primary" v-if="r.open_since" type="button" @click="clockOut(r)" class="me-3">Kicsekkolás</v-btn>
+                <v-btn variant="text" size="small" density="comfortable" color="primary" v-else type="button" @click="clockIn(r)" class="me-3">Becsekkolás</v-btn>
               </template>
-              <button type="button" class="cursor-pointer border-0 bg-transparent font-semibold text-brand" @click="editPay(r)">Bér</button>
+              <v-btn variant="text" size="small" density="comfortable" color="primary" type="button" @click="editPay(r)">Bér</v-btn>
             </td>
           </tr>
         </tbody>
-      </table>
-    </div>
-    <div v-if="!closed()" class="mb-8 flex flex-wrap gap-3">
-      <button type="button" class="btn-ghost" @click="bookExpenses">Bérek könyvelése kiadásként</button>
-      <button type="button" class="btn-ghost" @click="closeMonth">Hónap lezárása</button>
+      </v-table>
+    </v-card>
+    <div v-if="!closed()" class="mb-8 d-flex flex-wrap ga-3">
+      <v-btn variant="outlined" type="button" @click="bookExpenses">Bérek könyvelése kiadásként</v-btn>
+      <v-btn variant="outlined" type="button" @click="closeMonth">Hónap lezárása</v-btn>
     </div>
 
     <Modal v-if="payFor" width="640px" @close="payFor = null">
     <form novalidate @submit.prevent="savePay">
-      <h2 class="mb-3 mt-0 font-display text-xl font-bold">Bér – {{ payFor.name }}</h2>
+      <h2 class="mb-3 mt-0 font-display text-title-large font-weight-bold">Bér – {{ payFor.name }}</h2>
       <FormMessage :text="pay.message.value" />
-      <div class="grid gap-x-4 sm:grid-cols-2">
-        <FormField label="Bér típusa" for="pt" :error="pay.error('pay_type')"><select id="pt" v-model="pay.values.pay_type" class="input"><option value="">Nincs beállítva</option><option value="hourly">Órabér</option><option value="monthly">Havi fix</option></select></FormField>
-        <FormField v-if="pay.values.pay_type" :label="pay.values.pay_type === 'hourly' ? 'Órabér (Ft)' : 'Havi bér (Ft)'" for="pr" :error="pay.error('pay_rate_huf')"><input id="pr" v-model.number="pay.values.pay_rate_huf" class="input" type="number" min="0" /></FormField>
-        <FormField label="Óraszám forrása" for="hs" :error="pay.error('hours_source')"><select id="hs" v-model="pay.values.hours_source" class="input"><option value="clock">Csekkolás</option><option value="appointments">Foglalások alapján</option></select></FormField>
-        <FormField label="Szolgáltatás-jutalék (%)" for="sc" :error="pay.error('service_commission_percent')"><input id="sc" v-model.number="pay.values.service_commission_percent" class="input" type="number" min="0" max="100" step="any" /></FormField>
-        <FormField label="Termék-jutalék (%)" for="pc" :error="pay.error('product_commission_percent')"><input id="pc" v-model.number="pay.values.product_commission_percent" class="input" type="number" min="0" max="100" step="any" /></FormField>
+      <div class="d-grid gc-4 cols-sm-2">
+        <v-select label="Bér típusa" :error-messages="pay.error('pay_type')" id="pt" :items="[{ title: 'Nincs beállítva', value: '' }, { title: 'Órabér', value: 'hourly' }, { title: 'Havi fix', value: 'monthly' }]" v-model="pay.values.pay_type" />
+        <v-text-field type="number" :label="pay.values.pay_type === 'hourly' ? 'Órabér (Ft)' : 'Havi bér (Ft)'" :error-messages="pay.error('pay_rate_huf')" id="pr" v-model.number="pay.values.pay_rate_huf" min="0" v-if="pay.values.pay_type" />
+        <v-select label="Óraszám forrása" :error-messages="pay.error('hours_source')" id="hs" :items="[{ title: 'Csekkolás', value: 'clock' }, { title: 'Foglalások alapján', value: 'appointments' }]" v-model="pay.values.hours_source" />
+        <v-text-field type="number" label="Szolgáltatás-jutalék (%)" :error-messages="pay.error('service_commission_percent')" id="sc" v-model.number="pay.values.service_commission_percent" min="0" max="100" step="any" />
+        <v-text-field type="number" label="Termék-jutalék (%)" :error-messages="pay.error('product_commission_percent')" id="pc" v-model.number="pay.values.product_commission_percent" min="0" max="100" step="any" />
       </div>
-      <div class="flex gap-3"><button type="submit" class="btn-primary" :disabled="pay.busy.value">Mentés</button><button type="button" class="btn-ghost" @click="payFor = null">Mégse</button></div>
+      <div class="d-flex ga-3"><v-btn color="primary" type="submit" :disabled="pay.busy.value">Mentés</v-btn><v-btn variant="outlined" type="button" @click="payFor = null">Mégse</v-btn></div>
     </form>
     </Modal>
 
     <Modal v-if="showEntry" width="640px" @close="showEntry = false">
     <form novalidate @submit.prevent="saveEntry">
-      <h2 class="mb-3 mt-0 font-display text-xl font-bold">{{ entryId ? 'Műszak szerkesztése' : 'Új műszak' }}</h2>
+      <h2 class="mb-3 mt-0 font-display text-title-large font-weight-bold">{{ entryId ? 'Műszak szerkesztése' : 'Új műszak' }}</h2>
       <FormMessage :text="entry.message.value" />
-      <div class="grid gap-x-4 sm:grid-cols-2">
-        <FormField label="Munkatárs" for="es" :error="entry.error('staff_id')"><select id="es" v-model="entry.values.staff_id" class="input"><option v-for="s in data.staff_options" :key="s.id" :value="s.id">{{ s.name }}</option></select></FormField>
-        <FormField label="Szünet (perc)" for="eb" :error="entry.error('break_minutes')"><input id="eb" v-model.number="entry.values.break_minutes" class="input" type="number" min="0" max="720" /></FormField>
-        <FormField label="Belépés" for="ei" :error="entry.error('clock_in_at')"><input id="ei" v-model="entry.values.clock_in_at" class="input" type="datetime-local" /></FormField>
-        <FormField label="Kilépés" for="eo" :error="entry.error('clock_out_at')"><input id="eo" v-model="entry.values.clock_out_at" class="input" type="datetime-local" /></FormField>
+      <div class="d-grid gc-4 cols-sm-2">
+        <v-select label="Munkatárs" :error-messages="entry.error('staff_id')" id="es" :items="data.staff_options" item-title="name" item-value="id" v-model="entry.values.staff_id" />
+        <v-text-field type="number" label="Szünet (perc)" :error-messages="entry.error('break_minutes')" id="eb" v-model.number="entry.values.break_minutes" min="0" max="720" />
+        <v-text-field type="datetime-local" label="Belépés" :error-messages="entry.error('clock_in_at')" id="ei" v-model="entry.values.clock_in_at" />
+        <v-text-field type="datetime-local" label="Kilépés" :error-messages="entry.error('clock_out_at')" id="eo" v-model="entry.values.clock_out_at" />
       </div>
-      <FormField label="Megjegyzés" for="en" :error="entry.error('note')"><input id="en" v-model="entry.values.note" class="input" /></FormField>
-      <div class="flex gap-3"><button type="submit" class="btn-primary" :disabled="entry.busy.value">Mentés</button><button type="button" class="btn-ghost" @click="showEntry = false">Mégse</button></div>
+      <v-text-field label="Megjegyzés" :error-messages="entry.error('note')" id="en" v-model="entry.values.note" />
+      <div class="d-flex ga-3"><v-btn color="primary" type="submit" :disabled="entry.busy.value">Mentés</v-btn><v-btn variant="outlined" type="button" @click="showEntry = false">Mégse</v-btn></div>
     </form>
     </Modal>
 
-    <h2 class="mb-3 mt-0 font-display text-xl font-bold">Műszakok</h2>
-    <p v-if="data.entries.content.length === 0" class="card text-muted">Ebben a hónapban nincs műszak.</p>
-    <ul v-else class="m-0 grid list-none gap-2 p-0">
-      <li v-for="e in data.entries.content" :key="e.id" class="card flex flex-wrap items-center justify-between gap-3 !p-3 text-sm">
+    <h2 class="mb-3 mt-0 font-display text-title-large font-weight-bold">Műszakok</h2>
+    <v-card tag="p" v-if="data.entries.content.length === 0" class="text-medium-emphasis pa-6">Ebben a hónapban nincs műszak.</v-card>
+    <ul v-else class="ma-0 d-grid list-none ga-2 pa-0">
+      <v-card tag="li" v-for="e in data.entries.content" :key="e.id" class="d-flex flex-wrap align-center justify-space-between ga-3 pa-3 text-body-medium">
         <span>
           <b>{{ e.staff?.name }}</b> · {{ dateOf(e.clock_in_at) }} {{ timeOf(e.clock_in_at) }}–{{ e.clock_out_at ? timeOf(e.clock_out_at) : 'nyitott' }}
-          <span v-if="e.worked_minutes !== null" class="text-muted"> · {{ hoursText(e.worked_minutes) }}{{ e.break_minutes ? ` (szünet ${e.break_minutes} p)` : '' }}</span>
-          <span v-if="e.source === 'manual'" class="ml-2 rounded-full bg-surface-2 px-2 py-0.5 text-xs font-semibold text-muted">kézi</span>
+          <span v-if="e.worked_minutes !== null" class="text-medium-emphasis"> · {{ hoursText(e.worked_minutes) }}{{ e.break_minutes ? ` (szünet ${e.break_minutes} p)` : '' }}</span>
+          <span v-if="e.source === 'manual'" class="ms-2 rounded-pill bg-surface-variant px-2 py-1 text-body-small font-weight-medium text-medium-emphasis">kézi</span>
         </span>
-        <span v-if="!closed() && e.clock_out_at" class="flex gap-4 font-semibold">
-          <button type="button" class="cursor-pointer border-0 bg-transparent font-semibold text-brand" @click="editEntry(e)">Szerkesztés</button>
-          <button type="button" class="cursor-pointer border-0 bg-transparent font-semibold text-danger" @click="removeEntry(e.id)">Törlés</button>
+        <span v-if="!closed() && e.clock_out_at" class="d-flex ga-4 font-weight-medium">
+          <v-btn variant="text" size="small" density="comfortable" color="primary" type="button" @click="editEntry(e)">Szerkesztés</v-btn>
+          <v-btn variant="text" size="small" density="comfortable" color="error" type="button" @click="removeEntry(e.id)">Törlés</v-btn>
         </span>
-      </li>
+      </v-card>
     </ul>
   </template>
 </template>

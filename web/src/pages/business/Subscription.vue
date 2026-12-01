@@ -94,39 +94,39 @@ const features = (key: string): string[] => {
   <LoadingSpinner v-if="!state && !error" />
 
   <template v-if="state">
-    <section class="card mb-6 max-w-[760px]">
-      <div class="flex flex-wrap items-center justify-between gap-3">
+    <v-card tag="section" class="mb-6 mw-760 pa-6">
+      <div class="d-flex flex-wrap align-center justify-space-between ga-3">
         <div>
-          <div class="text-xs font-semibold text-muted">Jelenlegi csomag</div>
-          <div class="font-display text-2xl font-extrabold">{{ planName(state.current_plan) }}</div>
-          <p v-if="state.current_plan === 'trial' && state.subscription?.trial_ends_at" class="m-0 text-sm text-muted">A próbaidő vége: {{ day(state.subscription.trial_ends_at) }}</p>
-          <p v-else-if="state.current_plan === 'expired'" class="m-0 text-sm font-semibold text-danger">A próbaidő vagy az előfizetés lejárt – válassz csomagot a folytatáshoz.</p>
-          <p v-else-if="state.subscription?.current_period_end" class="m-0 text-sm text-muted">
+          <div class="text-body-small font-weight-medium text-medium-emphasis">Jelenlegi csomag</div>
+          <div class="font-display text-headline-small font-weight-bold">{{ planName(state.current_plan) }}</div>
+          <p v-if="state.current_plan === 'trial' && state.subscription?.trial_ends_at" class="ma-0 text-body-medium text-medium-emphasis">A próbaidő vége: {{ day(state.subscription.trial_ends_at) }}</p>
+          <p v-else-if="state.current_plan === 'expired'" class="ma-0 text-body-medium font-weight-medium text-error">A próbaidő vagy az előfizetés lejárt – válassz csomagot a folytatáshoz.</p>
+          <p v-else-if="state.subscription?.current_period_end" class="ma-0 text-body-medium text-medium-emphasis">
             {{ state.subscription.canceling ? 'Megszűnik' : 'Következő megújulás' }}: {{ day(state.subscription.current_period_end) }}
           </p>
-          <p v-if="state.subscription?.status === 'past_due'" class="mb-0 mt-1 text-sm font-semibold text-danger">A legutóbbi fizetés nem sikerült – frissítsd a kártyádat.</p>
+          <p v-if="state.subscription?.status === 'past_due'" class="mb-0 mt-1 text-body-medium font-weight-medium text-error">A legutóbbi fizetés nem sikerült – frissítsd a kártyádat.</p>
         </div>
-        <div v-if="state.billing_live && state.subscription?.plan && !['trial', 'expired'].includes(state.subscription.plan)" class="flex flex-wrap gap-2">
-          <button type="button" class="btn-ghost" :disabled="busy" @click="go('portal')">Kártya és számlák</button>
-          <button v-if="state.subscription.canceling" type="button" class="btn-primary" :disabled="busy" @click="change('resume', 'A lemondás visszavonva.')">Lemondás visszavonása</button>
-          <button v-else type="button" class="btn-ghost" :disabled="busy" @click="change('cancel', 'Az előfizetés lemondva.')">Lemondás</button>
+        <div v-if="state.billing_live && state.subscription?.plan && !['trial', 'expired'].includes(state.subscription.plan)" class="d-flex flex-wrap ga-2">
+          <v-btn variant="outlined" type="button" :disabled="busy" @click="go('portal')">Kártya és számlák</v-btn>
+          <v-btn color="primary" v-if="state.subscription.canceling" type="button" :disabled="busy" @click="change('resume', 'A lemondás visszavonva.')">Lemondás visszavonása</v-btn>
+          <v-btn variant="outlined" v-else type="button" :disabled="busy" @click="change('cancel', 'Az előfizetés lemondva.')">Lemondás</v-btn>
         </div>
       </div>
-      <p v-if="state.subscription?.canceling" class="mb-0 mt-3 rounded-xl bg-warn-soft px-4 py-3 text-sm font-semibold text-warn">Az előfizetésed le van mondva: az időszak végéig használhatod.</p>
-    </section>
+      <p v-if="state.subscription?.canceling" class="mb-0 mt-3 rounded-lg bg-warn-soft px-4 py-3 text-body-medium font-weight-medium text-warning">Az előfizetésed le van mondva: az időszak végéig használhatod.</p>
+    </v-card>
 
-    <p v-if="!state.billing_live" class="mb-6 max-w-[760px] rounded-xl bg-brand-soft px-4 py-3 text-sm font-semibold text-brand">Az online fizetés még nem érhető el – addig minden funkciót használhatsz.</p>
+    <p v-if="!state.billing_live" class="mb-6 mw-760 rounded-lg bg-brand-soft px-4 py-3 text-body-medium font-weight-medium text-primary">Az online fizetés még nem érhető el – addig minden funkciót használhatsz.</p>
 
-    <div class="grid max-w-[760px] gap-4 sm:grid-cols-2">
-      <article v-for="key in ['basic', 'professional']" :key="key" class="card flex flex-col gap-3" :class="state.current_plan === key ? '!border-brand' : ''">
-        <h2 class="m-0 font-display text-xl font-bold">{{ planName(key) }}</h2>
-        <div class="font-display text-3xl font-extrabold">{{ huf(state.plans[key]!.price) }}<small class="text-base font-medium text-muted"> / hó</small></div>
-        <ul class="m-0 flex-1 list-disc pl-5 text-sm text-ink-2">
+    <div class="d-grid mw-760 ga-4 cols-sm-2">
+      <v-card tag="article" v-for="key in ['basic', 'professional']" :key="key" :class="state.current_plan === key ? 'bc-brand' : ''" class="d-flex flex-column ga-3 pa-6">
+        <h2 class="ma-0 font-display text-title-large font-weight-bold">{{ planName(key) }}</h2>
+        <div class="font-display text-headline-medium font-weight-bold">{{ huf(state.plans[key]!.price) }}<small class="text-body-large font-weight-medium text-medium-emphasis"> / hó</small></div>
+        <ul class="ma-0 flex-grow-1 list-disc ps-5 text-body-medium text-medium-emphasis">
           <li v-for="f in features(key)" :key="f">{{ f }}</li>
         </ul>
-        <span v-if="state.current_plan === key" class="text-sm font-bold text-brand">Ez a jelenlegi csomagod</span>
-        <button v-else type="button" class="btn-primary" :disabled="busy || !state.billing_live" @click="go('checkout', { plan: key })">Ezt választom</button>
-      </article>
+        <span v-if="state.current_plan === key" class="text-body-medium font-weight-bold text-primary">Ez a jelenlegi csomagod</span>
+        <v-btn color="primary" v-else type="button" :disabled="busy || !state.billing_live" @click="go('checkout', { plan: key })">Ezt választom</v-btn>
+      </v-card>
     </div>
   </template>
 </template>

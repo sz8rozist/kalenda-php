@@ -30,22 +30,19 @@ const huf = (n: number | null) => (n === null ? '–' : `${n.toLocaleString('hu-
 <template>
   <PageHeader title="Foglalások" subtitle="Az összes vállalkozás foglalása, legújabb elöl." />
 
-  <div class="mb-4 flex flex-wrap gap-3">
-    <select v-model="status" class="input max-w-[220px]">
-      <option value="">Minden státusz</option>
-      <option v-for="(l, k) in STATUS_LABEL" :key="k" :value="k">{{ l }}</option>
-    </select>
-    <input v-model="date" type="date" class="input max-w-[200px]" />
-    <button v-if="date" type="button" class="btn-ghost !h-10" @click="date = ''">Nap törlése</button>
+  <div class="mb-4 d-flex flex-wrap ga-3">
+    <v-select density="compact" :items="[{ title: 'Minden státusz', value: '' }, ...Object.entries(STATUS_LABEL).map(([k, l]) => ({ title: `${l}`, value: k }))]" v-model="status" class="mw-220 mt-0" />
+    <v-text-field density="compact" type="date" v-model="date" class="mw-200 mt-0" />
+    <v-btn variant="outlined" size="small" v-if="date" type="button" @click="date = ''">Nap törlése</v-btn>
   </div>
 
   <LoadingSpinner v-if="!rows" />
-  <p v-else-if="rows.content.length === 0" class="card text-muted">Nincs találat.</p>
-  <section v-else class="card overflow-x-auto">
-    <table class="w-full border-collapse text-left text-sm [&_td]:px-2 [&_th]:px-2">
-      <thead><tr class="text-muted"><th class="py-2">Időpont</th><th>Vállalkozás</th><th>Ügyfél</th><th>Szolgáltatás</th><th>Munkatárs</th><th>Státusz</th><th>Ár</th></tr></thead>
+  <v-card tag="p" v-else-if="rows.content.length === 0" class="text-medium-emphasis pa-6">Nincs találat.</v-card>
+  <v-card tag="section" v-else class="overflow-x-auto pa-6">
+    <v-table density="comfortable" class="td-px2 th-px2">
+      <thead><tr class="text-medium-emphasis"><th class="py-2">Időpont</th><th>Vállalkozás</th><th>Ügyfél</th><th>Szolgáltatás</th><th>Munkatárs</th><th>Státusz</th><th>Ár</th></tr></thead>
       <tbody>
-        <tr v-for="a in rows.content" :key="a.id" class="border-t border-line-soft">
+        <tr v-for="a in rows.content" :key="a.id" class="border-t bc-soft">
           <td class="py-2">{{ stamp(a.starts_at) }}</td>
           <td>{{ a.business?.name }}</td>
           <td>{{ a.customer }}</td>
@@ -55,7 +52,7 @@ const huf = (n: number | null) => (n === null ? '–' : `${n.toLocaleString('hu-
           <td>{{ huf(a.total_price_huf) }}</td>
         </tr>
       </tbody>
-    </table>
+    </v-table>
     <Pagination v-if="rows.page.totalPages > 1" :page="page" :total-pages="rows.page.totalPages" :total-elements="rows.page.totalElements" label="foglalás" @change="go" />
-  </section>
+  </v-card>
 </template>

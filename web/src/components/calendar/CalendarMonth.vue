@@ -21,35 +21,35 @@ function info(date: Date) {
 </script>
 
 <template>
-  <div class="overflow-hidden rounded-2xl border border-line-soft bg-white">
-    <div class="grid grid-cols-7 border-b border-line-soft bg-surface-2 text-center text-xs font-bold uppercase tracking-wide text-muted">
+  <div class="overflow-hidden rounded-lg border bc-soft bg-white">
+    <div class="d-grid cols-7 border-b bc-soft bg-surface-variant text-center text-body-small font-weight-bold text-uppercase text-medium-emphasis">
       <div v-for="d in DAY_SHORT" :key="d" class="py-2">{{ d }}</div>
     </div>
-    <div class="grid grid-cols-7">
+    <div class="d-grid cols-7">
       <div
         v-for="date in days"
         :key="date.toISOString()"
-        class="min-h-[108px] cursor-pointer border-b border-r border-line-soft p-1.5 [&:nth-child(7n)]:border-r-0"
-        :class="[info(date).other ? 'bg-surface-2/40' : '', info(date).closure ? 'bg-surface-2' : '']"
+        class="h-108 cursor-pointer border-b border-r bc-soft pa-2 nth7-nb"
+        :class="[info(date).other ? 'bg-s2-40' : '', info(date).closure ? 'bg-surface-variant' : '']"
         @click="emit('create', info(date).iso)"
       >
-        <div class="mb-1 flex items-center justify-between">
+        <div class="mb-1 d-flex align-center justify-space-between">
           <span
-            class="grid size-6 place-items-center rounded-full text-[13px] font-semibold"
-            :class="info(date).iso === today ? 'bg-brand text-white' : info(date).other ? 'text-muted' : ''"
+            class="d-grid sz-24 pic rounded-pill fs-13 font-weight-medium"
+            :class="info(date).iso === today ? 'bg-primary text-white' : info(date).other ? 'text-medium-emphasis' : ''"
           >
             {{ date.getDate() }}
           </span>
-          <span v-if="info(date).closure" class="truncate text-[11px] font-semibold text-muted" :title="info(date).closure?.reason">Zárva</span>
+          <span v-if="info(date).closure" class="text-truncate fs-11 font-weight-medium text-medium-emphasis" :title="info(date).closure?.reason">Zárva</span>
         </div>
-        <p v-if="info(date).leaves.length" class="mb-1 truncate text-[11px] font-semibold text-warn" :title="info(date).leaves.map((l) => l.staff?.name).join(', ')">
+        <p v-if="info(date).leaves.length" class="mb-1 text-truncate fs-11 font-weight-medium text-warning" :title="info(date).leaves.map((l) => l.staff?.name).join(', ')">
           {{ info(date).leaves.length }} fő távol
         </p>
         <button
           v-for="a in info(date).events.slice(0, MAX_VISIBLE)"
           :key="a.id"
           type="button"
-          class="mb-0.5 block w-full cursor-pointer truncate rounded-md border-0 border-l-4 px-1.5 py-0.5 text-left text-[11px] font-semibold text-ink"
+          class="mb-1 d-block w-100 cursor-pointer text-truncate rounded-md border-0 bl-4 px-2 py-1 text-left fs-11 font-weight-medium"
           :class="eventClass(a.status)"
           :style="{ background: a.color + '22', borderLeftColor: a.color }"
           :title="a.title"
@@ -57,7 +57,7 @@ function info(date: Date) {
         >
           {{ timeOf(a.start) }} {{ a.customer_name }}
         </button>
-        <span v-if="info(date).events.length > MAX_VISIBLE" class="text-[11px] font-semibold text-muted">+{{ info(date).events.length - MAX_VISIBLE }} további</span>
+        <span v-if="info(date).events.length > MAX_VISIBLE" class="fs-11 font-weight-medium text-medium-emphasis">+{{ info(date).events.length - MAX_VISIBLE }} további</span>
       </div>
     </div>
   </div>

@@ -11,20 +11,20 @@ const base = () => `/business/${route.params.businessId}/settings`
 </script>
 
 <template>
-  <h1 class="m-0 font-display text-[28px] font-extrabold">Vállalkozás és foglalási oldal</h1>
-  <p class="mb-5 mt-1 text-muted">Az adataid, az üzemmód és a foglalási oldal beállításai.</p>
+  <h1 class="ma-0 font-display fs-28 font-weight-bold">Vállalkozás és foglalási oldal</h1>
+  <p class="mb-5 mt-1 text-medium-emphasis">Az adataid, az üzemmód és a foglalási oldal beállításai.</p>
 
-  <nav class="mb-5 flex gap-1 border-b border-line-soft">
+  <nav class="mb-5 d-flex ga-1 border-b bc-soft">
     <RouterLink
       v-for="tab in tabs"
       :key="tab.to"
       :to="`${base()}/${tab.to}`"
-      class="-mb-px border-b-[3px] border-transparent px-4 py-2.5 text-sm font-semibold text-muted no-underline"
-      active-class="!border-brand !text-brand"
+      class="mb-npx bb-3 bc-transparent px-4 py-3 text-body-medium font-weight-medium text-medium-emphasis text-decoration-none"
+      active-class="!border-brand !text-primary"
     >
       {{ tab.label }}
     </RouterLink>
   </nav>
 
-  <div class="max-w-[640px]"><RouterView /></div>
+  <div class="mw-640"><RouterView /></div>
 </template>

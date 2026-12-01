@@ -5,7 +5,8 @@ import App from './App.vue'
 import { ApiError } from './lib/api'
 import { router } from './router'
 import { installAuthInterceptor } from './stores/auth'
-import './styles.css'
+import './styles/app.css'
+import './styles/_generated.css'
 import { vuetify } from './plugins/vuetify'
 
 const app = createApp(App).use(createPinia()).use(router).use(vuetify)

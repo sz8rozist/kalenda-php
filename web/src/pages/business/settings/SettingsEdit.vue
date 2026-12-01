@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import { useForm } from '@/composables/useForm'
 import { api } from '@/lib/api'
@@ -37,40 +36,24 @@ async function save() {
 </script>
 
 <template>
-  <form class="card" novalidate @submit.prevent="save">
+  <v-card tag="form" novalidate @submit.prevent="save" class="pa-6">
     <FormMessage v-if="saved" tone="ok" text="A beállítások mentve." />
     <FormMessage :text="form.message.value" />
 
-    <FormField label="Név" for="name" :error="form.error('name')">
-      <input id="name" v-model="form.values.name" class="input" />
-    </FormField>
-    <FormField label="Kapcsolattartó email" for="email" :error="form.error('email')" hint="Ide érkeznek a foglalás-értesítők.">
-      <input id="email" v-model="form.values.email" class="input" type="email" />
-    </FormField>
-    <FormField label="Telefon" for="phone" :error="form.error('phone')">
-      <input id="phone" v-model="form.values.phone" class="input" type="tel" />
-    </FormField>
-    <div class="grid gap-4 sm:grid-cols-2">
-      <FormField label="Cím" for="address" :error="form.error('address')">
-        <input id="address" v-model="form.values.address" class="input" />
-      </FormField>
-      <FormField label="Város" for="city" :error="form.error('city')">
-        <input id="city" v-model="form.values.city" class="input" />
-      </FormField>
+    <v-text-field label="Név" :error-messages="form.error('name')" id="name" v-model="form.values.name" />
+    <v-text-field type="email" label="Kapcsolattartó email" :error-messages="form.error('email')" hint="Ide érkeznek a foglalás-értesítők." persistent-hint id="email" v-model="form.values.email" />
+    <v-text-field type="tel" label="Telefon" :error-messages="form.error('phone')" id="phone" v-model="form.values.phone" />
+    <div class="d-grid ga-4 cols-sm-2">
+      <v-text-field label="Cím" :error-messages="form.error('address')" id="address" v-model="form.values.address" />
+      <v-text-field label="Város" :error-messages="form.error('city')" id="city" v-model="form.values.city" />
     </div>
-    <FormField label="Időzóna" for="timezone" :error="form.error('timezone')">
-      <select id="timezone" v-model="form.values.timezone" class="input">
-        <option v-for="tz in TIMEZONES" :key="tz.value" :value="tz.value">{{ tz.label }}</option>
-      </select>
-    </FormField>
-    <FormField label="Bemutatkozás" for="description" :error="form.error('description')">
-      <textarea id="description" v-model="form.values.description" class="input !h-28 py-3" />
-    </FormField>
+    <v-select label="Időzóna" :error-messages="form.error('timezone')" id="timezone" :items="TIMEZONES" item-title="label" item-value="value" v-model="form.values.timezone" />
+    <v-textarea label="Bemutatkozás" :error-messages="form.error('description')" id="description" v-model="form.values.description" class="h-28 py-3" />
 
-    <p class="mb-5 text-sm text-muted">
-      Foglalási oldal címe: <a :href="b.booking_url" target="_blank" class="font-semibold text-brand">{{ b.booking_url }}</a>
+    <p class="mb-5 text-body-medium text-medium-emphasis">
+      Foglalási oldal címe: <a :href="b.booking_url" target="_blank" class="font-weight-medium text-primary">{{ b.booking_url }}</a>
     </p>
 
-    <button type="submit" class="btn-primary" :disabled="form.busy.value">Mentés</button>
-  </form>
+    <v-btn color="primary" type="submit" :disabled="form.busy.value">Mentés</v-btn>
+  </v-card>
 </template>

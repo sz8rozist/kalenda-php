@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import { useForm } from '@/composables/useForm'
 import { api } from '@/lib/api'
@@ -17,22 +16,20 @@ async function submit() {
 </script>
 
 <template>
-  <form class="w-full max-w-[400px]" novalidate @submit.prevent="submit">
-    <h1 class="m-0 font-display text-[32px] font-extrabold">Elfelejtetted a jelszavad?</h1>
-    <p class="mb-7 mt-1.5 text-muted">Add meg az email címed, és küldünk egy linket az új jelszó beállításához.</p>
+  <form class="w-100 mw-400" novalidate @submit.prevent="submit">
+    <h1 class="ma-0 font-display fs-32 font-weight-bold">Elfelejtetted a jelszavad?</h1>
+    <p class="mb-7 mt-2 text-medium-emphasis">Add meg az email címed, és küldünk egy linket az új jelszó beállításához.</p>
 
     <FormMessage v-if="sent" tone="ok" text="Elküldtük! Ha van ilyen fiók, a levél pár percen belül megérkezik." />
     <FormMessage :text="form.message.value" />
 
-    <FormField label="Email cím" for="email" :error="form.error('email')">
-      <input id="email" v-model="form.values.email" class="input" type="email" autocomplete="email" placeholder="email@example.com" />
-    </FormField>
+    <v-text-field type="email" label="Email cím" :error-messages="form.error('email')" id="email" v-model="form.values.email" autocomplete="email" placeholder="email@example.com" />
 
-    <button type="submit" class="btn-primary w-full" :disabled="form.busy.value">
+    <v-btn color="primary" type="submit" :disabled="form.busy.value" class="w-100">
       {{ form.busy.value ? 'Küldés…' : 'Link küldése' }}
-    </button>
-    <p class="mt-6 text-center text-sm">
-      <RouterLink to="/login" class="font-bold text-brand">← Vissza a belépéshez</RouterLink>
+    </v-btn>
+    <p class="mt-6 text-center text-body-medium">
+      <RouterLink to="/login" class="font-weight-bold text-primary">← Vissza a belépéshez</RouterLink>
     </p>
   </form>
 </template>

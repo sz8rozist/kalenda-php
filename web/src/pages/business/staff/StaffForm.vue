@@ -43,22 +43,20 @@ async function save() {
   <PageHeader :title="editing ? 'Munkatárs szerkesztése' : 'Új munkatárs'" />
 
   <LoadingSpinner v-if="loading" />
-  <form v-else class="card max-w-[640px]" novalidate @submit.prevent="save">
+  <v-card tag="form" v-else novalidate @submit.prevent="save" class="mw-640 pa-6">
     <FormMessage :text="form.message.value" />
     <ImageUpload v-if="editing" v-model="photoUrl" round label="Fotó" :endpoint="`/businesses/${businessId}/booking-page/staff/${staffId}/photo`" hint="A foglalási oldalon jelenik meg. A képet azonnal menti a rendszer." />
-    <FormField label="Név" for="name" :error="form.error('name')"><input id="name" v-model="form.values.name" class="input" /></FormField>
-    <div class="grid gap-4 sm:grid-cols-2">
-      <FormField label="E-mail" for="email" :error="form.error('email')" hint="A meghívóhoz kell."><input id="email" v-model="form.values.email" class="input" type="email" /></FormField>
-      <FormField label="Telefon" for="phone" :error="form.error('phone')"><input id="phone" v-model="form.values.phone" class="input" type="tel" /></FormField>
+    <v-text-field label="Név" :error-messages="form.error('name')" id="name" v-model="form.values.name" />
+    <div class="d-grid ga-4 cols-sm-2">
+      <v-text-field type="email" label="E-mail" :error-messages="form.error('email')" hint="A meghívóhoz kell." persistent-hint id="email" v-model="form.values.email" />
+      <v-text-field type="tel" label="Telefon" :error-messages="form.error('phone')" id="phone" v-model="form.values.phone" />
     </div>
-    <FormField label="Bemutatkozás" for="bio" :error="form.error('bio')" hint="opcionális – a foglalási oldalon jelenik meg">
-      <textarea id="bio" v-model="form.values.bio" class="input !h-24 py-3" />
-    </FormField>
+    <v-textarea label="Bemutatkozás" :error-messages="form.error('bio')" hint="opcionális – a foglalási oldalon jelenik meg" persistent-hint id="bio" v-model="form.values.bio" class="h-24 py-3" />
     <FormField label="Szín a naptárban" for="color" :error="form.error('color')"><ColorField v-model="form.values.color" /></FormField>
-    <label class="mb-6 flex items-center gap-2 text-sm"><input v-model="form.values.is_active" type="checkbox" class="size-[18px] accent-brand" /> Aktív (foglalható)</label>
-    <div class="flex gap-3">
-      <button type="submit" class="btn-primary" :disabled="form.busy.value">Mentés</button>
-      <RouterLink :to="`/business/${businessId}/staff`" class="btn-ghost no-underline">Mégse</RouterLink>
+    <v-checkbox v-model="form.values.is_active" label="Aktív (foglalható)" class="mb-6" />
+    <div class="d-flex ga-3">
+      <v-btn color="primary" type="submit" :disabled="form.busy.value">Mentés</v-btn>
+      <v-btn variant="outlined" :to="`/business/${businessId}/staff`">Mégse</v-btn>
     </div>
-  </form>
+  </v-card>
 </template>

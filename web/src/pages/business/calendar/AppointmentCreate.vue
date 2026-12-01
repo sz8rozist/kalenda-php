@@ -8,7 +8,7 @@ import { api } from '@/lib/api'
 import { toISO } from '@/lib/dates'
 import { useBusinessStore } from '@/stores/business'
 import type { Appointment, CustomerOption, Slot } from '@/types/booking'
-import { formatHuf, type Service, type Staff } from '@/types/offering'
+import { type Service, type Staff } from '@/types/offering'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
@@ -115,38 +115,24 @@ async function save() {
 
 <template>
   <PageHeader title="Foglalás felvitele" subtitle="Telefonon vagy személyesen kért időpont rögzítése – rögtön megerősített.">
-    <template #actions><RouterLink :to="`/business/${businessId}/calendar`" class="btn-ghost no-underline">← Naptár</RouterLink></template>
+    <template #actions><v-btn variant="outlined" :to="`/business/${businessId}/calendar`">← Naptár</v-btn></template>
   </PageHeader>
 
-  <form class="card max-w-[720px]" novalidate @submit.prevent="save">
+  <v-card tag="form" novalidate @submit.prevent="save" class="mw-720 pa-6">
     <FormMessage :text="form.message.value" />
 
-    <div class="grid gap-4 sm:grid-cols-2">
-      <FormField label="Szolgáltatás" for="service" :error="form.error('service_id')">
-        <select id="service" v-model="form.values.service_id" class="input">
-          <option value="">Válassz…</option>
-          <option v-for="s in services" :key="s.id" :value="s.id">{{ s.name }} · {{ s.duration_minutes }} perc{{ s.price_huf ? ' · ' + formatHuf(s.price_huf) : '' }}</option>
-        </select>
-      </FormField>
-      <FormField v-if="team || service?.is_rental" :label="service?.is_rental ? 'Pálya / terem' : 'Munkatárs'" for="staff" :error="form.error('staff_id')">
-        <select id="staff" v-model="form.values.staff_id" class="input" :disabled="!service">
-          <option value="">Válassz…</option>
-          <option v-for="s in candidates" :key="s.id" :value="s.id">{{ s.name }}</option>
-        </select>
-      </FormField>
-      <FormField label="Nap" for="date" :error="form.error('date')">
-        <input id="date" v-model="form.values.date" class="input" type="date" :min="today" />
-      </FormField>
-      <FormField v-if="durations.length > 1" label="Időtartam" for="duration" :error="form.error('duration_minutes')">
-        <select id="duration" v-model.number="form.values.duration_minutes" class="input"><option v-for="m in durations" :key="m" :value="m">{{ m }} perc</option></select>
-      </FormField>
+    <div class="d-grid ga-4 cols-sm-2">
+      <v-select label="Szolgáltatás" :error-messages="form.error('service_id')" id="service" :items="[{ name: 'Válassz…', id: '' }, ...services]" item-title="name" item-value="id" v-model="form.values.service_id" />
+      <v-select :label="service?.is_rental ? 'Pálya / terem' : 'Munkatárs'" :error-messages="form.error('staff_id')" id="staff" :items="[{ name: 'Válassz…', id: '' }, ...candidates]" item-title="name" item-value="id" v-model="form.values.staff_id" :disabled="!service" v-if="team || service?.is_rental" />
+      <v-text-field type="date" label="Nap" :error-messages="form.error('date')" id="date" v-model="form.values.date" :min="today" />
+      <v-select label="Időtartam" :error-messages="form.error('duration_minutes')" id="duration" :items="durations.map((m) => ({ title: `${m} perc`, value: m }))" v-model.number="form.values.duration_minutes" v-if="durations.length > 1" />
     </div>
 
     <FormField label="Időpont" for="time" :error="form.error('time')">
-      <p v-if="!form.values.service_id || !form.values.staff_id" class="m-0 text-sm text-muted">Előbb válassz szolgáltatást{{ team ? ' és munkatársat' : '' }}.</p>
+      <p v-if="!form.values.service_id || !form.values.staff_id" class="ma-0 text-body-medium text-medium-emphasis">Előbb válassz szolgáltatást{{ team ? ' és munkatársat' : '' }}.</p>
       <LoadingSpinner v-else-if="slotsLoading" size="sm" />
-      <p v-else-if="slots.length === 0" class="m-0 text-sm text-muted">Ezen a napon nincs szabad időpont (zárva, szabadság vagy szabadnap).</p>
-      <div v-else class="flex flex-wrap gap-2" role="radiogroup" aria-label="Időpont">
+      <p v-else-if="slots.length === 0" class="ma-0 text-body-medium text-medium-emphasis">Ezen a napon nincs szabad időpont (zárva, szabadság vagy szabadnap).</p>
+      <div v-else class="d-flex flex-wrap ga-2" role="radiogroup" aria-label="Időpont">
         <button
           v-for="slot in slots"
           :key="slot.time"
@@ -154,8 +140,8 @@ async function save() {
           role="radio"
           :aria-checked="form.values.time === slot.time"
           :disabled="!slot.available"
-          class="h-10 min-w-[68px] cursor-pointer rounded-xl border-[1.5px] px-3 text-sm font-semibold disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-muted disabled:line-through"
-          :class="form.values.time === slot.time ? 'border-brand bg-brand text-white' : 'border-line bg-white text-ink'"
+          class="h-10 w-68 cursor-pointer rounded-lg px-3 text-body-medium font-weight-medium"
+          :class="form.values.time === slot.time ? 'bc-brand bg-primary text-white' : 'bc-line bg-white'"
           @click="form.values.time = slot.time"
         >
           {{ slot.time }}
@@ -163,31 +149,26 @@ async function save() {
       </div>
     </FormField>
 
-    <fieldset class="mb-4 border-0 p-0">
+    <fieldset class="mb-4 border-0 pa-0">
       <legend class="label">Ügyfél</legend>
-      <div class="mb-3 flex gap-4 text-sm">
-        <label class="flex items-center gap-2"><input v-model="customerMode" type="radio" value="new" class="accent-brand" /> Új ügyfél</label>
-        <label class="flex items-center gap-2"><input v-model="customerMode" type="radio" value="existing" class="accent-brand" :disabled="customers.length === 0" /> Meglévő ügyfél</label>
-      </div>
-      <FormField v-if="customerMode === 'existing'" label="Ügyfél" for="customer" :error="form.error('customer_id')">
-        <select id="customer" v-model="form.values.customer_id" class="input">
-          <option value="">Válassz…</option>
-          <option v-for="c in customers" :key="c.id" :value="c.id">{{ c.name }}{{ c.email ? ' · ' + c.email : '' }}</option>
-        </select>
-      </FormField>
-      <div v-else class="grid gap-4 sm:grid-cols-2">
-        <FormField label="Név" for="cname" :error="form.error('customer_name')"><input id="cname" v-model="form.values.customer_name" class="input" /></FormField>
-        <FormField label="E-mail" for="cemail" :error="form.error('customer_email')"><input id="cemail" v-model="form.values.customer_email" class="input" type="email" /></FormField>
-        <FormField label="Telefon" for="cphone" :error="form.error('customer_phone')"><input id="cphone" v-model="form.values.customer_phone" class="input" type="tel" /></FormField>
+      <v-radio-group v-model="customerMode" inline class="mb-2">
+        <v-radio label="Új ügyfél" value="new" />
+        <v-radio label="Meglévő ügyfél" value="existing" :disabled="customers.length === 0" />
+      </v-radio-group>
+      <v-select label="Ügyfél" :error-messages="form.error('customer_id')" id="customer" :items="[{ name: 'Válassz…', id: '' }, ...customers]" item-title="name" item-value="id" v-model="form.values.customer_id" v-if="customerMode === 'existing'" />
+      <div v-else class="d-grid ga-4 cols-sm-2">
+        <v-text-field label="Név" :error-messages="form.error('customer_name')" id="cname" v-model="form.values.customer_name" />
+        <v-text-field type="email" label="E-mail" :error-messages="form.error('customer_email')" id="cemail" v-model="form.values.customer_email" />
+        <v-text-field type="tel" label="Telefon" :error-messages="form.error('customer_phone')" id="cphone" v-model="form.values.customer_phone" />
       </div>
     </fieldset>
 
-    <FormField label="Megjegyzés" for="notes" :error="form.error('notes')"><textarea id="notes" v-model="form.values.notes" class="input !h-20 py-3" /></FormField>
-    <label class="mb-6 flex items-center gap-2 text-sm"><input v-model="form.values.send_email" type="checkbox" class="size-[18px] accent-brand" /> Visszaigazoló e-mail küldése az ügyfélnek <span class="text-muted">(hamarosan)</span></label>
+    <v-textarea label="Megjegyzés" :error-messages="form.error('notes')" id="notes" v-model="form.values.notes" class="h-20 py-3" />
+    <v-checkbox v-model="form.values.send_email" class="mb-6"><template #label>Visszaigazoló e-mail küldése az ügyfélnek <span class="text-medium-emphasis">(hamarosan)</span></template></v-checkbox>
 
-    <div class="flex gap-3">
-      <button type="submit" class="btn-primary" :disabled="form.busy.value || !form.values.time">Foglalás rögzítése</button>
-      <RouterLink :to="`/business/${businessId}/calendar`" class="btn-ghost no-underline">Mégse</RouterLink>
+    <div class="d-flex ga-3">
+      <v-btn color="primary" type="submit" :disabled="form.busy.value || !form.values.time">Foglalás rögzítése</v-btn>
+      <v-btn variant="outlined" :to="`/business/${businessId}/calendar`">Mégse</v-btn>
     </div>
-  </form>
+  </v-card>
 </template>

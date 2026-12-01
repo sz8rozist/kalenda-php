@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import Pagination from '@/components/Pagination.vue'
 import Modal from '@/components/Modal.vue'
-import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import { useForm } from '@/composables/useForm'
@@ -111,7 +110,7 @@ async function sellProduct(p: Product) {
 
 <template>
   <PageHeader title="Termékek" subtitle="Készlet és termékeladás.">
-    <template #actions><button type="button" class="btn-primary" @click="startNew">Új termék</button></template>
+    <template #actions><v-btn color="primary" type="button" @click="startNew">Új termék</v-btn></template>
   </PageHeader>
 
   <FormMessage :text="message" tone="ok" />
@@ -119,58 +118,56 @@ async function sellProduct(p: Product) {
 
   <Modal v-if="showForm" width="720px" @close="showForm = false">
   <form novalidate @submit.prevent="save">
-    <h2 class="mb-3 mt-0 font-display text-xl font-bold">{{ editingId ? 'Termék szerkesztése' : 'Új termék' }}</h2>
+    <h2 class="mb-3 mt-0 font-display text-title-large font-weight-bold">{{ editingId ? 'Termék szerkesztése' : 'Új termék' }}</h2>
     <FormMessage :text="form.message.value" />
-    <div class="grid gap-x-4 sm:grid-cols-2">
-      <FormField label="Név" for="pn" :error="form.error('name')"><input id="pn" v-model="form.values.name" class="input" /></FormField>
-      <FormField label="Cikkszám" for="sku" :error="form.error('sku')"><input id="sku" v-model="form.values.sku" class="input" /></FormField>
-      <FormField label="Eladási ár (Ft)" for="pp" :error="form.error('price_huf')"><input id="pp" v-model.number="form.values.price_huf" class="input" type="number" min="0" /></FormField>
-      <FormField label="Beszerzési ár (Ft)" for="cp" :error="form.error('cost_price_huf')"><input id="cp" v-model.number="form.values.cost_price_huf" class="input" type="number" min="0" /></FormField>
-      <FormField label="Készlet (db)" for="sq" :error="form.error('stock_quantity')"><input id="sq" v-model.number="form.values.stock_quantity" class="input" type="number" min="0" /></FormField>
-      <FormField label="Alacsony készlet küszöb" for="lt" :error="form.error('low_stock_threshold')" hint="ennyi vagy kevesebb → figyelmeztetés"><input id="lt" v-model.number="form.values.low_stock_threshold" class="input" type="number" min="0" /></FormField>
-      <FormField label="Kiszerelés mérete" for="ps" :error="form.error('package_size')" hint="pl. 100 (ml) – a receptekhez"><input id="ps" v-model.number="form.values.package_size" class="input" type="number" min="0" step="any" /></FormField>
-      <FormField label="Kiszerelés egysége" for="pu" :error="form.error('package_unit')"><input id="pu" v-model="form.values.package_unit" class="input" placeholder="ml, g, db" /></FormField>
-      <FormField v-if="suppliers.length" label="Beszállító" for="sup" :error="form.error('supplier_id')">
-        <select id="sup" v-model="form.values.supplier_id" class="input"><option :value="null">–</option><option v-for="s in suppliers" :key="s.id" :value="s.id">{{ s.name }}</option></select>
-      </FormField>
+    <div class="d-grid gc-4 cols-sm-2">
+      <v-text-field label="Név" :error-messages="form.error('name')" id="pn" v-model="form.values.name" />
+      <v-text-field label="Cikkszám" :error-messages="form.error('sku')" id="sku" v-model="form.values.sku" />
+      <v-text-field type="number" label="Eladási ár (Ft)" :error-messages="form.error('price_huf')" id="pp" v-model.number="form.values.price_huf" min="0" />
+      <v-text-field type="number" label="Beszerzési ár (Ft)" :error-messages="form.error('cost_price_huf')" id="cp" v-model.number="form.values.cost_price_huf" min="0" />
+      <v-text-field type="number" label="Készlet (db)" :error-messages="form.error('stock_quantity')" id="sq" v-model.number="form.values.stock_quantity" min="0" />
+      <v-text-field type="number" label="Alacsony készlet küszöb" :error-messages="form.error('low_stock_threshold')" hint="ennyi vagy kevesebb → figyelmeztetés" persistent-hint id="lt" v-model.number="form.values.low_stock_threshold" min="0" />
+      <v-text-field type="number" label="Kiszerelés mérete" :error-messages="form.error('package_size')" hint="pl. 100 (ml) – a receptekhez" persistent-hint id="ps" v-model.number="form.values.package_size" min="0" step="any" />
+      <v-text-field label="Kiszerelés egysége" :error-messages="form.error('package_unit')" id="pu" v-model="form.values.package_unit" placeholder="ml, g, db" />
+      <v-select label="Beszállító" :error-messages="form.error('supplier_id')" id="sup" :items="[{ name: '–', id: null }, ...suppliers]" item-title="name" item-value="id" v-model="form.values.supplier_id" v-if="suppliers.length" />
     </div>
-    <label class="mb-5 flex items-center gap-2 text-sm"><input v-model="form.values.is_active" type="checkbox" class="size-[18px] accent-brand" /> Aktív</label>
-    <div class="flex gap-3"><button type="submit" class="btn-primary" :disabled="form.busy.value">Mentés</button><button type="button" class="btn-ghost" @click="showForm = false">Mégse</button></div>
+    <v-checkbox v-model="form.values.is_active" label="Aktív" class="mb-5" />
+    <div class="d-flex ga-3"><v-btn color="primary" type="submit" :disabled="form.busy.value">Mentés</v-btn><v-btn variant="outlined" type="button" @click="showForm = false">Mégse</v-btn></div>
   </form>
   </Modal>
 
-  <div class="mb-5 flex flex-wrap items-center gap-4">
-    <input v-model="search" class="input max-w-[320px]" type="search" placeholder="Keresés név vagy cikkszám szerint" aria-label="Keresés" />
-    <label class="flex items-center gap-2 text-sm"><input v-model="lowStock" type="checkbox" class="size-[18px] accent-brand" /> Csak alacsony készlet</label>
+  <div class="mb-5 d-flex flex-wrap align-center ga-4">
+    <v-text-field density="compact" type="search" label="Keresés" v-model="search" placeholder="Keresés név vagy cikkszám szerint" aria-label="Keresés" class="mw-320 mt-0" />
+    <v-checkbox v-model="lowStock" label="Csak alacsony készlet" />
   </div>
 
-  <p v-if="products.length === 0" class="card text-muted">Nincs termék.</p>
-  <ul v-else class="m-0 grid list-none gap-3 p-0">
-    <li v-for="p in products" :key="p.id" class="card !p-4" :class="{ 'opacity-60': !p.is_active }">
-      <div class="flex flex-wrap items-center justify-between gap-3">
+  <v-card tag="p" v-if="products.length === 0" class="text-medium-emphasis pa-6">Nincs termék.</v-card>
+  <ul v-else class="ma-0 d-grid list-none ga-3 pa-0">
+    <v-card tag="li" v-for="p in products" :key="p.id" :class="{ 'op-60': !p.is_active }" class="pa-4">
+      <div class="d-flex flex-wrap align-center justify-space-between ga-3">
         <div>
           <b>{{ p.name }}</b>
-          <span v-if="p.is_low_stock" class="ml-2 rounded-full bg-warn-soft px-2 py-0.5 text-xs font-semibold text-warn">alacsony készlet</span>
-          <span v-if="!p.is_active" class="ml-2 rounded-full bg-surface-2 px-2 py-0.5 text-xs font-semibold text-muted">inaktív</span>
-          <div class="text-sm text-muted">{{ p.sku ? p.sku + ' · ' : '' }}{{ formatHuf(p.price_huf) }} · készlet: <b class="text-ink">{{ p.stock_quantity }} db</b><template v-if="p.open_fraction"> (+{{ p.open_fraction }} megkezdett)</template></div>
+          <span v-if="p.is_low_stock" class="ms-2 rounded-pill bg-warn-soft px-2 py-1 text-body-small font-weight-medium text-warning">alacsony készlet</span>
+          <span v-if="!p.is_active" class="ms-2 rounded-pill bg-surface-variant px-2 py-1 text-body-small font-weight-medium text-medium-emphasis">inaktív</span>
+          <div class="text-body-medium text-medium-emphasis">{{ p.sku ? p.sku + ' · ' : '' }}{{ formatHuf(p.price_huf) }} · készlet: <b >{{ p.stock_quantity }} db</b><template v-if="p.open_fraction"> (+{{ p.open_fraction }} megkezdett)</template></div>
         </div>
-        <div class="flex gap-4 text-sm font-semibold">
-          <button v-if="p.is_active" type="button" class="cursor-pointer border-0 bg-transparent font-semibold text-brand" @click="sellingId = sellingId === p.id ? null : p.id">Eladás</button>
-          <button type="button" class="cursor-pointer border-0 bg-transparent font-semibold text-brand" @click="startEdit(p)">Szerkesztés</button>
-          <button type="button" class="cursor-pointer border-0 bg-transparent font-semibold text-danger" @click="remove(p)">Törlés</button>
+        <div class="d-flex ga-4 text-body-medium font-weight-medium">
+          <v-btn variant="text" size="small" density="comfortable" color="primary" v-if="p.is_active" type="button" @click="sellingId = sellingId === p.id ? null : p.id">Eladás</v-btn>
+          <v-btn variant="text" size="small" density="comfortable" color="primary" type="button" @click="startEdit(p)">Szerkesztés</v-btn>
+          <v-btn variant="text" size="small" density="comfortable" color="error" type="button" @click="remove(p)">Törlés</v-btn>
         </div>
       </div>
-      <form v-if="sellingId === p.id" class="mt-4 border-t border-line-soft pt-4" novalidate @submit.prevent="sellProduct(p)">
+      <form v-if="sellingId === p.id" class="mt-4 border-t bc-soft pt-4" novalidate @submit.prevent="sellProduct(p)">
         <FormMessage :text="sell.message.value" />
-        <div class="grid gap-x-4 sm:grid-cols-4">
-          <FormField label="Mennyiség" for="sqty" :error="sell.error('quantity')"><input id="sqty" v-model.number="sell.values.quantity" class="input" type="number" min="1" /></FormField>
-          <FormField label="Fizetés" for="spm" :error="sell.error('payment_method')"><select id="spm" v-model="sell.values.payment_method" class="input"><option v-for="(l, k) in METHOD_LABEL" :key="k" :value="k">{{ l }}</option></select></FormField>
-          <FormField label="Vevő neve" for="scn"><input id="scn" v-model="sell.values.customer_name" class="input" /></FormField>
-          <FormField label="Vevő e-mail" for="sce" :error="sell.error('customer_email')"><input id="sce" v-model="sell.values.customer_email" class="input" type="email" /></FormField>
+        <div class="d-grid gc-4 cols-sm-4">
+          <v-text-field type="number" label="Mennyiség" :error-messages="sell.error('quantity')" id="sqty" v-model.number="sell.values.quantity" min="1" />
+          <v-select label="Fizetés" :error-messages="sell.error('payment_method')" id="spm" :items="Object.entries(METHOD_LABEL).map(([k, l]) => ({ title: `${l}`, value: k }))" v-model="sell.values.payment_method" />
+          <v-text-field label="Vevő neve" id="scn" v-model="sell.values.customer_name" />
+          <v-text-field type="email" label="Vevő e-mail" :error-messages="sell.error('customer_email')" id="sce" v-model="sell.values.customer_email" />
         </div>
-        <button type="submit" class="btn-primary" :disabled="sell.busy.value">Eladás rögzítése</button>
+        <v-btn color="primary" type="submit" :disabled="sell.busy.value">Eladás rögzítése</v-btn>
       </form>
-    </li>
+    </v-card>
   </ul>
   <Pagination v-if="page.totalPages > 1" :page="pageNo" :total-pages="page.totalPages" :total-elements="page.totalElements" label="termék" @change="pageNo = $event; load()" />
 </template>

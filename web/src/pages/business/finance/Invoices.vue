@@ -2,7 +2,6 @@
 import Pagination from '@/components/Pagination.vue'
 import Modal from '@/components/Modal.vue'
 import LoadingSpinner from '@/components/LoadingSpinner.vue'
-import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import { useForm } from '@/composables/useForm'
@@ -135,7 +134,7 @@ async function cancelInvoice(i: Invoice) {
   if (reason === null) return
   await run(() => api(`${base}/documents/standalone/${i.id}/cancel`, { method: 'POST', json: { reason: reason || null } }), 'A bizonylat sztornózva.')
 }
-const NAV_CLS: Record<string, string> = { success: 'text-ok', pending: 'text-muted', info: 'text-muted', warning: 'text-warn', error: 'text-danger' }
+const NAV_CLS: Record<string, string> = { success: 'text-success', pending: 'text-medium-emphasis', info: 'text-medium-emphasis', warning: 'text-warning', error: 'text-error' }
 let timer: ReturnType<typeof setTimeout> | undefined
 watch([payment, customer], () => {
   clearTimeout(timer)
@@ -191,10 +190,10 @@ async function markPaid(i: Invoice) {
 const markUnpaid = (i: Invoice) => run(() => api(`${base}/invoices/${i.id}/unpaid`, { method: 'POST' }), 'A kifizetés visszavonva.')
 
 const STATE: Record<string, { label: string; cls: string }> = {
-  paid: { label: 'kifizetve', cls: 'bg-ok-soft text-ok' },
-  unpaid: { label: 'fizetendő', cls: 'bg-surface-2 text-muted' },
-  overdue: { label: 'lejárt', cls: 'bg-danger-soft text-danger' },
-  cancelled: { label: 'sztornózva', cls: 'bg-surface-2 text-muted' },
+  paid: { label: 'kifizetve', cls: 'bg-success-soft text-success' },
+  unpaid: { label: 'fizetendő', cls: 'bg-surface-variant text-medium-emphasis' },
+  overdue: { label: 'lejárt', cls: 'bg-danger-soft text-error' },
+  cancelled: { label: 'sztornózva', cls: 'bg-surface-variant text-medium-emphasis' },
 }
 const total = () => items.value.reduce((s, i) => s + Math.round((i.qty || 0) * (i.unit_price_huf || 0)), 0)
 </script>
@@ -202,8 +201,8 @@ const total = () => items.value.reduce((s, i) => s + Math.round((i.qty || 0) * (
 <template>
   <PageHeader title="Számlák" subtitle="Önálló számlák és nyugták, kintlévőségek.">
     <template #actions>
-      <RouterLink :to="`/business/${businessId}/invoicing`" class="btn-ghost no-underline">Számlázási beállítások</RouterLink>
-      <button type="button" class="btn-primary" :disabled="!data?.meta.invoicing_ready" :title="data && !data.meta.invoicing_ready ? 'Előbb állítsd be a számlázást a Számlázási beállításoknál' : undefined" @click="newInvoice">Új {{ data?.meta.document_type === 'receipt' ? 'nyugta' : 'számla' }}</button>
+      <v-btn variant="outlined" :to="`/business/${businessId}/invoicing`">Számlázási beállítások</v-btn>
+      <v-btn color="primary" type="button" :disabled="!data?.meta.invoicing_ready" :title="data && !data.meta.invoicing_ready ? 'Előbb állítsd be a számlázást a Számlázási beállításoknál' : undefined" @click="newInvoice">Új {{ data?.meta.document_type === 'receipt' ? 'nyugta' : 'számla' }}</v-btn>
     </template>
   </PageHeader>
 
@@ -212,130 +211,129 @@ const total = () => items.value.reduce((s, i) => s + Math.round((i.qty || 0) * (
 
   <LoadingSpinner v-if="!data" />
   <template v-else>
-    <p v-if="!data.meta.invoicing_ready" class="mb-5 rounded-xl bg-warn-soft px-4 py-3 text-sm font-semibold text-warn">A számlázás még nincs beállítva – kösd össze a számlázódat a Számlázási beállításoknál.</p>
+    <p v-if="!data.meta.invoicing_ready" class="mb-5 rounded-lg bg-warn-soft px-4 py-3 text-body-medium font-weight-medium text-warning">A számlázás még nincs beállítva – kösd össze a számlázódat a Számlázási beállításoknál.</p>
 
-    <nav class="mb-6 flex gap-1 border-b border-line-soft" aria-label="Bizonylat-nézetek">
-      <button v-for="t in ([['invoices', 'Önálló számlák'], ['auto', 'Automatikus bizonylatok'], ['missing', 'Hiányzó bizonylatok']] as const)" :key="t[0]" type="button"
-        class="-mb-px cursor-pointer border-0 border-b-[3px] bg-transparent px-4 py-2.5 text-sm font-semibold" :class="tab === t[0] ? 'border-brand text-brand' : 'border-transparent text-muted'" @click="tab = t[0]">
-        {{ t[1] }}<span v-if="t[0] === 'missing' && missing.length" class="ml-1.5 rounded-full bg-danger-soft px-2 py-0.5 text-xs text-danger">{{ missing.length }}</span>
-      </button>
+    <nav class="mb-6 d-flex ga-1 border-b bc-soft" aria-label="Bizonylat-nézetek">
+      <v-btn variant="text" size="small" density="comfortable" color="primary" v-for="t in ([['invoices', 'Önálló számlák'], ['auto', 'Automatikus bizonylatok'], ['missing', 'Hiányzó bizonylatok']] as const)" :key="t[0]" type="button" :class="tab === t[0] ? 'bc-brand text-primary' : 'bc-transparent text-medium-emphasis'" @click="tab = t[0]" class="mb-npx bb-3 px-4 py-3">
+        {{ t[1] }}<span v-if="t[0] === 'missing' && missing.length" class="ms-2 rounded-pill bg-danger-soft px-2 py-1 text-body-small text-error">{{ missing.length }}</span>
+      </v-btn>
     </nav>
 
     <template v-if="tab === 'invoices'">
-    <div class="mb-6 grid gap-3 sm:grid-cols-2">
-      <div class="card !p-4"><div class="text-xs font-semibold text-muted">Kintlévőség</div><div class="font-display text-xl font-extrabold">{{ formatHuf(data.meta.receivables.outstanding_huf) }}</div><div class="text-xs text-muted">{{ data.meta.receivables.outstanding_count }} számla</div></div>
-      <div class="card !p-4"><div class="text-xs font-semibold text-muted">Ebből lejárt</div><div class="font-display text-xl font-extrabold" :class="data.meta.receivables.overdue_count ? 'text-danger' : ''">{{ formatHuf(data.meta.receivables.overdue_huf) }}</div><div class="text-xs text-muted">{{ data.meta.receivables.overdue_count }} számla</div></div>
+    <div class="mb-6 d-grid ga-3 cols-sm-2">
+      <v-card class="pa-4"><div class="text-body-small font-weight-medium text-medium-emphasis">Kintlévőség</div><div class="font-display text-title-large font-weight-bold">{{ formatHuf(data.meta.receivables.outstanding_huf) }}</div><div class="text-body-small text-medium-emphasis">{{ data.meta.receivables.outstanding_count }} számla</div></v-card>
+      <v-card class="pa-4"><div class="text-body-small font-weight-medium text-medium-emphasis">Ebből lejárt</div><div class="font-display text-title-large font-weight-bold" :class="data.meta.receivables.overdue_count ? 'text-error' : ''">{{ formatHuf(data.meta.receivables.overdue_huf) }}</div><div class="text-body-small text-medium-emphasis">{{ data.meta.receivables.overdue_count }} számla</div></v-card>
     </div>
 
     <Modal v-if="showForm" width="860px" @close="showForm = false">
     <form novalidate @submit.prevent="issue">
-      <h2 class="mb-3 mt-0 font-display text-xl font-bold">Új {{ data.meta.document_type === 'receipt' ? 'nyugta' : 'számla' }}</h2>
+      <h2 class="mb-3 mt-0 font-display text-title-large font-weight-bold">Új {{ data.meta.document_type === 'receipt' ? 'nyugta' : 'számla' }}</h2>
       <FormMessage :text="form.message.value" />
-      <div class="grid gap-x-4 sm:grid-cols-2">
-        <FormField label="Vevő neve" for="cn" :error="form.error('customer_name')" :hint="data.meta.document_type === 'receipt' ? 'nyugtán nem kötelező' : undefined"><input id="cn" v-model="form.values.customer_name" class="input" /></FormField>
-        <FormField label="Vevő e-mail" for="ce" :error="form.error('customer_email')" hint="Ide küldi a számlázó a bizonylatot."><input id="ce" v-model="form.values.customer_email" class="input" type="email" /></FormField>
+      <div class="d-grid gc-4 cols-sm-2">
+        <v-text-field label="Vevő neve" :error-messages="form.error('customer_name')" :hint="data.meta.document_type === 'receipt' ? 'nyugtán nem kötelező' : undefined" persistent-hint id="cn" v-model="form.values.customer_name" />
+        <v-text-field type="email" label="Vevő e-mail" :error-messages="form.error('customer_email')" hint="Ide küldi a számlázó a bizonylatot." persistent-hint id="ce" v-model="form.values.customer_email" />
       </div>
-      <h3 class="mb-2 mt-2 font-display text-base font-bold">Tételek</h3>
-      <div v-for="(it, i) in items" :key="i" class="mb-3 grid items-start gap-2 sm:grid-cols-[2fr_80px_130px_100px_auto]">
-        <div><input v-model="it.name" class="input" placeholder="Megnevezés" aria-label="Megnevezés" /><p v-if="form.error(`items.${i}.name`)" class="mt-1 text-[13px] font-semibold text-danger">{{ form.error(`items.${i}.name`) }}</p></div>
-        <div><input v-model.number="it.qty" class="input" type="number" min="0" step="any" aria-label="Mennyiség" /><p v-if="form.error(`items.${i}.qty`)" class="mt-1 text-[13px] font-semibold text-danger">{{ form.error(`items.${i}.qty`) }}</p></div>
-        <input v-model.number="it.unit_price_huf" class="input" type="number" min="0" aria-label="Bruttó egységár (Ft)" />
-        <select v-model="it.vat" class="input" aria-label="ÁFA"><option value="">Alapért. ({{ data.meta.default_vat }})</option><option v-for="c in data.meta.vat_codes" :key="c" :value="c">{{ c }}</option></select>
-        <button type="button" class="btn-ghost" :disabled="items.length === 1" aria-label="Tétel törlése" @click="items.splice(i, 1)">✕</button>
+      <h3 class="mb-2 mt-2 font-display text-body-large font-weight-bold">Tételek</h3>
+      <div v-for="(it, i) in items" :key="i" class="mb-3 d-grid align-start ga-2 cols-sm-x4ffefb">
+        <div><v-text-field density="compact" label="Megnevezés" v-model="it.name" placeholder="Megnevezés" aria-label="Megnevezés" class="mt-0" /><p v-if="form.error(`items.${i}.name`)" class="mt-1 fs-13 font-weight-medium text-error">{{ form.error(`items.${i}.name`) }}</p></div>
+        <div><v-text-field density="compact" type="number" label="Mennyiség" v-model.number="it.qty" min="0" step="any" aria-label="Mennyiség" class="mt-0" /><p v-if="form.error(`items.${i}.qty`)" class="mt-1 fs-13 font-weight-medium text-error">{{ form.error(`items.${i}.qty`) }}</p></div>
+        <v-text-field density="compact" type="number" label="Bruttó egységár (Ft)" v-model.number="it.unit_price_huf" min="0" aria-label="Bruttó egységár (Ft)" class="mt-0" />
+        <v-select density="compact" label="ÁFA" :items="[{ title: `Alapért. (${data.meta.default_vat})`, value: '' }, ...data.meta.vat_codes.map((c) => ({ title: `${c}`, value: c }))]" v-model="it.vat" aria-label="ÁFA" class="mt-0" />
+        <v-btn variant="outlined" type="button" :disabled="items.length === 1" aria-label="Tétel törlése" @click="items.splice(i, 1)">✕</v-btn>
       </div>
-      <button type="button" class="btn-ghost mb-4" @click="items.push({ name: '', qty: 1, unit_price_huf: 0, vat: '' })">+ Tétel</button>
-      <p class="mb-4 mt-0 text-sm text-muted">Összesen (bruttó): <b class="text-ink">{{ formatHuf(total()) }}</b></p>
-      <div v-if="data.meta.document_type !== 'receipt'" class="mb-4 flex flex-wrap items-end gap-4">
-        <label class="flex items-center gap-2 text-sm"><input v-model="form.values.already_paid" type="checkbox" class="size-[18px] accent-brand" /> Már kifizették</label>
-        <FormField v-if="!form.values.already_paid" class="!mb-0" label="Fizetési határidő (nap)" for="dd" :error="form.error('due_days')"><input id="dd" v-model.number="form.values.due_days" class="input !w-32" type="number" min="0" max="365" /></FormField>
-        <FormField v-else class="!mb-0" label="Fizetési mód" for="pm" :error="form.error('payment_method')"><select id="pm" v-model="form.values.payment_method" class="input"><option v-for="(l, k) in METHOD_LABEL" :key="k" :value="k">{{ l }}</option></select></FormField>
+      <v-btn variant="outlined" type="button" @click="items.push({ name: '', qty: 1, unit_price_huf: 0, vat: '' })" class="mb-4">+ Tétel</v-btn>
+      <p class="mb-4 mt-0 text-body-medium text-medium-emphasis">Összesen (bruttó): <b >{{ formatHuf(total()) }}</b></p>
+      <div v-if="data.meta.document_type !== 'receipt'" class="mb-4 d-flex flex-wrap align-end ga-4">
+        <v-checkbox v-model="form.values.already_paid" label="Már kifizették" />
+        <v-text-field type="number" label="Fizetési határidő (nap)" :error-messages="form.error('due_days')" id="dd" v-model.number="form.values.due_days" min="0" max="365" v-if="!form.values.already_paid" class="w-32 mb-0" />
+        <v-select label="Fizetési mód" :error-messages="form.error('payment_method')" id="pm" :items="Object.entries(METHOD_LABEL).map(([k, l]) => ({ title: `${l}`, value: k }))" v-model="form.values.payment_method" v-else class="mb-0" />
       </div>
-      <div class="flex gap-3"><button type="submit" class="btn-primary" :disabled="form.busy.value">Kiállítás</button><button type="button" class="btn-ghost" @click="showForm = false">Mégse</button></div>
+      <div class="d-flex ga-3"><v-btn color="primary" type="submit" :disabled="form.busy.value">Kiállítás</v-btn><v-btn variant="outlined" type="button" @click="showForm = false">Mégse</v-btn></div>
     </form>
     </Modal>
 
-    <div class="mb-5 flex flex-wrap items-end gap-3">
-      <label class="text-sm font-semibold">Állapot<select v-model="payment" class="input mt-1 !w-44"><option value="">Mind</option><option value="unpaid">Fizetendő</option><option value="overdue">Lejárt</option><option value="paid">Kifizetett</option></select></label>
-      <label class="text-sm font-semibold">Vevő<input v-model="customer" class="input mt-1 !w-52" /></label>
+    <div class="mb-5 d-flex flex-wrap align-end ga-3">
+      <v-select label="Állapot" :items="[{ title: 'Mind', value: '' }, { title: 'Fizetendő', value: 'unpaid' }, { title: 'Lejárt', value: 'overdue' }, { title: 'Kifizetett', value: 'paid' }]" v-model="payment" class="mt-1 w-44 text-body-medium font-weight-medium" />
+      <v-text-field label="Vevő" v-model="customer" class="mt-1 w-52 text-body-medium font-weight-medium" />
     </div>
 
-    <p v-if="data.invoices.content.length === 0" class="card text-muted">Nincs bizonylat.</p>
-    <ul v-else class="m-0 grid list-none gap-3 p-0">
-      <li v-for="i in data.invoices.content" :key="i.id" class="card !p-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
+    <v-card tag="p" v-if="data.invoices.content.length === 0" class="text-medium-emphasis pa-6">Nincs bizonylat.</v-card>
+    <ul v-else class="ma-0 d-grid list-none ga-3 pa-0">
+      <v-card tag="li" v-for="i in data.invoices.content" :key="i.id" class="pa-4">
+        <div class="d-flex flex-wrap align-center justify-space-between ga-3">
           <div>
             <b>{{ i.number ?? '(sorszám nélkül)' }}</b>
-            <span class="ml-2 text-xs font-semibold text-muted">{{ i.kind === 'receipt' ? 'nyugta' : 'számla' }}</span>
-            <span class="ml-2 rounded-full px-2 py-0.5 text-xs font-semibold" :class="STATE[i.payment_state]?.cls">{{ STATE[i.payment_state]?.label }}</span>
-            <div class="text-sm text-muted">{{ i.customer?.name }} · {{ i.issued_at ? dateOf(i.issued_at) : '' }}{{ i.due_date && i.payment_state !== 'paid' ? ' · határidő: ' + i.due_date : '' }}</div>
+            <span class="ms-2 text-body-small font-weight-medium text-medium-emphasis">{{ i.kind === 'receipt' ? 'nyugta' : 'számla' }}</span>
+            <span class="ms-2 rounded-pill px-2 py-1 text-body-small font-weight-medium" :class="STATE[i.payment_state]?.cls">{{ STATE[i.payment_state]?.label }}</span>
+            <div class="text-body-medium text-medium-emphasis">{{ i.customer?.name }} · {{ i.issued_at ? dateOf(i.issued_at) : '' }}{{ i.due_date && i.payment_state !== 'paid' ? ' · határidő: ' + i.due_date : '' }}</div>
           </div>
-          <div class="flex flex-wrap items-center gap-4 text-sm font-semibold">
-            <b class="text-base">{{ formatHuf(i.total_huf) }}</b>
-            <a :href="`/api/v1${base}/invoices/${i.id}/pdf`" target="_blank" rel="noopener" class="text-brand no-underline">PDF</a>
+          <div class="d-flex flex-wrap align-center ga-4 text-body-medium font-weight-medium">
+            <b class="text-body-large">{{ formatHuf(i.total_huf) }}</b>
+            <a :href="`/api/v1${base}/invoices/${i.id}/pdf`" target="_blank" rel="noopener" class="text-primary text-decoration-none">PDF</a>
             <template v-if="i.payment_state !== 'cancelled'">
-              <button v-if="i.payment_state !== 'paid' && i.customer?.email" type="button" class="cursor-pointer border-0 bg-transparent font-semibold text-brand" @click="remind(i)">Emlékeztető</button>
-              <button type="button" class="cursor-pointer border-0 bg-transparent font-semibold text-danger" @click="cancelInvoice(i)">Sztornó</button>
-              <button v-if="i.payment_state === 'paid'" type="button" class="cursor-pointer border-0 bg-transparent font-semibold text-brand" @click="markUnpaid(i)">Visszavonás</button>
-              <button v-else type="button" class="cursor-pointer border-0 bg-transparent font-semibold text-brand" @click="payingId = payingId === i.id ? null : i.id">Kifizetve</button>
+              <v-btn variant="text" size="small" density="comfortable" color="primary" v-if="i.payment_state !== 'paid' && i.customer?.email" type="button" @click="remind(i)">Emlékeztető</v-btn>
+              <v-btn variant="text" size="small" density="comfortable" color="error" type="button" @click="cancelInvoice(i)">Sztornó</v-btn>
+              <v-btn variant="text" size="small" density="comfortable" color="primary" v-if="i.payment_state === 'paid'" type="button" @click="markUnpaid(i)">Visszavonás</v-btn>
+              <v-btn variant="text" size="small" density="comfortable" color="primary" v-else type="button" @click="payingId = payingId === i.id ? null : i.id">Kifizetve</v-btn>
             </template>
           </div>
         </div>
-        <form v-if="payingId === i.id" class="mt-4 flex flex-wrap items-end gap-3 border-t border-line-soft pt-4" novalidate @submit.prevent="markPaid(i)">
+        <form v-if="payingId === i.id" class="mt-4 d-flex flex-wrap align-end ga-3 border-t bc-soft pt-4" novalidate @submit.prevent="markPaid(i)">
           <FormMessage :text="paid.message.value || paid.error('invoice')" />
-          <FormField class="!mb-0" label="Fizetési mód" for="pm2"><select id="pm2" v-model="paid.values.payment_method" class="input"><option v-for="(l, k) in METHOD_LABEL" :key="k" :value="k">{{ l }}</option></select></FormField>
-          <FormField class="!mb-0" label="Dátum" for="pd" :error="paid.error('paid_date')"><input id="pd" v-model="paid.values.paid_date" class="input" type="date" /></FormField>
-          <label v-if="data.meta.has_register" class="mb-2 flex items-center gap-2 text-sm"><input v-model="paid.values.record_in_register" type="checkbox" class="size-[18px] accent-brand" /> Pénztári tétel is</label>
-          <button type="submit" class="btn-primary" :disabled="paid.busy.value">Mentés</button>
+          <v-select label="Fizetési mód" id="pm2" :items="Object.entries(METHOD_LABEL).map(([k, l]) => ({ title: `${l}`, value: k }))" v-model="paid.values.payment_method" class="mb-0" />
+          <v-text-field type="date" label="Dátum" :error-messages="paid.error('paid_date')" id="pd" v-model="paid.values.paid_date" class="mb-0" />
+          <v-checkbox v-model="paid.values.record_in_register" v-if="data.meta.has_register" label="Pénztári tétel is" class="mb-2" />
+          <v-btn color="primary" type="submit" :disabled="paid.busy.value">Mentés</v-btn>
         </form>
-      </li>
+      </v-card>
     </ul>
     <Pagination v-if="data.invoices.page.totalPages > 1" :page="pageNo" :total-pages="data.invoices.page.totalPages" :total-elements="data.invoices.page.totalElements" label="bizonylat" @change="pageNo = $event; load()" />
     </template>
 
     <template v-else-if="tab === 'auto'">
-      <p class="mb-4 mt-0 text-sm text-muted">A foglalásokról, bérletekről és termékeladásokról automatikusan kiállított bizonylatok (a legutóbbi 100).</p>
-      <p v-if="autoDocs.length === 0" class="card text-muted">Még nincs automatikus bizonylat.</p>
-      <ul v-else class="m-0 grid list-none gap-3 p-0">
-        <li v-for="d in autoDocs" :key="docKey(d)" class="card !p-4">
-          <div class="flex flex-wrap items-center justify-between gap-3">
+      <p class="mb-4 mt-0 text-body-medium text-medium-emphasis">A foglalásokról, bérletekről és termékeladásokról automatikusan kiállított bizonylatok (a legutóbbi 100).</p>
+      <v-card tag="p" v-if="autoDocs.length === 0" class="text-medium-emphasis pa-6">Még nincs automatikus bizonylat.</v-card>
+      <ul v-else class="ma-0 d-grid list-none ga-3 pa-0">
+        <v-card tag="li" v-for="d in autoDocs" :key="docKey(d)" class="pa-4">
+          <div class="d-flex flex-wrap align-center justify-space-between ga-3">
             <div>
               <b>{{ d.number ?? '(sorszám nélkül)' }}</b>
-              <span class="ml-2 text-xs font-semibold text-muted">{{ TYPE_LABEL[d.type] }} · {{ d.kind === 'receipt' ? 'nyugta' : 'számla' }}{{ d.role === 'deposit' ? ' (előleg)' : d.role === 'final' ? ' (végszámla)' : '' }}</span>
-              <span v-if="d.cancelled" class="ml-2 rounded-full bg-surface-2 px-2 py-0.5 text-xs font-semibold text-muted">sztornózva{{ d.cancel_number ? ' (' + d.cancel_number + ')' : '' }}</span>
-              <div class="text-sm text-muted">{{ d.customer }} · {{ d.description }} · {{ d.date ? dateOf(d.date) : '' }}</div>
+              <span class="ms-2 text-body-small font-weight-medium text-medium-emphasis">{{ TYPE_LABEL[d.type] }} · {{ d.kind === 'receipt' ? 'nyugta' : 'számla' }}{{ d.role === 'deposit' ? ' (előleg)' : d.role === 'final' ? ' (végszámla)' : '' }}</span>
+              <span v-if="d.cancelled" class="ms-2 rounded-pill bg-surface-variant px-2 py-1 text-body-small font-weight-medium text-medium-emphasis">sztornózva{{ d.cancel_number ? ' (' + d.cancel_number + ')' : '' }}</span>
+              <div class="text-body-medium text-medium-emphasis">{{ d.customer }} · {{ d.description }} · {{ d.date ? dateOf(d.date) : '' }}</div>
             </div>
-            <div class="flex flex-wrap items-center gap-4 text-sm font-semibold">
-              <b class="text-base">{{ formatHuf(d.amount_huf) }}</b>
-              <a :href="pdfUrl(d)" target="_blank" rel="noopener" class="text-brand no-underline">PDF</a>
-              <button type="button" class="cursor-pointer border-0 bg-transparent font-semibold text-brand" @click="showNav(d)">NAV</button>
-              <button v-if="!d.cancelled" type="button" class="cursor-pointer border-0 bg-transparent font-semibold text-danger" @click="cancelDoc(d)">Sztornó</button>
+            <div class="d-flex flex-wrap align-center ga-4 text-body-medium font-weight-medium">
+              <b class="text-body-large">{{ formatHuf(d.amount_huf) }}</b>
+              <a :href="pdfUrl(d)" target="_blank" rel="noopener" class="text-primary text-decoration-none">PDF</a>
+              <v-btn variant="text" size="small" density="comfortable" color="primary" type="button" @click="showNav(d)">NAV</v-btn>
+              <v-btn variant="text" size="small" density="comfortable" color="error" v-if="!d.cancelled" type="button" @click="cancelDoc(d)">Sztornó</v-btn>
             </div>
           </div>
-          <p v-if="nav[docKey(d)]" class="mb-0 mt-3 border-t border-line-soft pt-3 text-sm font-semibold" :class="NAV_CLS[nav[docKey(d)]!.level]">
+          <p v-if="nav[docKey(d)]" class="mb-0 mt-3 border-t bc-soft pt-3 text-body-medium font-weight-medium" :class="NAV_CLS[nav[docKey(d)]!.level]">
             {{ nav[docKey(d)]!.label }}
-            <span v-for="m in nav[docKey(d)]!.messages" :key="m" class="block font-normal">{{ m }}</span>
+            <span v-for="m in nav[docKey(d)]!.messages" :key="m" class="d-block font-weight-regular">{{ m }}</span>
           </p>
-        </li>
+        </v-card>
       </ul>
     </template>
 
     <template v-else>
-      <p class="mb-4 mt-0 text-sm text-muted">Átvett pénz, amiről az utolsó 60 napban nem készült számla vagy nyugta. Javítsd a számlázási beállításokat, majd állítsd ki a tételeket.</p>
-      <p v-if="missing.length === 0" class="card text-muted">Nincs hiányzó bizonylat. 🎉</p>
-      <ul v-else class="m-0 grid list-none gap-3 p-0">
-        <li v-for="m in missing" :key="m.key" class="card !p-4">
-          <div class="flex flex-wrap items-center justify-between gap-3">
+      <p class="mb-4 mt-0 text-body-medium text-medium-emphasis">Átvett pénz, amiről az utolsó 60 napban nem készült számla vagy nyugta. Javítsd a számlázási beállításokat, majd állítsd ki a tételeket.</p>
+      <v-card tag="p" v-if="missing.length === 0" class="text-medium-emphasis pa-6">Nincs hiányzó bizonylat. 🎉</v-card>
+      <ul v-else class="ma-0 d-grid list-none ga-3 pa-0">
+        <v-card tag="li" v-for="m in missing" :key="m.key" class="pa-4">
+          <div class="d-flex flex-wrap align-center justify-space-between ga-3">
             <div>
               <b>{{ m.description }}</b>
-              <span class="ml-2 text-xs font-semibold text-muted">{{ TYPE_LABEL[m.type] }}</span>
-              <div class="text-sm text-muted">{{ m.customer }} · {{ dateOf(m.date) }}{{ m.payment_method ? ' · ' + (METHOD_LABEL[m.payment_method] ?? m.payment_method) : '' }}</div>
+              <span class="ms-2 text-body-small font-weight-medium text-medium-emphasis">{{ TYPE_LABEL[m.type] }}</span>
+              <div class="text-body-medium text-medium-emphasis">{{ m.customer }} · {{ dateOf(m.date) }}{{ m.payment_method ? ' · ' + (METHOD_LABEL[m.payment_method] ?? m.payment_method) : '' }}</div>
             </div>
-            <div class="flex items-center gap-4 text-sm font-semibold">
-              <b class="text-base">{{ formatHuf(m.amount_huf) }}</b>
-              <button type="button" class="btn-primary !h-9 !px-4 !text-sm" :disabled="retrying === m.key" @click="retry(m)">Kiállítás</button>
+            <div class="d-flex align-center ga-4 text-body-medium font-weight-medium">
+              <b class="text-body-large">{{ formatHuf(m.amount_huf) }}</b>
+              <v-btn color="primary" size="small" type="button" :disabled="retrying === m.key" @click="retry(m)" class="text-body-medium">Kiállítás</v-btn>
             </div>
           </div>
-        </li>
+        </v-card>
       </ul>
     </template>
   </template>

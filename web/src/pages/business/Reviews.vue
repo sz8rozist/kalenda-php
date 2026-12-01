@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import Pagination from '@/components/Pagination.vue'
 import LoadingSpinner from '@/components/LoadingSpinner.vue'
-import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import { useForm } from '@/composables/useForm'
@@ -59,50 +58,45 @@ const pct = (n: number) => (data.value && data.value.stats.count ? Math.round((n
 <template>
   <PageHeader title="Vélemények" subtitle="A foglalás után kiküldött értékelés-kérések eredménye." />
 
-  <div v-if="data" class="grid max-w-[920px] gap-5">
-    <section class="grid gap-5 sm:grid-cols-[220px_1fr]">
-      <div class="card text-center">
-        <div class="font-display text-[44px] font-extrabold leading-none">{{ data.stats.average.toFixed(1) }}</div>
-        <div class="my-1 text-xl text-warn" aria-hidden="true">{{ stars(Math.round(data.stats.average)) }}</div>
-        <div class="text-sm text-muted">{{ data.stats.count }} értékelés · {{ data.stats.requested }} kérés</div>
-      </div>
-      <div class="card">
-        <div v-for="n in [5, 4, 3, 2, 1]" :key="n" class="mb-1.5 flex items-center gap-3 text-sm">
-          <span class="w-12 text-warn">{{ n }} ★</span>
-          <div class="h-2.5 flex-1 overflow-hidden rounded-full bg-surface-2"><div class="h-full rounded-full bg-warn" :style="{ width: pct(data.stats.distribution[n] ?? 0) + '%' }" /></div>
-          <span class="w-8 text-right text-muted">{{ data.stats.distribution[n] ?? 0 }}</span>
+  <div v-if="data" class="d-grid mw-920 ga-5">
+    <section class="d-grid ga-5 cols-sm-x809d67">
+      <v-card class="text-center pa-6">
+        <div class="font-display fs-44 font-weight-bold">{{ data.stats.average.toFixed(1) }}</div>
+        <div class="my-1 text-title-large text-warning" aria-hidden="true">{{ stars(Math.round(data.stats.average)) }}</div>
+        <div class="text-body-medium text-medium-emphasis">{{ data.stats.count }} értékelés · {{ data.stats.requested }} kérés</div>
+      </v-card>
+      <v-card class="pa-6">
+        <div v-for="n in [5, 4, 3, 2, 1]" :key="n" class="mb-2 d-flex align-center ga-3 text-body-medium">
+          <span class="w-12 text-warning">{{ n }} ★</span>
+          <div class="h-10px flex-grow-1 overflow-hidden rounded-pill bg-surface-variant"><div class="h-100 rounded-pill bg-warning" :style="{ width: pct(data.stats.distribution[n] ?? 0) + '%' }" /></div>
+          <span class="w-8 text-right text-medium-emphasis">{{ data.stats.distribution[n] ?? 0 }}</span>
         </div>
-      </div>
+      </v-card>
     </section>
 
-    <form class="card" novalidate @submit.prevent="saveSettings">
-      <h2 class="mb-3 mt-0 font-display text-xl font-bold">Vélemény-gyűjtés</h2>
+    <v-card tag="form" novalidate @submit.prevent="saveSettings" class="pa-6">
+      <h2 class="mb-3 mt-0 font-display text-title-large font-weight-bold">Vélemény-gyűjtés</h2>
       <FormMessage v-if="saved" tone="ok" text="A beállítások mentve." />
       <FormMessage :text="form.message.value || form.error('reviews_enabled')" />
-      <label class="mb-4 flex items-start gap-2.5 text-sm">
-        <input v-model="form.values.reviews_enabled" type="checkbox" class="mt-0.5 size-[18px] accent-brand" />
-        <span><b>Értékelés-kérő levél küldése a lezárt foglalások után</b><br /><span class="text-muted">A negatív (1–3 csillagos) értékelés privát marad, és azonnal értesítést kapsz róla.</span></span>
-      </label>
-      <FormField label="Google értékelés linkje" for="google" :error="form.error('google_review_url')" hint="A 4–5 csillagos vendégeket ide irányítjuk, hogy nyilvánosan is értékeljenek.">
-        <input id="google" v-model="form.values.google_review_url" class="input" type="url" placeholder="https://g.page/r/…" />
-      </FormField>
-      <button type="submit" class="btn-primary" :disabled="form.busy.value">Mentés</button>
-    </form>
+      <v-checkbox v-model="form.values.reviews_enabled" class="mb-4"><template #label><span><b>Értékelés-kérő levél küldése a lezárt foglalások után</b><br /><span class="text-medium-emphasis">A negatív (1–3 csillagos) értékelés privát marad, és azonnal értesítést kapsz róla.</span></span></template></v-checkbox>
+      <v-text-field type="url" label="Google értékelés linkje" :error-messages="form.error('google_review_url')" hint="A 4–5 csillagos vendégeket ide irányítjuk, hogy nyilvánosan is értékeljenek." persistent-hint id="google" v-model="form.values.google_review_url" placeholder="https://g.page/r/…" />
+      <v-btn color="primary" type="submit" :disabled="form.busy.value">Mentés</v-btn>
+    </v-card>
 
     <section>
-      <h2 class="mb-3 mt-0 font-display text-xl font-bold">Beérkezett értékelések</h2>
-      <p v-if="data.reviews.content.length === 0" class="card text-muted">Még nem érkezett értékelés.</p>
-      <ul v-else class="m-0 grid list-none gap-3 p-0">
-        <li v-for="r in data.reviews.content" :key="r.id" class="card !p-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="text-lg text-warn" :aria-label="`${r.rating} csillag`">{{ stars(r.rating) }}</span>
-            <span class="text-xs text-muted">{{ r.submitted_at?.slice(0, 10) }}</span>
+      <h2 class="mb-3 mt-0 font-display text-title-large font-weight-bold">Beérkezett értékelések</h2>
+      <v-card tag="p" v-if="data!.reviews.content.length === 0" class="text-medium-emphasis pa-6">Még nem érkezett értékelés.</v-card>
+      <ul v-else class="ma-0 d-grid list-none ga-3 pa-0">
+        <v-card tag="li" v-for="r in data!.reviews.content" :key="r.id" class="pa-4">
+          <div class="d-flex flex-wrap align-center justify-space-between ga-2">
+            <span class="text-title-medium text-warning" :aria-label="`${r.rating} csillag`">{{ stars(r.rating) }}</span>
+            <span class="text-body-small text-medium-emphasis">{{ r.submitted_at?.slice(0, 10) }}</span>
           </div>
-          <div class="mt-1 text-sm"><b>{{ r.customer_name }}</b> · {{ r.service_name }} · {{ r.staff_name }}</div>
-          <p v-if="r.feedback" class="mb-0 mt-2 rounded-xl bg-danger-soft/50 px-3 py-2 text-sm italic">„{{ r.feedback }}”</p>
-        </li>
+          <div class="mt-1 text-body-medium"><b>{{ r.customer_name }}</b> · {{ r.service_name }} · {{ r.staff_name }}</div>
+          <p v-if="r.feedback" class="mb-0 mt-2 rounded-lg bg-danger-soft px-3 py-2 text-body-medium font-italic">„{{ r.feedback }}”</p>
+        </v-card>
       </ul>
-      <Pagination v-if="data.reviews.page.totalPages > 1" :page="page" :total-pages="data.reviews.page.totalPages" :total-elements="data.reviews.page.totalElements" label="vélemény" @change="load" />
+      <Pagination v-if="data!.reviews.page.totalPages > 1" :page="page" :total-pages="data!.reviews.page.totalPages" :total-elements="data!.reviews.page.totalElements" label="vélemény" @change="load" />
     </section>
   </div>
   <LoadingSpinner v-else />

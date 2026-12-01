@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import { useForm } from '@/composables/useForm'
 import { api } from '@/lib/api'
@@ -29,27 +28,23 @@ async function submit() {
 </script>
 
 <template>
-  <form class="w-full max-w-[400px]" novalidate @submit.prevent="submit">
-    <h1 class="m-0 font-display text-[32px] font-extrabold">{{ invite ? 'Első jelszó beállítása' : 'Új jelszó beállítása' }}</h1>
-    <p class="mb-7 mt-1.5 text-muted">Adj meg egy új jelszót a fiókodhoz.</p>
+  <form class="w-100 mw-400" novalidate @submit.prevent="submit">
+    <h1 class="ma-0 font-display fs-32 font-weight-bold">{{ invite ? 'Első jelszó beállítása' : 'Új jelszó beállítása' }}</h1>
+    <p class="mb-7 mt-2 text-medium-emphasis">Adj meg egy új jelszót a fiókodhoz.</p>
 
     <FormMessage v-if="done" tone="ok" :text="done" />
     <FormMessage :text="form.message.value" />
     <!-- A szerver az e-mail mezőhöz köti a token-hibát is -->
     <FormMessage :text="form.error('email')" />
 
-    <FormField label="Új jelszó" for="password" :error="form.error('password')" hint="Legalább 8 karakter.">
-      <input id="password" v-model="form.values.password" class="input" type="password" autocomplete="new-password" />
-    </FormField>
-    <FormField label="Új jelszó újra" for="password_confirmation" :error="form.error('password_confirmation')">
-      <input id="password_confirmation" v-model="form.values.password_confirmation" class="input" type="password" autocomplete="new-password" />
-    </FormField>
+    <v-text-field type="password" label="Új jelszó" :error-messages="form.error('password')" hint="Legalább 8 karakter." persistent-hint id="password" v-model="form.values.password" autocomplete="new-password" />
+    <v-text-field type="password" label="Új jelszó újra" :error-messages="form.error('password_confirmation')" id="password_confirmation" v-model="form.values.password_confirmation" autocomplete="new-password" />
 
-    <button type="submit" class="btn-primary w-full" :disabled="form.busy.value || !!done">
+    <v-btn color="primary" type="submit" :disabled="form.busy.value || !!done" class="w-100">
       {{ form.busy.value ? 'Mentés…' : 'Jelszó mentése' }}
-    </button>
-    <p class="mt-6 text-center text-sm">
-      <RouterLink to="/login" class="font-bold text-brand">← Vissza a belépéshez</RouterLink>
+    </v-btn>
+    <p class="mt-6 text-center text-body-medium">
+      <RouterLink to="/login" class="font-weight-bold text-primary">← Vissza a belépéshez</RouterLink>
     </p>
   </form>
 </template>

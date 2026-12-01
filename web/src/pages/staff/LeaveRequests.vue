@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import LoadingSpinner from '@/components/LoadingSpinner.vue'
-import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import { useForm } from '@/composables/useForm'
@@ -45,31 +44,31 @@ const range = (from: string, to: string) => (from === to ? from : `${from} – $
 <template>
   <PageHeader title="Szabadság" subtitle="Szabadság-igénylés – a vállalkozó jóváhagyása után kerül be a naptárba." />
 
-  <form class="card mb-5 max-w-[760px]" novalidate @submit.prevent="send">
-    <h2 class="mb-4 mt-0 font-display text-xl font-bold">Új igénylés</h2>
+  <v-card tag="form" novalidate @submit.prevent="send" class="mb-5 mw-760 pa-6">
+    <h2 class="mb-4 mt-0 font-display text-title-large font-weight-bold">Új igénylés</h2>
     <FormMessage v-if="sent" text="Az igénylést elküldtük a vállalkozónak." tone="ok" />
     <FormMessage :text="form.message.value" />
-    <div class="grid gap-4 sm:grid-cols-2">
-      <FormField label="Kezdete" for="from" :error="form.error('date_from')"><input id="from" v-model="form.values.date_from" class="input" type="date" :min="today" /></FormField>
-      <FormField label="Vége" for="to" :error="form.error('date_to')"><input id="to" v-model="form.values.date_to" class="input" type="date" :min="form.values.date_from" /></FormField>
+    <div class="d-grid ga-4 cols-sm-2">
+      <v-text-field type="date" label="Kezdete" :error-messages="form.error('date_from')" id="from" v-model="form.values.date_from" :min="today" />
+      <v-text-field type="date" label="Vége" :error-messages="form.error('date_to')" id="to" v-model="form.values.date_to" :min="form.values.date_from" />
     </div>
-    <FormField label="Megjegyzés" for="reason" :error="form.error('reason')"><input id="reason" v-model="form.values.reason" class="input" placeholder="pl. Családi esemény" /></FormField>
-    <button type="submit" class="btn-primary" :disabled="form.busy.value">Igénylés elküldése</button>
-  </form>
+    <v-text-field label="Megjegyzés" :error-messages="form.error('reason')" id="reason" v-model="form.values.reason" placeholder="pl. Családi esemény" />
+    <v-btn color="primary" type="submit" :disabled="form.busy.value">Igénylés elküldése</v-btn>
+  </v-card>
 
   <LoadingSpinner v-if="loading" />
-  <p v-else-if="requests.length === 0" class="card max-w-[760px] text-muted">Még nincs igénylésed.</p>
-  <section v-else class="card max-w-[760px]">
-    <h2 class="mb-3 mt-0 font-display text-xl font-bold">Igényléseid</h2>
-    <ul class="m-0 list-none p-0">
-      <li v-for="r in requests" :key="r.id" class="flex flex-wrap items-center justify-between gap-3 border-b border-line-soft py-3 last:border-0">
+  <v-card tag="p" v-else-if="requests.length === 0" class="mw-760 text-medium-emphasis pa-6">Még nincs igénylésed.</v-card>
+  <v-card tag="section" v-else class="mw-760 pa-6">
+    <h2 class="mb-3 mt-0 font-display text-title-large font-weight-bold">Igényléseid</h2>
+    <ul class="ma-0 list-none pa-0">
+      <li v-for="r in requests" :key="r.id" class="d-flex flex-wrap align-center justify-space-between ga-3 border-b bc-soft py-3 last-nb">
         <div>
           <b>{{ range(r.date_from, r.date_to) }}</b> · {{ LEAVE_STATUS_LABEL[r.status] }}
-          <div v-if="r.reason" class="text-sm text-muted">{{ r.reason }}</div>
-          <div v-if="r.response_note" class="text-sm text-muted">Válasz: {{ r.response_note }}</div>
+          <div v-if="r.reason" class="text-body-medium text-medium-emphasis">{{ r.reason }}</div>
+          <div v-if="r.response_note" class="text-body-medium text-medium-emphasis">Válasz: {{ r.response_note }}</div>
         </div>
-        <button v-if="r.status === 'pending'" type="button" class="btn-ghost !h-9 !px-4 !text-sm" @click="cancel(r)">Visszavonás</button>
+        <v-btn variant="outlined" size="small" v-if="r.status === 'pending'" type="button" @click="cancel(r)" class="text-body-medium">Visszavonás</v-btn>
       </li>
     </ul>
-  </section>
+  </v-card>
 </template>

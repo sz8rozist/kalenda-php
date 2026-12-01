@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import Pagination from '@/components/Pagination.vue'
 import Modal from '@/components/Modal.vue'
-import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import { useForm } from '@/composables/useForm'
@@ -131,7 +130,7 @@ const detail = (t: PassType) => (t.kind === 'pass' ? `${t.sessions_count} alkalo
 
 <template>
   <PageHeader title="Bérletek és utalványok" subtitle="Előre fizetett alkalmak és ajándékutalványok – a kódot foglaláskor lehet beváltani.">
-    <template #actions><button type="button" class="btn-primary" @click="showCreate = !showCreate">Új konstrukció</button></template>
+    <template #actions><v-btn color="primary" type="button" @click="showCreate = !showCreate">Új konstrukció</v-btn></template>
   </PageHeader>
 
   <FormMessage :text="message" tone="ok" />
@@ -139,86 +138,80 @@ const detail = (t: PassType) => (t.kind === 'pass' ? `${t.sessions_count} alkalo
 
   <Modal v-if="showCreate" width="640px" @close="showCreate = false">
   <form novalidate @submit.prevent="createType">
-    <h2 class="mb-3 mt-0 font-display text-xl font-bold">Új konstrukció</h2>
+    <h2 class="mb-3 mt-0 font-display text-title-large font-weight-bold">Új konstrukció</h2>
     <FormMessage :text="create.message.value" />
-    <div class="grid gap-x-4 sm:grid-cols-2">
-      <FormField label="Típus" for="kind" :error="create.error('kind')">
-        <select id="kind" v-model="create.values.kind" class="input"><option value="pass">Bérlet (alkalmak)</option><option value="voucher">Utalvány (érték)</option></select>
-      </FormField>
-      <FormField label="Név" for="tname" :error="create.error('name')"><input id="tname" v-model="create.values.name" class="input" placeholder="pl. 5 alkalmas bérlet" /></FormField>
+    <div class="d-grid gc-4 cols-sm-2">
+      <v-select label="Típus" :error-messages="create.error('kind')" id="kind" :items="[{ title: 'Bérlet (alkalmak)', value: 'pass' }, { title: 'Utalvány (érték)', value: 'voucher' }]" v-model="create.values.kind" />
+      <v-text-field label="Név" :error-messages="create.error('name')" id="tname" v-model="create.values.name" placeholder="pl. 5 alkalmas bérlet" />
       <template v-if="create.values.kind === 'pass'">
-        <FormField label="Alkalmak száma" for="cnt" :error="create.error('sessions_count')"><input id="cnt" v-model.number="create.values.sessions_count" class="input" type="number" min="2" max="100" /></FormField>
-        <FormField label="Szolgáltatás" for="svc" :error="create.error('service_id')" hint="üresen bármelyikre jó">
-          <select id="svc" v-model="create.values.service_id" class="input"><option :value="null">Bármelyik</option><option v-for="s in services" :key="s.id" :value="s.id">{{ s.name }}</option></select>
-        </FormField>
+        <v-text-field type="number" label="Alkalmak száma" :error-messages="create.error('sessions_count')" id="cnt" v-model.number="create.values.sessions_count" min="2" max="100" />
+        <v-select label="Szolgáltatás" :error-messages="create.error('service_id')" hint="üresen bármelyikre jó" persistent-hint id="svc" :items="[{ name: 'Bármelyik', id: null }, ...services]" item-title="name" item-value="id" v-model="create.values.service_id" />
       </template>
-      <FormField v-else label="Érték (Ft)" for="val" :error="create.error('value_huf')"><input id="val" v-model.number="create.values.value_huf" class="input" type="number" min="500" step="500" /></FormField>
-      <FormField label="Eladási ár (Ft)" for="price" :error="create.error('price_huf')"><input id="price" v-model.number="create.values.price_huf" class="input" type="number" min="100" step="500" /></FormField>
-      <FormField label="Érvényesség (nap)" for="valid" :error="create.error('validity_days')"><input id="valid" v-model.number="create.values.validity_days" class="input" type="number" min="30" max="1095" /></FormField>
+      <v-text-field type="number" label="Érték (Ft)" :error-messages="create.error('value_huf')" id="val" v-model.number="create.values.value_huf" min="500" step="500" v-else />
+      <v-text-field type="number" label="Eladási ár (Ft)" :error-messages="create.error('price_huf')" id="price" v-model.number="create.values.price_huf" min="100" step="500" />
+      <v-text-field type="number" label="Érvényesség (nap)" :error-messages="create.error('validity_days')" id="valid" v-model.number="create.values.validity_days" min="30" max="1095" />
     </div>
-    <div class="flex gap-3">
-      <button type="submit" class="btn-primary" :disabled="create.busy.value">Létrehozás</button>
-      <button type="button" class="btn-ghost" @click="showCreate = false">Mégse</button>
+    <div class="d-flex ga-3">
+      <v-btn color="primary" type="submit" :disabled="create.busy.value">Létrehozás</v-btn>
+      <v-btn variant="outlined" type="button" @click="showCreate = false">Mégse</v-btn>
     </div>
   </form>
   </Modal>
 
-  <h2 class="mb-3 mt-0 font-display text-xl font-bold">Konstrukciók</h2>
-  <p v-if="types.length === 0" class="card text-muted">Még nincs konstrukció.</p>
-  <ul v-else class="m-0 mb-8 grid list-none gap-3 p-0">
-    <li v-for="t in types" :key="t.id" class="card !p-4" :class="{ 'opacity-60': !t.is_active }">
-      <div class="flex flex-wrap items-center justify-between gap-3">
+  <h2 class="mb-3 mt-0 font-display text-title-large font-weight-bold">Konstrukciók</h2>
+  <v-card tag="p" v-if="types.length === 0" class="text-medium-emphasis pa-6">Még nincs konstrukció.</v-card>
+  <ul v-else class="ma-0 mb-8 d-grid list-none ga-3 pa-0">
+    <v-card tag="li" v-for="t in types" :key="t.id" :class="{ 'op-60': !t.is_active }" class="pa-4">
+      <div class="d-flex flex-wrap align-center justify-space-between ga-3">
         <div>
           <b>{{ t.name }}</b>
-          <span class="ml-2 rounded-full bg-brand-soft px-2 py-0.5 text-xs font-semibold text-brand">{{ t.kind === 'pass' ? 'bérlet' : 'utalvány' }}</span>
-          <span v-if="!t.is_active" class="ml-2 rounded-full bg-surface-2 px-2 py-0.5 text-xs font-semibold text-muted">szünetel</span>
-          <div class="text-sm text-muted">{{ detail(t) }} · {{ formatHuf(t.price_huf) }} · {{ t.validity_days }} napig érvényes · {{ t.sold_count ?? 0 }} eladva</div>
+          <span class="ms-2 rounded-pill bg-brand-soft px-2 py-1 text-body-small font-weight-medium text-primary">{{ t.kind === 'pass' ? 'bérlet' : 'utalvány' }}</span>
+          <span v-if="!t.is_active" class="ms-2 rounded-pill bg-surface-variant px-2 py-1 text-body-small font-weight-medium text-medium-emphasis">szünetel</span>
+          <div class="text-body-medium text-medium-emphasis">{{ detail(t) }} · {{ formatHuf(t.price_huf) }} · {{ t.validity_days }} napig érvényes · {{ t.sold_count ?? 0 }} eladva</div>
         </div>
-        <div class="flex flex-wrap gap-4 text-sm font-semibold">
-          <button v-if="t.is_active" type="button" class="cursor-pointer border-0 bg-transparent font-semibold text-brand" @click="sellingId = sellingId === t.id ? null : t.id">Eladás pultnál</button>
-          <button type="button" class="cursor-pointer border-0 bg-transparent font-semibold text-brand" @click="toggle(t)">{{ t.is_active ? 'Szüneteltetés' : 'Aktiválás' }}</button>
-          <button type="button" class="cursor-pointer border-0 bg-transparent font-semibold text-danger" @click="remove(t)">Törlés</button>
+        <div class="d-flex flex-wrap ga-4 text-body-medium font-weight-medium">
+          <v-btn variant="text" size="small" density="comfortable" color="primary" v-if="t.is_active" type="button" @click="sellingId = sellingId === t.id ? null : t.id">Eladás pultnál</v-btn>
+          <v-btn variant="text" size="small" density="comfortable" color="primary" type="button" @click="toggle(t)">{{ t.is_active ? 'Szüneteltetés' : 'Aktiválás' }}</v-btn>
+          <v-btn variant="text" size="small" density="comfortable" color="error" type="button" @click="remove(t)">Törlés</v-btn>
         </div>
       </div>
 
-      <form v-if="sellingId === t.id" class="mt-4 border-t border-line-soft pt-4" novalidate @submit.prevent="sellPass(t)">
+      <form v-if="sellingId === t.id" class="mt-4 border-t bc-soft pt-4" novalidate @submit.prevent="sellPass(t)">
         <FormMessage :text="sell.message.value" />
-        <div class="grid gap-x-4 sm:grid-cols-2">
-          <FormField label="Fizetési mód" for="pm" :error="sell.error('payment_method')">
-            <select id="pm" v-model="sell.values.payment_method" class="input"><option value="cash">Készpénz</option><option value="card">Kártya</option><option value="transfer">Átutalás</option><option value="other">Egyéb</option></select>
-          </FormField>
-          <FormField label="Vevő e-mail" for="pe" :error="sell.error('purchaser_email')" hint="opcionális – ide megy a kód"><input id="pe" v-model="sell.values.purchaser_email" class="input" type="email" /></FormField>
-          <FormField label="Ajándék – kinek (név)" for="rn" :error="sell.error('recipient_name')"><input id="rn" v-model="sell.values.recipient_name" class="input" /></FormField>
-          <FormField label="Ajándék – kinek (e-mail)" for="re" :error="sell.error('recipient_email')"><input id="re" v-model="sell.values.recipient_email" class="input" type="email" /></FormField>
-          <FormField label="Ajándékozó neve" for="sn" :error="sell.error('sender_name')"><input id="sn" v-model="sell.values.sender_name" class="input" /></FormField>
-          <FormField label="Üzenet" for="gm" :error="sell.error('gift_message')"><input id="gm" v-model="sell.values.gift_message" class="input" /></FormField>
+        <div class="d-grid gc-4 cols-sm-2">
+          <v-select label="Fizetési mód" :error-messages="sell.error('payment_method')" id="pm" :items="[{ title: 'Készpénz', value: 'cash' }, { title: 'Kártya', value: 'card' }, { title: 'Átutalás', value: 'transfer' }, { title: 'Egyéb', value: 'other' }]" v-model="sell.values.payment_method" />
+          <v-text-field type="email" label="Vevő e-mail" :error-messages="sell.error('purchaser_email')" hint="opcionális – ide megy a kód" persistent-hint id="pe" v-model="sell.values.purchaser_email" />
+          <v-text-field label="Ajándék – kinek (név)" :error-messages="sell.error('recipient_name')" id="rn" v-model="sell.values.recipient_name" />
+          <v-text-field type="email" label="Ajándék – kinek (e-mail)" :error-messages="sell.error('recipient_email')" id="re" v-model="sell.values.recipient_email" />
+          <v-text-field label="Ajándékozó neve" :error-messages="sell.error('sender_name')" id="sn" v-model="sell.values.sender_name" />
+          <v-text-field label="Üzenet" :error-messages="sell.error('gift_message')" id="gm" v-model="sell.values.gift_message" />
         </div>
-        <button type="submit" class="btn-primary" :disabled="sell.busy.value">Eladás rögzítése</button>
+        <v-btn color="primary" type="submit" :disabled="sell.busy.value">Eladás rögzítése</v-btn>
       </form>
-    </li>
+    </v-card>
   </ul>
 
-  <h2 class="mb-3 mt-0 font-display text-xl font-bold">Eladott bérletek és utalványok</h2>
-  <p v-if="sold.length === 0" class="card text-muted">Még nincs eladott példány.</p>
-  <div v-else class="card overflow-x-auto !p-0">
-    <table class="w-full border-collapse text-left text-sm">
+  <h2 class="mb-3 mt-0 font-display text-title-large font-weight-bold">Eladott bérletek és utalványok</h2>
+  <v-card tag="p" v-if="sold.length === 0" class="text-medium-emphasis pa-6">Még nincs eladott példány.</v-card>
+  <v-card v-else class="overflow-x-auto pa-0">
+    <v-table density="comfortable">
       <thead>
-        <tr class="border-b border-line-soft text-muted">
-          <th class="px-4 py-3 font-semibold">Kód</th><th class="px-4 py-3 font-semibold">Megnevezés</th><th class="px-4 py-3 font-semibold">Vevő</th>
-          <th class="px-4 py-3 font-semibold">Hátralévő</th><th class="px-4 py-3 font-semibold">Lejár</th><th class="px-4 py-3" />
+        <tr class="border-b bc-soft text-medium-emphasis">
+          <th class="px-4 py-3 font-weight-medium">Kód</th><th class="px-4 py-3 font-weight-medium">Megnevezés</th><th class="px-4 py-3 font-weight-medium">Vevő</th>
+          <th class="px-4 py-3 font-weight-medium">Hátralévő</th><th class="px-4 py-3 font-weight-medium">Lejár</th><th class="px-4 py-3" />
         </tr>
       </thead>
       <tbody>
-        <tr v-for="p in sold" :key="p.id" class="border-b border-line-soft last:border-0">
-          <td class="px-4 py-3 font-mono font-semibold">{{ p.code }}</td>
-          <td class="px-4 py-3">{{ p.name }}<div v-if="p.recipient_name" class="text-muted">🎁 {{ p.recipient_name }}</div></td>
+        <tr v-for="p in sold" :key="p.id" class="border-b bc-soft last-nb">
+          <td class="px-4 py-3 font-mono font-weight-medium">{{ p.code }}</td>
+          <td class="px-4 py-3">{{ p.name }}<div v-if="p.recipient_name" class="text-medium-emphasis">🎁 {{ p.recipient_name }}</div></td>
           <td class="px-4 py-3">{{ p.purchaser_email }}</td>
           <td class="px-4 py-3">{{ p.kind === 'voucher' ? formatHuf(p.balance_huf) : (p.sessions_remaining ?? 0) + ' alkalom' }}</td>
           <td class="px-4 py-3">{{ p.expires_at ?? '–' }}</td>
-          <td class="px-4 py-3 text-right"><a :href="p.voucher_url" target="_blank" rel="noopener" class="font-semibold text-brand no-underline">Megnyitás</a></td>
+          <td class="px-4 py-3 text-right"><a :href="p.voucher_url" target="_blank" rel="noopener" class="font-weight-medium text-primary text-decoration-none">Megnyitás</a></td>
         </tr>
       </tbody>
-    </table>
-  </div>
+    </v-table>
+  </v-card>
   <Pagination v-if="page.totalPages > 1" :page="page.number" :total-pages="page.totalPages" :total-elements="page.totalElements" label="bérlet" @change="loadSold" />
 </template>

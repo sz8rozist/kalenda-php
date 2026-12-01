@@ -6,23 +6,23 @@ withDefaults(defineProps<{ heading: string; effective?: string }>(), { effective
 </script>
 
 <template>
-  <div class="min-h-screen bg-page text-ink">
-    <header class="mx-auto flex max-w-[820px] items-center justify-between gap-3 px-4 pb-2 pt-6">
-      <RouterLink to="/" aria-label="Kalenda – kezdőlap" class="no-underline"><BrandLogo dark /></RouterLink>
-      <RouterLink to="/" class="text-sm font-semibold text-brand-dark">← Vissza a kezdőlapra</RouterLink>
+  <div class="min-h-screen bg-background">
+    <header class="mx-auto d-flex mw-820 align-center justify-space-between ga-3 px-4 pb-2 pt-6">
+      <RouterLink to="/" aria-label="Kalenda – kezdőlap" class="text-decoration-none"><BrandLogo dark /></RouterLink>
+      <RouterLink to="/" class="text-body-medium font-weight-medium text-primary">← Vissza a kezdőlapra</RouterLink>
     </header>
 
-    <main class="legal-doc mx-auto mt-2 max-w-[820px] rounded-2xl border border-line bg-white px-8 pb-10 pt-8 max-sm:rounded-none max-sm:border-x-0 max-sm:px-[18px]">
-      <h1 class="m-0 mb-1 font-display text-[30px] leading-tight max-sm:text-[25px]">{{ heading }}</h1>
-      <p class="m-0 mb-6 text-sm text-muted">Hatályos: {{ effective }}</p>
+    <main class="legal-doc mx-auto mt-2 mw-820 rounded-lg border bc-line bg-white px-8 pb-10 pt-8">
+      <h1 class="ma-0 mb-1 font-display fs-30">{{ heading }}</h1>
+      <p class="ma-0 mb-6 text-body-medium text-medium-emphasis">Hatályos: {{ effective }}</p>
       <slot />
     </main>
 
-    <footer class="mx-auto flex max-w-[820px] flex-wrap gap-x-5 gap-y-2 px-4 pb-10 pt-5 text-sm">
-      <RouterLink to="/aszf" class="font-semibold text-ink">Általános Szerződési Feltételek</RouterLink>
-      <RouterLink to="/adatkezeles" class="font-semibold text-ink">Adatkezelési tájékoztató</RouterLink>
-      <RouterLink to="/suti" class="font-semibold text-ink">Süti-tájékoztató</RouterLink>
-      <RouterLink to="/impresszum" class="font-semibold text-ink">Impresszum</RouterLink>
+    <footer class="mx-auto d-flex mw-820 flex-wrap gc-5 gr-2 px-4 pb-10 pt-5 text-body-medium">
+      <RouterLink to="/aszf" class="font-weight-medium">Általános Szerződési Feltételek</RouterLink>
+      <RouterLink to="/adatkezeles" class="font-weight-medium">Adatkezelési tájékoztató</RouterLink>
+      <RouterLink to="/suti" class="font-weight-medium">Süti-tájékoztató</RouterLink>
+      <RouterLink to="/impresszum" class="font-weight-medium">Impresszum</RouterLink>
     </footer>
   </div>
 </template>

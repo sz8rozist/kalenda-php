@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import { useForm } from '@/composables/useForm'
 import { useAuthStore } from '@/stores/auth'
@@ -21,31 +20,25 @@ async function submit() {
 </script>
 
 <template>
-  <form class="w-full max-w-[400px]" novalidate @submit.prevent="submit">
-    <h1 class="m-0 font-display text-[32px] font-extrabold">Belépés</h1>
-    <p class="mb-7 mt-1.5 text-muted">Üdv újra! Lépj be a fiókodba.</p>
+  <form class="w-100 mw-400" novalidate @submit.prevent="submit">
+    <h1 class="ma-0 font-display fs-32 font-weight-bold">Belépés</h1>
+    <p class="mb-7 mt-2 text-medium-emphasis">Üdv újra! Lépj be a fiókodba.</p>
 
     <FormMessage :text="form.message.value" />
 
-    <FormField label="Email cím" for="email" :error="form.error('email')">
-      <input id="email" v-model="form.values.email" class="input" type="email" autocomplete="email" placeholder="email@example.com" />
-    </FormField>
-    <FormField label="Jelszó" for="password" :error="form.error('password')">
-      <input id="password" v-model="form.values.password" class="input" type="password" autocomplete="current-password" />
-    </FormField>
+    <v-text-field type="email" label="Email cím" :error-messages="form.error('email')" id="email" v-model="form.values.email" autocomplete="email" placeholder="email@example.com" />
+    <v-text-field type="password" label="Jelszó" :error-messages="form.error('password')" id="password" v-model="form.values.password" autocomplete="current-password" />
 
-    <div class="mb-6 flex items-center justify-between text-sm">
-      <label class="flex items-center gap-2">
-        <input v-model="form.values.remember" type="checkbox" class="size-[18px] accent-brand" /> Emlékezz rám
-      </label>
-      <RouterLink to="/forgot-password" class="font-semibold text-brand">Elfelejtett jelszó?</RouterLink>
+    <div class="mb-6 d-flex align-center justify-space-between text-body-medium">
+      <v-checkbox v-model="form.values.remember" label="Emlékezz rám" />
+      <RouterLink to="/forgot-password" class="font-weight-medium text-primary">Elfelejtett jelszó?</RouterLink>
     </div>
 
-    <button type="submit" class="btn-primary w-full" :disabled="form.busy.value">
+    <v-btn color="primary" type="submit" :disabled="form.busy.value" class="w-100">
       {{ form.busy.value ? 'Belépés…' : 'Belépés' }}
-    </button>
-    <p class="mt-6 text-center text-sm text-muted">
-      Nincs még fiókod? <RouterLink to="/register" class="font-bold text-brand">Regisztráció</RouterLink>
+    </v-btn>
+    <p class="mt-6 text-center text-body-medium text-medium-emphasis">
+      Nincs még fiókod? <RouterLink to="/register" class="font-weight-bold text-primary">Regisztráció</RouterLink>
     </p>
   </form>
 </template>

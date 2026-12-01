@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import LoadingSpinner from '@/components/LoadingSpinner.vue'
-import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import { useForm } from '@/composables/useForm'
@@ -72,110 +71,106 @@ const reopen = () => (window.confirm('Feloldod a zárást?') ? run(() => api(`${
 <template>
   <PageHeader title="Pénztár" subtitle="Napi forgalom, helyszíni fizetések és napi zárás.">
     <template #actions>
-      <button type="button" class="btn-ghost" @click="shift(-1)">←</button>
-      <input v-model="date" type="date" class="input !w-44" aria-label="Nap" />
-      <button type="button" class="btn-ghost" @click="shift(1)">→</button>
+      <v-btn variant="outlined" type="button" @click="shift(-1)">←</v-btn>
+      <v-text-field density="compact" type="date" label="Nap" v-model="date" aria-label="Nap" class="w-44 mt-0" />
+      <v-btn variant="outlined" type="button" @click="shift(1)">→</v-btn>
     </template>
   </PageHeader>
-  <p class="-mt-3 mb-4 text-sm capitalize text-muted">{{ label }}</p>
+  <p class="mt-n3 mb-4 text-body-medium text-capitalize text-medium-emphasis">{{ label }}</p>
 
   <FormMessage :text="message" tone="ok" />
   <FormMessage :text="error" />
 
   <LoadingSpinner v-if="!day" />
   <template v-else>
-    <p v-if="closed" class="mb-5 rounded-xl bg-surface-2 px-4 py-3 text-sm font-semibold text-muted">
+    <p v-if="closed" class="mb-5 rounded-lg bg-surface-variant px-4 py-3 text-body-medium font-weight-medium text-medium-emphasis">
       Ez a nap le van zárva – a tételek nem módosíthatók.
-      <button type="button" class="ml-2 cursor-pointer border-0 bg-transparent font-semibold text-brand" @click="reopen">Zárás feloldása</button>
+      <v-btn variant="text" size="small" density="comfortable" color="primary" type="button" @click="reopen" class="ms-2">Zárás feloldása</v-btn>
     </p>
 
-    <div class="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-      <div class="card !p-4"><div class="text-xs font-semibold text-muted">Bevétel összesen</div><div class="font-display text-xl font-extrabold">{{ formatHuf(day.summary.income_total) }}</div></div>
-      <div v-for="(amount, m) in day.summary.by_method" :key="m" class="card !p-4"><div class="text-xs font-semibold text-muted">{{ METHOD_LABEL[m] }}</div><div class="font-display text-xl font-extrabold">{{ formatHuf(amount) }}</div></div>
-      <div class="card !p-4"><div class="text-xs font-semibold text-muted">Online előleg (tájékoztató)</div><div class="font-display text-xl font-extrabold">{{ formatHuf(day.summary.online_total) }}</div></div>
-      <div class="card !p-4"><div class="text-xs font-semibold text-muted">Várt készpénz</div><div class="font-display text-xl font-extrabold">{{ formatHuf(day.summary.expected_cash) }}</div><div class="text-xs text-muted">nyitó {{ formatHuf(day.summary.opening_cash) }} · be {{ formatHuf(day.summary.cash_in) }} · ki {{ formatHuf(day.summary.cash_out) }}</div></div>
+    <div class="mb-6 d-grid ga-3 cols-sm-2 cols-lg-4">
+      <v-card class="pa-4"><div class="text-body-small font-weight-medium text-medium-emphasis">Bevétel összesen</div><div class="font-display text-title-large font-weight-bold">{{ formatHuf(day.summary.income_total) }}</div></v-card>
+      <v-card v-for="(amount, m) in day.summary.by_method" :key="m" class="pa-4"><div class="text-body-small font-weight-medium text-medium-emphasis">{{ METHOD_LABEL[m] }}</div><div class="font-display text-title-large font-weight-bold">{{ formatHuf(amount) }}</div></v-card>
+      <v-card class="pa-4"><div class="text-body-small font-weight-medium text-medium-emphasis">Online előleg (tájékoztató)</div><div class="font-display text-title-large font-weight-bold">{{ formatHuf(day.summary.online_total) }}</div></v-card>
+      <v-card class="pa-4"><div class="text-body-small font-weight-medium text-medium-emphasis">Várt készpénz</div><div class="font-display text-title-large font-weight-bold">{{ formatHuf(day.summary.expected_cash) }}</div><div class="text-body-small text-medium-emphasis">nyitó {{ formatHuf(day.summary.opening_cash) }} · be {{ formatHuf(day.summary.cash_in) }} · ki {{ formatHuf(day.summary.cash_out) }}</div></v-card>
     </div>
 
-    <div class="grid items-start gap-5 lg:grid-cols-2">
-      <div class="grid gap-5">
-        <section v-if="day.summary.unpaid_appointments.length" class="card">
-          <h2 class="mb-3 mt-0 font-display text-xl font-bold">Lefizetésre váró foglalások</h2>
-          <ul class="m-0 list-none p-0 text-sm">
-            <li v-for="u in day.summary.unpaid_appointments" :key="u.id" class="flex flex-wrap items-center justify-between gap-2 border-b border-line-soft py-2.5 last:border-0">
-              <span><b>{{ u.time }}</b> {{ u.customer }} · {{ u.service }}<span class="text-muted"> · {{ formatHuf(u.due_huf) }}</span></span>
-              <span class="flex gap-2">
-                <button type="button" class="btn-ghost !px-3 !py-1.5" @click="pay(u.id, 'cash')">Készpénz</button>
-                <button type="button" class="btn-ghost !px-3 !py-1.5" @click="pay(u.id, 'card')">Kártya</button>
+    <div class="d-grid align-start ga-5 cols-lg-2">
+      <div class="d-grid ga-5">
+        <v-card tag="section" v-if="day.summary.unpaid_appointments.length" class="pa-6">
+          <h2 class="mb-3 mt-0 font-display text-title-large font-weight-bold">Lefizetésre váró foglalások</h2>
+          <ul class="ma-0 list-none pa-0 text-body-medium">
+            <li v-for="u in day.summary.unpaid_appointments" :key="u.id" class="d-flex flex-wrap align-center justify-space-between ga-2 border-b bc-soft py-3 last-nb">
+              <span><b>{{ u.time }}</b> {{ u.customer }} · {{ u.service }}<span class="text-medium-emphasis"> · {{ formatHuf(u.due_huf) }}</span></span>
+              <span class="d-flex ga-2">
+                <v-btn variant="outlined" type="button" @click="pay(u.id, 'cash')" class="py-2">Készpénz</v-btn>
+                <v-btn variant="outlined" type="button" @click="pay(u.id, 'card')" class="py-2">Kártya</v-btn>
               </span>
             </li>
           </ul>
-        </section>
+        </v-card>
 
-        <section class="card">
-          <h2 class="mb-3 mt-0 font-display text-xl font-bold">Tételek</h2>
-          <p v-if="day.summary.payments.length === 0" class="text-sm text-muted">Nincs tétel ezen a napon.</p>
-          <ul v-else class="m-0 list-none p-0 text-sm">
-            <li v-for="p in day.summary.payments" :key="p.id" class="flex items-center justify-between gap-3 border-b border-line-soft py-2.5 last:border-0">
+        <v-card tag="section" class="pa-6">
+          <h2 class="mb-3 mt-0 font-display text-title-large font-weight-bold">Tételek</h2>
+          <p v-if="day.summary.payments.length === 0" class="text-body-medium text-medium-emphasis">Nincs tétel ezen a napon.</p>
+          <ul v-else class="ma-0 list-none pa-0 text-body-medium">
+            <li v-for="p in day.summary.payments" :key="p.id" class="d-flex align-center justify-space-between ga-3 border-b bc-soft py-3 last-nb">
               <span>
                 <b>{{ timeOf(p.paid_at) }}</b> {{ KIND_LABEL[p.kind] }} · {{ METHOD_LABEL[p.method] }}
-                <span v-if="p.description || p.appointment?.customer" class="text-muted"> · {{ p.appointment?.customer?.name ?? p.description }}</span>
+                <span v-if="p.description || p.appointment?.customer" class="text-medium-emphasis"> · {{ p.appointment?.customer?.name ?? p.description }}</span>
               </span>
-              <span class="flex items-center gap-3">
-                <b :class="p.kind === 'cash_out' ? 'text-danger' : 'text-ok'">{{ p.kind === 'cash_out' ? '−' : '+' }}{{ formatHuf(p.amount_huf) }}</b>
-                <button v-if="!closed" type="button" class="cursor-pointer border-0 bg-transparent text-danger" aria-label="Törlés" @click="remove(p.id)">✕</button>
+              <span class="d-flex align-center ga-3">
+                <b :class="p.kind === 'cash_out' ? 'text-error' : 'text-success'">{{ p.kind === 'cash_out' ? '−' : '+' }}{{ formatHuf(p.amount_huf) }}</b>
+                <v-btn variant="text" size="small" density="comfortable" color="error" v-if="!closed" type="button" aria-label="Törlés" @click="remove(p.id)">✕</v-btn>
               </span>
             </li>
           </ul>
-        </section>
+        </v-card>
       </div>
 
-      <div class="grid gap-5">
-        <form v-if="!closed" class="card" novalidate @submit.prevent="addEntry">
-          <h2 class="mb-3 mt-0 font-display text-xl font-bold">Új tétel</h2>
+      <div class="d-grid ga-5">
+        <v-card tag="form" v-if="!closed" novalidate @submit.prevent="addEntry" class="pa-6">
+          <h2 class="mb-3 mt-0 font-display text-title-large font-weight-bold">Új tétel</h2>
           <FormMessage :text="entry.message.value || entry.error('register')" />
-          <div class="grid gap-x-4 sm:grid-cols-2">
-            <FormField label="Típus" for="kind" :error="entry.error('kind')">
-              <select id="kind" v-model="entry.values.kind" class="input"><option v-for="(l, k) in KIND_LABEL" :key="k" :value="k">{{ l }}</option></select>
-            </FormField>
-            <FormField v-if="entry.values.kind === 'income'" label="Fizetési mód" for="method" :error="entry.error('method')">
-              <select id="method" v-model="entry.values.method" class="input"><option v-for="(l, k) in METHOD_LABEL" :key="k" :value="k">{{ l }}</option></select>
-            </FormField>
-            <FormField label="Összeg (Ft)" for="amount" :error="entry.error('amount_huf')"><input id="amount" v-model.number="entry.values.amount_huf" class="input" type="number" min="1" /></FormField>
-            <FormField label="Megjegyzés" for="desc" :error="entry.error('description')"><input id="desc" v-model="entry.values.description" class="input" /></FormField>
+          <div class="d-grid gc-4 cols-sm-2">
+            <v-select label="Típus" :error-messages="entry.error('kind')" id="kind" :items="Object.entries(KIND_LABEL).map(([k, l]) => ({ title: `${l}`, value: k }))" v-model="entry.values.kind" />
+            <v-select label="Fizetési mód" :error-messages="entry.error('method')" id="method" :items="Object.entries(METHOD_LABEL).map(([k, l]) => ({ title: `${l}`, value: k }))" v-model="entry.values.method" v-if="entry.values.kind === 'income'" />
+            <v-text-field type="number" label="Összeg (Ft)" :error-messages="entry.error('amount_huf')" id="amount" v-model.number="entry.values.amount_huf" min="1" />
+            <v-text-field label="Megjegyzés" :error-messages="entry.error('description')" id="desc" v-model="entry.values.description" />
           </div>
           <template v-if="day.invoicing_ready && entry.values.kind === 'income'">
-            <label class="mb-3 flex items-center gap-2 text-sm"><input v-model="entry.values.issue_document" type="checkbox" class="size-[18px] accent-brand" /> Bizonylat (számla / nyugta) kiállítása</label>
-            <div v-if="entry.values.issue_document" class="grid gap-x-4 sm:grid-cols-3">
-              <FormField label="Vevő neve" for="icn" :error="entry.error('customer_name')"><input id="icn" v-model="entry.values.customer_name" class="input" /></FormField>
-              <FormField label="Vevő e-mail" for="ice" :error="entry.error('customer_email')"><input id="ice" v-model="entry.values.customer_email" class="input" type="email" /></FormField>
-              <FormField label="ÁFA" for="ivat" :error="entry.error('vat')"><select id="ivat" v-model="entry.values.vat" class="input"><option value="">Alapért. ({{ day.default_vat }})</option><option v-for="c in day.vat_codes" :key="c" :value="c">{{ c }}</option></select></FormField>
+            <v-checkbox v-model="entry.values.issue_document" label="Bizonylat (számla / nyugta) kiállítása" class="mb-3" />
+            <div v-if="entry.values.issue_document" class="d-grid gc-4 cols-sm-3">
+              <v-text-field label="Vevő neve" :error-messages="entry.error('customer_name')" id="icn" v-model="entry.values.customer_name" />
+              <v-text-field type="email" label="Vevő e-mail" :error-messages="entry.error('customer_email')" id="ice" v-model="entry.values.customer_email" />
+              <v-select label="ÁFA" :error-messages="entry.error('vat')" id="ivat" :items="[{ title: `Alapért. (${day.default_vat})`, value: '' }, ...day.vat_codes.map((c) => ({ title: `${c}`, value: c }))]" v-model="entry.values.vat" />
             </div>
           </template>
-          <button type="submit" class="btn-primary" :disabled="entry.busy.value">Rögzítés</button>
-        </form>
+          <v-btn color="primary" type="submit" :disabled="entry.busy.value">Rögzítés</v-btn>
+        </v-card>
 
-        <section class="card">
-          <h2 class="mb-3 mt-0 font-display text-xl font-bold">Napi zárás</h2>
+        <v-card tag="section" class="pa-6">
+          <h2 class="mb-3 mt-0 font-display text-title-large font-weight-bold">Napi zárás</h2>
           <template v-if="day.summary.closure">
-            <p class="text-sm">Leszámolt készpénz: <b>{{ formatHuf(day.summary.closure.counted_cash_huf) }}</b> · eltérés: <b :class="day.summary.closure.difference_huf !== 0 ? 'text-danger' : 'text-ok'">{{ formatHuf(day.summary.closure.difference_huf) }}</b></p>
-            <p v-if="day.summary.closure.note" class="text-sm text-muted">{{ day.summary.closure.note }}</p>
+            <p class="text-body-medium">Leszámolt készpénz: <b>{{ formatHuf(day.summary.closure.counted_cash_huf) }}</b> · eltérés: <b :class="day.summary.closure.difference_huf !== 0 ? 'text-error' : 'text-success'">{{ formatHuf(day.summary.closure.difference_huf) }}</b></p>
+            <p v-if="day.summary.closure.note" class="text-body-medium text-medium-emphasis">{{ day.summary.closure.note }}</p>
           </template>
           <form v-else novalidate @submit.prevent="close">
-            <FormField label="Leszámolt készpénz (Ft)" for="counted" hint="Várt: a fenti összesítő szerint."><input id="counted" v-model.number="countedCash" class="input" type="number" min="0" /></FormField>
-            <FormField label="Megjegyzés" for="cnote"><input id="cnote" v-model="closeNote" class="input" /></FormField>
-            <button type="submit" class="btn-primary">Nap lezárása</button>
+            <v-text-field type="number" label="Leszámolt készpénz (Ft)" hint="Várt: a fenti összesítő szerint." persistent-hint id="counted" v-model.number="countedCash" min="0" />
+            <v-text-field label="Megjegyzés" id="cnote" v-model="closeNote" />
+            <v-btn color="primary" type="submit">Nap lezárása</v-btn>
           </form>
-        </section>
+        </v-card>
 
-        <section v-if="day.recent_closures.length" class="card">
-          <h2 class="mb-3 mt-0 font-display text-xl font-bold">Korábbi zárások</h2>
-          <ul class="m-0 list-none p-0 text-sm">
-            <li v-for="c in day.recent_closures" :key="c.id" class="flex justify-between border-b border-line-soft py-2 last:border-0">
-              <button type="button" class="cursor-pointer border-0 bg-transparent p-0 font-semibold text-brand" @click="date = c.date">{{ c.date }}</button>
-              <span>{{ formatHuf(c.counted_cash_huf) }} <span :class="c.difference_huf !== 0 ? 'text-danger' : 'text-muted'">({{ c.difference_huf > 0 ? '+' : '' }}{{ c.difference_huf }})</span></span>
+        <v-card tag="section" v-if="day.recent_closures.length" class="pa-6">
+          <h2 class="mb-3 mt-0 font-display text-title-large font-weight-bold">Korábbi zárások</h2>
+          <ul class="ma-0 list-none pa-0 text-body-medium">
+            <li v-for="c in day.recent_closures" :key="c.id" class="d-flex justify-space-between border-b bc-soft py-2 last-nb">
+              <v-btn variant="text" size="small" density="comfortable" color="primary" type="button" @click="date = c.date">{{ c.date }}</v-btn>
+              <span>{{ formatHuf(c.counted_cash_huf) }} <span :class="c.difference_huf !== 0 ? 'text-error' : 'text-medium-emphasis'">({{ c.difference_huf > 0 ? '+' : '' }}{{ c.difference_huf }})</span></span>
             </li>
           </ul>
-        </section>
+        </v-card>
       </div>
     </div>
   </template>

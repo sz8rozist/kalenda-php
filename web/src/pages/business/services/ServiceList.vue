@@ -41,48 +41,48 @@ const { page: svcPage, items: svcItems, total: svcTotal, totalPages: svcPages } 
 <template>
   <PageHeader title="Szolgáltatások" subtitle="Amit az ügyfelek lefoglalhatnak.">
     <template #actions>
-      <RouterLink :to="`${base}/services/addons`" class="btn-ghost no-underline">Kiegészítők</RouterLink>
-      <RouterLink :to="`${base}/services/create`" class="btn-primary no-underline"><Plus :size="18" /> Új szolgáltatás</RouterLink>
+      <v-btn variant="outlined" :to="`${base}/services/addons`">Kiegészítők</v-btn>
+      <v-btn color="primary" :to="`${base}/services/create`"><Plus :size="18" /> Új szolgáltatás</v-btn>
     </template>
   </PageHeader>
 
   <FormMessage :text="message" tone="ok" />
 
   <LoadingSpinner v-if="loading" />
-  <p v-else-if="services.length === 0" class="card text-muted">Még nincs szolgáltatásod. Vegyél fel egyet, hogy foglalni lehessen.</p>
-  <div v-else class="card overflow-x-auto !p-0">
-    <table class="w-full border-collapse text-left text-sm">
+  <v-card tag="p" v-else-if="services.length === 0" class="text-medium-emphasis pa-6">Még nincs szolgáltatásod. Vegyél fel egyet, hogy foglalni lehessen.</v-card>
+  <v-card v-else class="overflow-x-auto pa-0">
+    <v-table density="comfortable">
       <thead>
-        <tr class="border-b border-line-soft text-muted">
-          <th class="px-4 py-3 font-semibold">Szolgáltatás</th>
-          <th class="px-4 py-3 font-semibold">Időtartam</th>
-          <th class="px-4 py-3 font-semibold">Ár</th>
-          <th class="px-4 py-3 font-semibold">Foglalás</th>
-          <th class="px-4 py-3 font-semibold">Aktív</th>
+        <tr class="border-b bc-soft text-medium-emphasis">
+          <th class="px-4 py-3 font-weight-medium">Szolgáltatás</th>
+          <th class="px-4 py-3 font-weight-medium">Időtartam</th>
+          <th class="px-4 py-3 font-weight-medium">Ár</th>
+          <th class="px-4 py-3 font-weight-medium">Foglalás</th>
+          <th class="px-4 py-3 font-weight-medium">Aktív</th>
           <th class="px-4 py-3" />
         </tr>
       </thead>
       <tbody>
-        <tr v-for="s in svcItems" :key="s.id" class="border-b border-line-soft last:border-0" :class="{ 'opacity-60': !s.is_active }">
+        <tr v-for="s in svcItems" :key="s.id" class="border-b bc-soft last-nb" :class="{ 'op-60': !s.is_active }">
           <td class="px-4 py-3">
-            <span class="mr-2 inline-block size-3 rounded-full align-middle" :style="{ background: s.color }" />
+            <span class="me-2 d-inline-block sz-12 rounded-pill align-middle" :style="{ background: s.color }" />
             <b>{{ s.name }}</b>
-            <span v-if="s.is_group" class="ml-2 rounded-full bg-brand-soft px-2 py-0.5 text-xs font-semibold text-brand">csoportos</span>
-            <span v-if="s.is_rental" class="ml-2 rounded-full bg-brand-soft px-2 py-0.5 text-xs font-semibold text-brand">bérlés</span>
+            <span v-if="s.is_group" class="ms-2 rounded-pill bg-brand-soft px-2 py-1 text-body-small font-weight-medium text-primary">csoportos</span>
+            <span v-if="s.is_rental" class="ms-2 rounded-pill bg-brand-soft px-2 py-1 text-body-small font-weight-medium text-primary">bérlés</span>
           </td>
           <td class="px-4 py-3">{{ s.duration_minutes }} perc</td>
           <td class="px-4 py-3">{{ formatHuf(s.price_huf) }}</td>
           <td class="px-4 py-3">{{ s.appointments_count ?? 0 }}</td>
           <td class="px-4 py-3">
-            <input type="checkbox" class="size-[18px] accent-brand" :checked="s.is_active" :aria-label="`${s.name} aktív`" @change="toggleActive(s)" />
+            <v-switch :model-value="!!s.is_active" density="compact" :aria-label="`${s.name} aktív`" @update:model-value="toggleActive(s)" />
           </td>
-          <td class="whitespace-nowrap px-4 py-3 text-right">
-            <RouterLink :to="`${base}/services/${s.id}/edit`" class="mr-2 inline-flex items-center gap-1 font-semibold text-brand no-underline"><Pencil :size="16" /> Szerkesztés</RouterLink>
-            <button type="button" class="inline-flex cursor-pointer items-center gap-1 border-0 bg-transparent font-semibold text-danger" @click="remove(s)"><Trash2 :size="16" /> Törlés</button>
+          <td class="text-no-wrap px-4 py-3 text-right">
+            <RouterLink :to="`${base}/services/${s.id}/edit`" class="me-2 d-inline-flex align-center ga-1 font-weight-medium text-primary text-decoration-none"><Pencil :size="16" /> Szerkesztés</RouterLink>
+            <v-btn variant="text" size="small" density="comfortable" color="error" type="button" @click="remove(s)" class="d-inline-flex align-center ga-1"><Trash2 :size="16" /> Törlés</v-btn>
           </td>
         </tr>
       </tbody>
-    </table>
+    </v-table>
     <Pagination :page="svcPage" :total-pages="svcPages" :total-elements="svcTotal" label="szolgáltatás" @change="svcPage = $event" />
-  </div>
+  </v-card>
 </template>

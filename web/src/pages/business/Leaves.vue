@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import LoadingSpinner from '@/components/LoadingSpinner.vue'
-import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import { useForm } from '@/composables/useForm'
@@ -79,56 +78,48 @@ const range = (from: string, to: string) => (from === to ? from : `${from} – $
 <template>
   <PageHeader title="Szabadságok" subtitle="Zárva tartás és szabadságok – ezekre az időszakokra nem lehet foglalni." />
 
-  <section v-if="requests.length" class="card mb-5 max-w-[760px]">
-    <h2 class="mb-3 mt-0 font-display text-xl font-bold">Szabadság-igénylések</h2>
-    <ul class="m-0 list-none p-0">
-      <li v-for="r in requests" :key="r.id" class="flex flex-wrap items-center justify-between gap-3 border-b border-line-soft py-3 last:border-0">
+  <v-card tag="section" v-if="requests.length" class="mb-5 mw-760 pa-6">
+    <h2 class="mb-3 mt-0 font-display text-title-large font-weight-bold">Szabadság-igénylések</h2>
+    <ul class="ma-0 list-none pa-0">
+      <li v-for="r in requests" :key="r.id" class="d-flex flex-wrap align-center justify-space-between ga-3 border-b bc-soft py-3 last-nb">
         <div>
           <b>{{ r.staff?.name }}</b> · {{ range(r.date_from, r.date_to) }}
-          <div v-if="r.reason" class="text-sm text-muted">{{ r.reason }}</div>
+          <div v-if="r.reason" class="text-body-medium text-medium-emphasis">{{ r.reason }}</div>
         </div>
-        <div class="flex gap-2">
-          <button type="button" class="btn-primary !h-9 !px-4 !text-sm" @click="approve(r)">Jóváhagy</button>
-          <button type="button" class="btn-ghost !h-9 !px-4 !text-sm" @click="reject(r)">Elutasít</button>
+        <div class="d-flex ga-2">
+          <v-btn color="primary" size="small" type="button" @click="approve(r)" class="text-body-medium">Jóváhagy</v-btn>
+          <v-btn variant="outlined" size="small" type="button" @click="reject(r)" class="text-body-medium">Elutasít</v-btn>
         </div>
       </li>
     </ul>
-  </section>
+  </v-card>
 
-  <form class="card mb-5 max-w-[760px]" novalidate @submit.prevent="add">
-    <h2 class="mb-4 mt-0 font-display text-xl font-bold">Új szabadság / zárva tartás</h2>
+  <v-card tag="form" novalidate @submit.prevent="add" class="mb-5 mw-760 pa-6">
+    <h2 class="mb-4 mt-0 font-display text-title-large font-weight-bold">Új szabadság / zárva tartás</h2>
     <FormMessage :text="notice" tone="ok" />
     <FormMessage :text="form.message.value" />
-    <div class="grid gap-4 sm:grid-cols-2">
-      <FormField v-if="team" label="Ki?" for="staff" :error="form.error('staff_id')">
-        <select id="staff" v-model="form.values.staff_id" class="input">
-          <option value="">Az egész vállalkozás zárva</option>
-          <option v-for="s in people" :key="s.id" :value="s.id">{{ s.name }}</option>
-        </select>
-      </FormField>
-      <FormField label="Megjegyzés" for="reason" :error="form.error('reason')"><input id="reason" v-model="form.values.reason" class="input" placeholder="pl. Nyári szabadság" /></FormField>
-      <FormField label="Kezdete" for="from" :error="form.error('date_from')"><input id="from" v-model="form.values.date_from" class="input" type="date" :min="today" /></FormField>
-      <FormField label="Vége" for="to" :error="form.error('date_to')"><input id="to" v-model="form.values.date_to" class="input" type="date" :min="form.values.date_from" /></FormField>
+    <div class="d-grid ga-4 cols-sm-2">
+      <v-select label="Ki?" :error-messages="form.error('staff_id')" id="staff" :items="[{ name: 'Az egész vállalkozás zárva', id: '' }, ...people]" item-title="name" item-value="id" v-model="form.values.staff_id" v-if="team" />
+      <v-text-field label="Megjegyzés" :error-messages="form.error('reason')" id="reason" v-model="form.values.reason" placeholder="pl. Nyári szabadság" />
+      <v-text-field type="date" label="Kezdete" :error-messages="form.error('date_from')" id="from" v-model="form.values.date_from" :min="today" />
+      <v-text-field type="date" label="Vége" :error-messages="form.error('date_to')" id="to" v-model="form.values.date_to" :min="form.values.date_from" />
     </div>
-    <label class="mb-5 flex items-start gap-2 text-sm">
-      <input v-model="form.values.cancel_affected" type="checkbox" class="mt-0.5 size-[18px] accent-brand" />
-      <span>Az érintett foglalások automatikus lemondása <span class="text-muted">(ha nincs bejelölve, a foglalásokról te döntesz)</span></span>
-    </label>
-    <button type="submit" class="btn-primary" :disabled="form.busy.value">Hozzáadás</button>
-  </form>
+    <v-checkbox v-model="form.values.cancel_affected" class="mb-5"><template #label><span>Az érintett foglalások automatikus lemondása <span class="text-medium-emphasis">(ha nincs bejelölve, a foglalásokról te döntesz)</span></span></template></v-checkbox>
+    <v-btn color="primary" type="submit" :disabled="form.busy.value">Hozzáadás</v-btn>
+  </v-card>
 
   <LoadingSpinner v-if="loading" />
-  <p v-else-if="leaves.length === 0" class="card max-w-[760px] text-muted">Nincs rögzített szabadság.</p>
-  <ul v-else class="m-0 grid max-w-[760px] list-none gap-3 p-0">
-    <li v-for="l in leaves" :key="l.id" class="card flex flex-wrap items-center justify-between gap-3 !p-4">
+  <v-card tag="p" v-else-if="leaves.length === 0" class="mw-760 text-medium-emphasis pa-6">Nincs rögzített szabadság.</v-card>
+  <ul v-else class="ma-0 d-grid mw-760 list-none ga-3 pa-0">
+    <v-card tag="li" v-for="l in leaves" :key="l.id" class="d-flex flex-wrap align-center justify-space-between ga-3 pa-4">
       <div>
         <b>{{ range(l.date_from, l.date_to) }}</b> · {{ l.staff?.name ?? 'Az egész vállalkozás' }}
-        <div class="text-sm text-muted">
+        <div class="text-body-medium text-medium-emphasis">
           {{ l.reason ?? 'Szabadság' }}
-          <span v-if="l.affected_appointments_count" class="font-semibold text-warn"> · {{ l.affected_appointments_count }} élő foglalás érintett</span>
+          <span v-if="l.affected_appointments_count" class="font-weight-medium text-warning"> · {{ l.affected_appointments_count }} élő foglalás érintett</span>
         </div>
       </div>
-      <button type="button" class="inline-flex cursor-pointer items-center gap-1 border-0 bg-transparent font-semibold text-danger" @click="remove(l)"><Trash2 :size="16" /> Törlés</button>
-    </li>
+      <v-btn variant="text" size="small" density="comfortable" color="error" type="button" @click="remove(l)" class="d-inline-flex align-center ga-1"><Trash2 :size="16" /> Törlés</v-btn>
+    </v-card>
   </ul>
 </template>

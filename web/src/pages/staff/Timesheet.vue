@@ -34,32 +34,32 @@ const { page: svcPage, items: svcItems, total: svcTotal, totalPages: svcPages } 
 
 <template>
   <PageHeader title="Munkaidőm" subtitle="A havi munkaidő-összesítőd és a műszakjaid.">
-    <template #actions><input v-model="month" type="month" class="input !h-10" /></template>
+    <template #actions><v-text-field density="compact" type="month" v-model="month" class="h-10 mt-0" /></template>
   </PageHeader>
 
   <template v-if="data">
-    <div class="mb-5 grid max-w-[760px] gap-3 sm:grid-cols-3">
-      <div v-for="s in summary" :key="s.label" class="card !p-4">
-        <div class="text-sm text-muted">{{ s.label }}</div>
-        <div class="font-display text-2xl font-extrabold">{{ s.value }}</div>
-      </div>
+    <div class="mb-5 d-grid mw-760 ga-3 cols-sm-3">
+      <v-card v-for="s in summary" :key="s.label" class="pa-4">
+        <div class="text-body-medium text-medium-emphasis">{{ s.label }}</div>
+        <div class="font-display text-headline-small font-weight-bold">{{ s.value }}</div>
+      </v-card>
     </div>
 
-    <p v-if="data.entries.length === 0" class="card max-w-[760px] text-muted">Ebben a hónapban még nincs műszakod.</p>
-    <section v-else class="card max-w-[760px] overflow-x-auto">
-      <table class="w-full border-collapse text-left text-sm">
-        <thead><tr class="text-muted"><th class="py-2">Be</th><th>Ki</th><th>Szünet</th><th>Ledolgozott</th></tr></thead>
+    <v-card tag="p" v-if="data.entries.length === 0" class="mw-760 text-medium-emphasis pa-6">Ebben a hónapban még nincs műszakod.</v-card>
+    <v-card tag="section" v-else class="mw-760 overflow-x-auto pa-6">
+      <v-table density="comfortable">
+        <thead><tr class="text-medium-emphasis"><th class="py-2">Be</th><th>Ki</th><th>Szünet</th><th>Ledolgozott</th></tr></thead>
         <tbody>
-          <tr v-for="e in svcItems" :key="e.id" class="border-t border-line-soft">
+          <tr v-for="e in svcItems" :key="e.id" class="border-t bc-soft">
             <td class="py-2">{{ stamp(e.clock_in_at) }}</td>
             <td>{{ stamp(e.clock_out_at) }}</td>
             <td>{{ e.break_minutes }} p</td>
             <td>{{ hours(e.worked_minutes) }}</td>
           </tr>
         </tbody>
-      </table>
+      </v-table>
       <Pagination :page="svcPage" :total-pages="svcPages" :total-elements="svcTotal" label="bejegyzés" @change="svcPage = $event" />
-    </section>
+    </v-card>
   </template>
   <LoadingSpinner v-else />
 </template>

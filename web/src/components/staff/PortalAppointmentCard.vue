@@ -63,37 +63,35 @@ async function reschedule() {
 </script>
 
 <template>
-  <article class="card !p-4">
-    <div class="flex flex-wrap items-start justify-between gap-2">
+  <v-card tag="article" class="pa-4">
+    <div class="d-flex flex-wrap align-start justify-space-between ga-2">
       <div>
-        <div class="font-bold">{{ fmt(appointment.starts_at) }} – {{ appointment.ends_at.slice(11, 16) }}</div>
-        <div class="text-sm">{{ appointment.service?.name }} · {{ appointment.customer?.name ?? 'Ügyfél' }}</div>
-        <div v-if="appointment.customer?.phone" class="text-sm text-muted">{{ appointment.customer.phone }}</div>
-        <div v-if="appointment.notes" class="mt-1 text-sm text-muted">„{{ appointment.notes }}"</div>
+        <div class="font-weight-bold">{{ fmt(appointment.starts_at) }} – {{ appointment.ends_at.slice(11, 16) }}</div>
+        <div class="text-body-medium">{{ appointment.service?.name }} · {{ appointment.customer?.name ?? 'Ügyfél' }}</div>
+        <div v-if="appointment.customer?.phone" class="text-body-medium text-medium-emphasis">{{ appointment.customer.phone }}</div>
+        <div v-if="appointment.notes" class="mt-1 text-body-medium text-medium-emphasis">„{{ appointment.notes }}"</div>
       </div>
-      <span class="rounded-full bg-brand-soft px-2.5 py-0.5 text-xs font-bold text-brand">{{ STATUS_LABEL[appointment.status] }}</span>
+      <span class="rounded-pill bg-brand-soft px-3 py-1 text-body-small font-weight-bold text-primary">{{ STATUS_LABEL[appointment.status] }}</span>
     </div>
 
     <FormMessage :text="message" />
     <FormMessage :text="notice" tone="ok" />
 
-    <div v-if="appointment.can_manage" class="mt-3 flex flex-wrap gap-2">
-      <button v-if="appointment.status === 'pending'" type="button" class="btn-primary !h-9 !px-4 !text-sm" :disabled="busy" @click="setStatus('confirmed')">Megerősít</button>
-      <button v-if="!appointment.group_session_id" type="button" class="btn-ghost !h-9 !px-4 !text-sm" :disabled="busy" @click="openReschedule">Áthelyezés</button>
-      <button type="button" class="btn-ghost !h-9 !px-4 !text-sm" :disabled="busy" @click="setStatus('cancelled')">Lemondás</button>
+    <div v-if="appointment.can_manage" class="mt-3 d-flex flex-wrap ga-2">
+      <v-btn color="primary" size="small" v-if="appointment.status === 'pending'" type="button" :disabled="busy" @click="setStatus('confirmed')" class="text-body-medium">Megerősít</v-btn>
+      <v-btn variant="outlined" size="small" v-if="!appointment.group_session_id" type="button" :disabled="busy" @click="openReschedule" class="text-body-medium">Áthelyezés</v-btn>
+      <v-btn variant="outlined" size="small" type="button" :disabled="busy" @click="setStatus('cancelled')" class="text-body-medium">Lemondás</v-btn>
     </div>
-    <div v-else-if="appointment.status === 'confirmed' || appointment.status === 'pending'" class="mt-3 flex flex-wrap gap-2">
-      <button type="button" class="btn-primary !h-9 !px-4 !text-sm" :disabled="busy" @click="setStatus('completed')">Teljesítve</button>
-      <button type="button" class="btn-ghost !h-9 !px-4 !text-sm" :disabled="busy" @click="setStatus('no_show')">Nem jelent meg</button>
+    <div v-else-if="appointment.status === 'confirmed' || appointment.status === 'pending'" class="mt-3 d-flex flex-wrap ga-2">
+      <v-btn color="primary" size="small" type="button" :disabled="busy" @click="setStatus('completed')" class="text-body-medium">Teljesítve</v-btn>
+      <v-btn variant="outlined" size="small" type="button" :disabled="busy" @click="setStatus('no_show')" class="text-body-medium">Nem jelent meg</v-btn>
     </div>
 
-    <div v-if="rescheduling" class="mt-3 flex flex-wrap items-end gap-3 border-t border-line-soft pt-3">
-      <label class="text-sm font-semibold">Nap<input v-model="date" type="date" class="input mt-1 block" @change="loadSlots" /></label>
-      <label class="text-sm font-semibold">Időpont
-        <select v-model="time" class="input mt-1 block min-w-[110px]"><option v-for="s in slots" :key="s" :value="s">{{ s }}</option></select>
-      </label>
-      <button type="button" class="btn-primary !h-9 !px-4 !text-sm" :disabled="busy || !time" @click="reschedule">Mentés</button>
-      <button type="button" class="btn-ghost !h-9 !px-4 !text-sm" @click="rescheduling = false">Mégse</button>
+    <div v-if="rescheduling" class="mt-3 d-flex flex-wrap align-end ga-3 border-t bc-soft pt-3">
+      <v-text-field type="date" label="Nap" v-model="date" @change="loadSlots" class="mt-1 d-block text-body-medium font-weight-medium" />
+      <v-select label="Időpont" :items="slots.map((s) => ({ title: `${s}`, value: s }))" v-model="time" class="mt-1 d-block w-110 text-body-medium font-weight-medium" />
+      <v-btn color="primary" size="small" type="button" :disabled="busy || !time" @click="reschedule" class="text-body-medium">Mentés</v-btn>
+      <v-btn variant="outlined" size="small" type="button" @click="rescheduling = false" class="text-body-medium">Mégse</v-btn>
     </div>
-  </article>
+  </v-card>
 </template>

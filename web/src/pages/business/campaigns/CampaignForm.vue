@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import LoadingSpinner from '@/components/LoadingSpinner.vue'
-import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import { useForm } from '@/composables/useForm'
@@ -108,44 +107,29 @@ async function send() {
 
 <template>
   <PageHeader :title="editing ? (readonly ? 'Kampány' : 'Kampány szerkesztése') : 'Új kampány'">
-    <template #actions><RouterLink :to="`/business/${businessId}/campaigns`" class="btn-ghost no-underline">← Kampányok</RouterLink></template>
+    <template #actions><v-btn variant="outlined" :to="`/business/${businessId}/campaigns`">← Kampányok</v-btn></template>
   </PageHeader>
 
   <LoadingSpinner v-if="loading" />
-  <form v-else class="card max-w-[720px]" novalidate @submit.prevent="save">
+  <v-card tag="form" v-else novalidate @submit.prevent="save" class="mw-720 pa-6">
     <FormMessage :text="message" tone="ok" />
     <FormMessage :text="form.message.value || form.error('campaign')" />
-    <p v-if="readonly" class="mb-4 rounded-xl bg-surface-2 px-4 py-3 text-sm font-semibold text-muted">Kiküldött kampány nem módosítható.</p>
+    <p v-if="readonly" class="mb-4 rounded-lg bg-surface-variant px-4 py-3 text-body-medium font-weight-medium text-medium-emphasis">Kiküldött kampány nem módosítható.</p>
 
-    <FormField label="Belső név" for="name" :error="form.error('name')"><input id="name" v-model="form.values.name" class="input" :disabled="readonly" placeholder="pl. Őszi akció" /></FormField>
+    <v-text-field label="Belső név" :error-messages="form.error('name')" id="name" v-model="form.values.name" :disabled="readonly" placeholder="pl. Őszi akció" />
 
-    <FormField label="Kinek szól?" for="type" :error="form.error('segment.type')">
-      <select id="type" v-model="form.values.type" class="input" :disabled="readonly">
-        <option v-for="(label, key) in SEGMENT_LABEL" :key="key" :value="key">{{ label }}</option>
-      </select>
-    </FormField>
-    <FormField v-if="form.values.type === 'inactive' || form.values.type === 'new'" :label="form.values.type === 'inactive' ? 'Ennyi napja nem járt' : 'Az első foglalása ennyi napon belül volt'" for="days" :error="form.error('segment.days')">
-      <input id="days" v-model.number="form.values.days" class="input !w-32" type="number" min="1" max="3650" :disabled="readonly" />
-    </FormField>
-    <FormField v-if="form.values.type === 'service'" label="Szolgáltatás" for="svc" :error="form.error('segment.service_id')">
-      <select id="svc" v-model="form.values.service_id" class="input" :disabled="readonly">
-        <option :value="null" disabled>Válassz…</option>
-        <option v-for="s in services" :key="s.id" :value="s.id">{{ s.name }}</option>
-      </select>
-    </FormField>
-    <p class="-mt-2 mb-4 text-sm text-muted">Címzettek: <b class="text-ink">{{ count === null ? '–' : count }}</b> ügyfél</p>
+    <v-select label="Kinek szól?" :error-messages="form.error('segment.type')" id="type" :items="Object.entries(SEGMENT_LABEL).map(([key, label]) => ({ title: `${label}`, value: key }))" v-model="form.values.type" :disabled="readonly" />
+    <v-text-field type="number" :label="form.values.type === 'inactive' ? 'Ennyi napja nem járt' : 'Az első foglalása ennyi napon belül volt'" :error-messages="form.error('segment.days')" id="days" v-model.number="form.values.days" min="1" max="3650" :disabled="readonly" v-if="form.values.type === 'inactive' || form.values.type === 'new'" class="w-32" />
+    <v-select label="Szolgáltatás" :error-messages="form.error('segment.service_id')" id="svc" :items="[{ name: 'Válassz…', id: null }, ...services]" item-title="name" item-value="id" v-model="form.values.service_id" :disabled="readonly" v-if="form.values.type === 'service'" />
+    <p class="mt-n2 mb-4 text-body-medium text-medium-emphasis">Címzettek: <b >{{ count === null ? '–' : count }}</b> ügyfél</p>
 
-    <FormField label="Tárgy" for="subject" :error="form.error('subject')" hint="A {nev} az ügyfél nevére cserélődik.">
-      <input id="subject" v-model="form.values.subject" class="input" :disabled="readonly" />
-    </FormField>
-    <FormField label="Levél szövege" for="body" :error="form.error('body')" hint="Sima szöveg (HTML nélkül); a {nev} az ügyfél nevére cserélődik. A levél alján automatikusan ott a foglalási link és a leiratkozás.">
-      <textarea id="body" v-model="form.values.body" class="input !h-48 py-3" :disabled="readonly" />
-    </FormField>
+    <v-text-field label="Tárgy" :error-messages="form.error('subject')" hint="A {nev} az ügyfél nevére cserélődik." persistent-hint id="subject" v-model="form.values.subject" :disabled="readonly" />
+    <v-textarea label="Levél szövege" :error-messages="form.error('body')" hint="Sima szöveg (HTML nélkül); a {nev} az ügyfél nevére cserélődik. A levél alján automatikusan ott a foglalási link és a leiratkozás." persistent-hint id="body" v-model="form.values.body" :disabled="readonly" class="h-48 py-3" />
 
-    <div v-if="!readonly" class="flex flex-wrap gap-3">
-      <button type="submit" class="btn-primary" :disabled="form.busy.value">Piszkozat mentése</button>
-      <button type="button" class="btn-ghost" :disabled="form.busy.value" @click="sendTest">Tesztlevél nekem</button>
-      <button type="button" class="btn-ghost" :disabled="form.busy.value || count === 0" @click="send">Kiküldés</button>
+    <div v-if="!readonly" class="d-flex flex-wrap ga-3">
+      <v-btn color="primary" type="submit" :disabled="form.busy.value">Piszkozat mentése</v-btn>
+      <v-btn variant="outlined" type="button" :disabled="form.busy.value" @click="sendTest">Tesztlevél nekem</v-btn>
+      <v-btn variant="outlined" type="button" :disabled="form.busy.value || count === 0" @click="send">Kiküldés</v-btn>
     </div>
-  </form>
+  </v-card>
 </template>

@@ -24,7 +24,7 @@ interface Entry {
 const route = useRoute()
 const businessId = route.params.businessId
 const STATUS: Record<Entry['status'], string> = { waiting: 'Várakozik', notified: 'Értesítve', booked: 'Lefoglalta', expired: 'Lejárt / törölve' }
-const TONE: Record<Entry['status'], string> = { waiting: 'bg-warn-soft text-warn', notified: 'bg-brand-soft text-brand', booked: 'bg-ok-soft text-ok', expired: 'bg-surface-2 text-muted' }
+const TONE: Record<Entry['status'], string> = { waiting: 'bg-warn-soft text-warning', notified: 'bg-brand-soft text-primary', booked: 'bg-success-soft text-success', expired: 'bg-surface-variant text-medium-emphasis' }
 
 const entries = ref<Entry[]>([])
 const counts = ref({ waiting: 0, notified: 0, booked: 0, expired: 0 })
@@ -81,51 +81,51 @@ const tabs = computed(() => [
 <template>
   <PageHeader title="Várólista" subtitle="Akik időpontra várnak. Lemondáskor a legrégebben várakozó automatikusan értesítést kap, és 2 óráig az övé az elsőbbség." />
 
-  <p v-if="planRequired" class="card text-muted">A várólista a csomagodban nem érhető el – válts magasabb csomagra a használatához.</p>
+  <v-card tag="p" v-if="planRequired" class="text-medium-emphasis pa-6">A várólista a csomagodban nem érhető el – válts magasabb csomagra a használatához.</v-card>
   <template v-else>
     <FormMessage :text="error" />
     <FormMessage :text="notice" tone="ok" />
 
-    <nav class="mb-4 flex flex-wrap gap-2" aria-label="Szűrés státusz szerint">
+    <nav class="mb-4 d-flex flex-wrap ga-2" aria-label="Szűrés státusz szerint">
       <button
         v-for="t in tabs"
         :key="t.key"
         type="button"
-        class="cursor-pointer rounded-full border-[1.5px] px-4 py-1.5 text-sm font-semibold"
-        :class="status === t.key ? 'border-brand bg-brand text-white' : 'border-line bg-white text-ink'"
+        class="cursor-pointer rounded-pill px-4 py-2 text-body-medium font-weight-medium"
+        :class="status === t.key ? 'bc-brand bg-primary text-white' : 'bc-line bg-white'"
         @click="status = t.key"
       >
-        {{ t.label }} <span class="opacity-70">({{ t.count }})</span>
+        {{ t.label }} <span class="op-70">({{ t.count }})</span>
       </button>
     </nav>
 
     <LoadingSpinner v-if="loading" />
-    <p v-else-if="entries.length === 0" class="card text-muted">Nincs bejegyzés.</p>
-    <div v-else class="card overflow-x-auto !p-0">
-      <table class="w-full border-collapse text-left text-sm">
+    <v-card tag="p" v-else-if="entries.length === 0" class="text-medium-emphasis pa-6">Nincs bejegyzés.</v-card>
+    <v-card v-else class="overflow-x-auto pa-0">
+      <v-table density="comfortable">
         <thead>
-          <tr class="border-b border-line-soft text-muted">
-            <th class="px-4 py-3 font-semibold">Ügyfél</th>
-            <th class="px-4 py-3 font-semibold">Szolgáltatás</th>
-            <th class="px-4 py-3 font-semibold">Kívánt nap</th>
-            <th class="px-4 py-3 font-semibold">Státusz</th>
+          <tr class="border-b bc-soft text-medium-emphasis">
+            <th class="px-4 py-3 font-weight-medium">Ügyfél</th>
+            <th class="px-4 py-3 font-weight-medium">Szolgáltatás</th>
+            <th class="px-4 py-3 font-weight-medium">Kívánt nap</th>
+            <th class="px-4 py-3 font-weight-medium">Státusz</th>
             <th class="px-4 py-3" />
           </tr>
         </thead>
         <tbody>
-          <tr v-for="e in entries" :key="e.id" class="border-b border-line-soft last:border-0">
-            <td class="px-4 py-3"><b>{{ e.customer_name }}</b><br /><span class="text-muted">{{ [e.customer_email, e.customer_phone].filter(Boolean).join(' · ') }}</span></td>
-            <td class="px-4 py-3">{{ e.service?.name }}<span v-if="e.staff" class="text-muted"> · {{ e.staff.name }}</span></td>
+          <tr v-for="e in entries" :key="e.id" class="border-b bc-soft last-nb">
+            <td class="px-4 py-3"><b>{{ e.customer_name }}</b><br /><span class="text-medium-emphasis">{{ [e.customer_email, e.customer_phone].filter(Boolean).join(' · ') }}</span></td>
+            <td class="px-4 py-3">{{ e.service?.name }}<span v-if="e.staff" class="text-medium-emphasis"> · {{ e.staff.name }}</span></td>
             <td class="px-4 py-3">{{ e.preferred_date ?? 'bármikor' }}</td>
-            <td class="px-4 py-3"><span class="rounded-full px-2.5 py-1 text-xs font-bold" :class="TONE[e.status]">{{ STATUS[e.status] }}</span></td>
-            <td class="whitespace-nowrap px-4 py-3 text-right">
-              <button v-if="e.status === 'waiting'" type="button" class="mr-3 cursor-pointer border-0 bg-transparent font-semibold text-brand" @click="notify(e)">Értesítés most</button>
-              <button v-if="e.status === 'waiting' || e.status === 'notified'" type="button" class="cursor-pointer border-0 bg-transparent font-semibold text-danger" @click="remove(e)">Eltávolítás</button>
+            <td class="px-4 py-3"><span class="rounded-pill px-3 py-1 text-body-small font-weight-bold" :class="TONE[e.status]">{{ STATUS[e.status] }}</span></td>
+            <td class="text-no-wrap px-4 py-3 text-right">
+              <v-btn variant="text" size="small" density="comfortable" color="primary" v-if="e.status === 'waiting'" type="button" @click="notify(e)" class="me-3">Értesítés most</v-btn>
+              <v-btn variant="text" size="small" density="comfortable" color="error" v-if="e.status === 'waiting' || e.status === 'notified'" type="button" @click="remove(e)">Eltávolítás</v-btn>
             </td>
           </tr>
         </tbody>
-      </table>
-    </div>
+      </v-table>
+    </v-card>
 
     <Pagination v-if="page.totalPages > 1" :page="page.number" :total-pages="page.totalPages" :total-elements="page.totalElements" label="bejegyzés" @change="load" />
   </template>
