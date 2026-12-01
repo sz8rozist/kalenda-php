@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Pagination from '@/components/Pagination.vue'
 import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import { api } from '@/lib/api'
@@ -55,10 +56,6 @@ const huf = (n: number | null) => (n === null ? '–' : `${n.toLocaleString('hu-
         </tr>
       </tbody>
     </table>
-    <div v-if="rows.page.totalPages > 1" class="mt-4 flex items-center justify-between text-sm">
-      <button type="button" class="btn-ghost !h-9" :disabled="page === 0" @click="go(page - 1)">← Előző</button>
-      <span class="text-muted">{{ page + 1 }} / {{ rows.page.totalPages }} · {{ rows.page.totalElements }} foglalás</span>
-      <button type="button" class="btn-ghost !h-9" :disabled="page + 1 >= rows.page.totalPages" @click="go(page + 1)">Következő →</button>
-    </div>
+    <Pagination v-if="rows.page.totalPages > 1" :page="page" :total-pages="rows.page.totalPages" :total-elements="rows.page.totalElements" label="foglalás" @change="go" />
   </section>
 </template>

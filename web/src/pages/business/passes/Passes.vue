@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Pagination from '@/components/Pagination.vue'
 import Modal from '@/components/Modal.vue'
 import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
@@ -219,9 +220,5 @@ const detail = (t: PassType) => (t.kind === 'pass' ? `${t.sessions_count} alkalo
       </tbody>
     </table>
   </div>
-  <div v-if="page.totalPages > 1" class="mt-4 flex items-center gap-3 text-sm">
-    <button type="button" class="btn-ghost" :disabled="page.number === 0" @click="loadSold(page.number - 1)">← Előző</button>
-    <span class="text-muted">{{ page.number + 1 }} / {{ page.totalPages }}</span>
-    <button type="button" class="btn-ghost" :disabled="page.number + 1 >= page.totalPages" @click="loadSold(page.number + 1)">Következő →</button>
-  </div>
+  <Pagination v-if="page.totalPages > 1" :page="page.number" :total-pages="page.totalPages" :total-elements="page.totalElements" label="bérlet" @change="loadSold" />
 </template>

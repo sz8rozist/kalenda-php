@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Pagination from '@/components/Pagination.vue'
 import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import PageHeader from '@/components/PageHeader.vue'
@@ -86,10 +87,6 @@ const stamp = (iso: string | null) => (iso ? iso.slice(0, 16).replace('T', ' ') 
         </div>
       </div>
     </article>
-    <div v-if="rows.page.totalPages > 1" class="flex items-center justify-between text-sm">
-      <button type="button" class="btn-ghost !h-9" :disabled="page === 0" @click="go(page - 1)">← Előző</button>
-      <span class="text-muted">{{ page + 1 }} / {{ rows.page.totalPages }}</span>
-      <button type="button" class="btn-ghost !h-9" :disabled="page + 1 >= rows.page.totalPages" @click="go(page + 1)">Következő →</button>
-    </div>
+    <Pagination v-if="rows.page.totalPages > 1" :page="page" :total-pages="rows.page.totalPages" :total-elements="rows.page.totalElements" label="bejelentés" @change="go" />
   </div>
 </template>

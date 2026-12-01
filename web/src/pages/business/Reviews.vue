@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Pagination from '@/components/Pagination.vue'
 import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
@@ -101,11 +102,7 @@ const pct = (n: number) => (data.value && data.value.stats.count ? Math.round((n
           <p v-if="r.feedback" class="mb-0 mt-2 rounded-xl bg-danger-soft/50 px-3 py-2 text-sm italic">„{{ r.feedback }}”</p>
         </li>
       </ul>
-      <div v-if="data.reviews.page.totalPages > 1" class="mt-4 flex items-center gap-3 text-sm">
-        <button type="button" class="btn-ghost !h-9 !px-4" :disabled="page === 0" @click="load(page - 1)">← Előző</button>
-        <span class="text-muted">{{ page + 1 }} / {{ data.reviews.page.totalPages }}</span>
-        <button type="button" class="btn-ghost !h-9 !px-4" :disabled="page + 1 >= data.reviews.page.totalPages" @click="load(page + 1)">Következő →</button>
-      </div>
+      <Pagination v-if="data.reviews.page.totalPages > 1" :page="page" :total-pages="data.reviews.page.totalPages" :total-elements="data.reviews.page.totalElements" label="vélemény" @change="load" />
     </section>
   </div>
   <LoadingSpinner v-else />

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Pagination from '@/components/Pagination.vue'
 import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import { api } from '@/lib/api'
@@ -90,9 +91,5 @@ const show = (v: unknown) => (v === null || v === undefined || v === '' ? '–' 
       </table>
     </li>
   </ul>
-  <div v-if="data && data.entries.page.totalPages > 1" class="mt-4 flex items-center gap-3 text-sm">
-    <button type="button" class="btn-ghost" :disabled="pageNo === 0" @click="pageNo--; load()">← Előző</button>
-    <span class="text-muted">{{ data.entries.page.number + 1 }} / {{ data.entries.page.totalPages }}</span>
-    <button type="button" class="btn-ghost" :disabled="pageNo + 1 >= data.entries.page.totalPages" @click="pageNo++; load()">Következő →</button>
-  </div>
+  <Pagination v-if="data && data.entries.page.totalPages > 1" :page="pageNo" :total-pages="data.entries.page.totalPages" :total-elements="data.entries.page.totalElements" label="bejegyzés" @change="pageNo = $event; load()" />
 </template>

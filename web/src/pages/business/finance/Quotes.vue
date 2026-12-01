@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Pagination from '@/components/Pagination.vue'
 import Modal from '@/components/Modal.vue'
 import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import FormField from '@/components/FormField.vue'
@@ -173,9 +174,5 @@ const total = () => items.value.reduce((s, i) => s + Math.round((i.qty || 0) * (
       </div>
     </li>
   </ul>
-  <div v-if="data && data.page.totalPages > 1" class="mt-4 flex items-center gap-3 text-sm">
-    <button type="button" class="btn-ghost" :disabled="pageNo === 0" @click="pageNo--; load()">← Előző</button>
-    <span class="text-muted">{{ data.page.number + 1 }} / {{ data.page.totalPages }}</span>
-    <button type="button" class="btn-ghost" :disabled="pageNo + 1 >= data.page.totalPages" @click="pageNo++; load()">Következő →</button>
-  </div>
+  <Pagination v-if="data && data.page.totalPages > 1" :page="pageNo" :total-pages="data.page.totalPages" :total-elements="data.page.totalElements" label="ajánlat" @change="pageNo = $event; load()" />
 </template>

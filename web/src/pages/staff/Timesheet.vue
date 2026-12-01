@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import Pagination from '@/components/Pagination.vue'
+import { usePaged } from '@/composables/usePaged'
 import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import { api } from '@/lib/api'
@@ -25,6 +27,9 @@ const summary = computed(() =>
       ]
     : [],
 )
+
+// Kliensoldali lapozás (a szerver az egész listát adja)
+const { page: svcPage, items: svcItems, total: svcTotal, totalPages: svcPages } = usePaged(computed(() => data.value?.entries), 15)
 </script>
 
 <template>
@@ -45,7 +50,7 @@ const summary = computed(() =>
       <table class="w-full border-collapse text-left text-sm">
         <thead><tr class="text-muted"><th class="py-2">Be</th><th>Ki</th><th>Szünet</th><th>Ledolgozott</th></tr></thead>
         <tbody>
-          <tr v-for="e in data.entries" :key="e.id" class="border-t border-line-soft">
+          <tr v-for="e in svcItems" :key="e.id" class="border-t border-line-soft">
             <td class="py-2">{{ stamp(e.clock_in_at) }}</td>
             <td>{{ stamp(e.clock_out_at) }}</td>
             <td>{{ e.break_minutes }} p</td>
@@ -53,6 +58,7 @@ const summary = computed(() =>
           </tr>
         </tbody>
       </table>
+      <Pagination :page="svcPage" :total-pages="svcPages" :total-elements="svcTotal" label="bejegyzés" @change="svcPage = $event" />
     </section>
   </template>
   <LoadingSpinner v-else />

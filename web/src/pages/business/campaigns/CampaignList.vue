@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Pagination from '@/components/Pagination.vue'
 import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import PageHeader from '@/components/PageHeader.vue'
@@ -62,10 +63,6 @@ async function remove(c: Campaign) {
         </div>
       </li>
     </ul>
-    <div v-if="data.campaigns.page.totalPages > 1" class="mt-4 flex items-center gap-3 text-sm">
-      <button type="button" class="btn-ghost" :disabled="pageNo === 0" @click="pageNo--; load()">← Előző</button>
-      <span class="text-muted">{{ data.campaigns.page.number + 1 }} / {{ data.campaigns.page.totalPages }}</span>
-      <button type="button" class="btn-ghost" :disabled="pageNo + 1 >= data.campaigns.page.totalPages" @click="pageNo++; load()">Következő →</button>
-    </div>
+    <Pagination v-if="data.campaigns.page.totalPages > 1" :page="pageNo" :total-pages="data.campaigns.page.totalPages" :total-elements="data.campaigns.page.totalElements" label="kampány" @change="pageNo = $event; load()" />
   </template>
 </template>

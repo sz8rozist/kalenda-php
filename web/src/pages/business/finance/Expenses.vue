@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Pagination from '@/components/Pagination.vue'
 import Modal from '@/components/Modal.vue'
 import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import FormField from '@/components/FormField.vue'
@@ -183,9 +184,5 @@ async function remove(e: Expense) {
       </tbody>
     </table>
   </div>
-  <div v-if="data && data.expenses.page.totalPages > 1" class="mt-4 flex items-center gap-3 text-sm">
-    <button type="button" class="btn-ghost" :disabled="pageNo === 0" @click="pageNo--; load()">← Előző</button>
-    <span class="text-muted">{{ data.expenses.page.number + 1 }} / {{ data.expenses.page.totalPages }}</span>
-    <button type="button" class="btn-ghost" :disabled="pageNo + 1 >= data.expenses.page.totalPages" @click="pageNo++; load()">Következő →</button>
-  </div>
+  <Pagination v-if="data && data.expenses.page.totalPages > 1" :page="pageNo" :total-pages="data.expenses.page.totalPages" :total-elements="data.expenses.page.totalElements" label="kiadás" @change="pageNo = $event; load()" />
 </template>

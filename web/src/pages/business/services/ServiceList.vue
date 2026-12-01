@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import Pagination from '@/components/Pagination.vue'
+import { usePaged } from '@/composables/usePaged'
 import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import PageHeader from '@/components/PageHeader.vue'
@@ -31,6 +33,9 @@ async function remove(service: Service) {
   message.value = result.message
   await load()
 }
+
+// Kliensoldali lapozás (a szerver az egész listát adja)
+const { page: svcPage, items: svcItems, total: svcTotal, totalPages: svcPages } = usePaged(services, 15)
 </script>
 
 <template>
@@ -58,7 +63,7 @@ async function remove(service: Service) {
         </tr>
       </thead>
       <tbody>
-        <tr v-for="s in services" :key="s.id" class="border-b border-line-soft last:border-0" :class="{ 'opacity-60': !s.is_active }">
+        <tr v-for="s in svcItems" :key="s.id" class="border-b border-line-soft last:border-0" :class="{ 'opacity-60': !s.is_active }">
           <td class="px-4 py-3">
             <span class="mr-2 inline-block size-3 rounded-full align-middle" :style="{ background: s.color }" />
             <b>{{ s.name }}</b>
@@ -78,5 +83,6 @@ async function remove(service: Service) {
         </tr>
       </tbody>
     </table>
+    <Pagination :page="svcPage" :total-pages="svcPages" :total-elements="svcTotal" label="szolgáltatás" @change="svcPage = $event" />
   </div>
 </template>

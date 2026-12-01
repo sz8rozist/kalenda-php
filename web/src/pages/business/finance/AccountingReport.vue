@@ -1,10 +1,12 @@
 <script setup lang="ts">
+import Pagination from '@/components/Pagination.vue'
+import { usePaged } from '@/composables/usePaged'
 import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import { api } from '@/lib/api'
 import { METHOD_LABEL } from '@/types/finance'
 import { formatHuf } from '@/types/offering'
-import { onMounted, ref, watch } from 'vue'
+import { onMounted, ref, watch, computed } from 'vue'
 import { useRoute } from 'vue-router'
 
 interface Doc {
@@ -49,6 +51,9 @@ onMounted(load)
 watch(month, load)
 
 const docType = (d: Doc) => (d.kind === 'receipt' ? 'nyugta' : d.role === 'deposit' ? 'előlegszámla' : d.role === 'final' ? 'végszámla' : 'számla')
+
+// Kliensoldali lapozás (a szerver az egész listát adja)
+const { page: svcPage, items: svcItems, total: svcTotal, totalPages: svcPages } = usePaged(computed(() => report.value?.documents), 20)
 </script>
 
 <template>
@@ -106,11 +111,12 @@ const docType = (d: Doc) => (d.kind === 'receipt' ? 'nyugta' : d.role === 'depos
       <table class="w-full border-collapse text-left text-sm">
         <thead><tr class="border-b border-line-soft text-muted"><th class="px-4 py-3 font-semibold">Dátum</th><th class="px-4 py-3 font-semibold">Sorszám</th><th class="px-4 py-3 font-semibold">Típus</th><th class="px-4 py-3 font-semibold">Forrás</th><th class="px-4 py-3 font-semibold">Vevő</th><th class="px-4 py-3 font-semibold">Összeg</th></tr></thead>
         <tbody>
-          <tr v-for="(d, i) in report.documents" :key="i" class="border-b border-line-soft last:border-0" :class="{ 'text-muted line-through': d.cancelled }">
+          <tr v-for="(d, i) in svcItems" :key="i" class="border-b border-line-soft last:border-0" :class="{ 'text-muted line-through': d.cancelled }">
             <td class="px-4 py-3">{{ d.date }}</td><td class="px-4 py-3">{{ d.number ?? '–' }}</td><td class="px-4 py-3">{{ docType(d) }}</td><td class="px-4 py-3">{{ d.source }}</td><td class="px-4 py-3">{{ d.customer }}</td><td class="px-4 py-3">{{ formatHuf(d.amount_huf) }}</td>
           </tr>
         </tbody>
       </table>
+      <Pagination :page="svcPage" :total-pages="svcPages" :total-elements="svcTotal" label="bizonylat" @change="svcPage = $event" />
     </div>
   </template>
 </template>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Pagination from '@/components/Pagination.vue'
 import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import FormMessage from '@/components/FormMessage.vue'
 import PageHeader from '@/components/PageHeader.vue'
@@ -83,9 +84,5 @@ const flagged = (noShows: number) => data.value?.no_show_threshold != null && no
     </table>
   </div>
 
-  <div v-if="data && data.customers.page.totalPages > 1" class="mt-4 flex items-center gap-3 text-sm">
-    <button type="button" class="btn-ghost" :disabled="pageNo === 0" @click="pageNo--; load()">← Előző</button>
-    <span class="text-muted">{{ data.customers.page.number + 1 }} / {{ data.customers.page.totalPages }} · {{ data.customers.page.totalElements }} ügyfél</span>
-    <button type="button" class="btn-ghost" :disabled="pageNo + 1 >= data.customers.page.totalPages" @click="pageNo++; load()">Következő →</button>
-  </div>
+  <Pagination v-if="data && data.customers.page.totalPages > 1" :page="pageNo" :total-pages="data.customers.page.totalPages" :total-elements="data.customers.page.totalElements" label="ügyfél" @change="pageNo = $event; load()" />
 </template>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Pagination from '@/components/Pagination.vue'
 import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import { api } from '@/lib/api'
 import { formatHuf } from '@/types/offering'
@@ -75,9 +76,5 @@ const fmt = (iso: string) => `${iso.slice(0, 10)} ${iso.slice(11, 16)}`
     </table>
   </div>
 
-  <div v-if="page.totalPages > 1" class="mt-4 flex items-center gap-3 text-sm">
-    <button type="button" class="btn-ghost !h-9 !px-4" :disabled="page.number === 0" @click="load(page.number - 1)">← Előző</button>
-    <span class="text-muted">{{ page.number + 1 }} / {{ page.totalPages }} · {{ page.totalElements }} foglalás</span>
-    <button type="button" class="btn-ghost !h-9 !px-4" :disabled="page.number + 1 >= page.totalPages" @click="load(page.number + 1)">Következő →</button>
-  </div>
+  <Pagination v-if="page.totalPages > 1" :page="page.number" :total-pages="page.totalPages" :total-elements="page.totalElements" label="foglalás" @change="load" />
 </template>

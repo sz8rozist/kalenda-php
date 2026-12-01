@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Pagination from '@/components/Pagination.vue'
 import Modal from '@/components/Modal.vue'
 import FormField from '@/components/FormField.vue'
 import FormMessage from '@/components/FormMessage.vue'
@@ -171,9 +172,5 @@ async function sellProduct(p: Product) {
       </form>
     </li>
   </ul>
-  <div v-if="page.totalPages > 1" class="mt-4 flex items-center gap-3 text-sm">
-    <button type="button" class="btn-ghost" :disabled="pageNo === 0" @click="pageNo--; load()">← Előző</button>
-    <span class="text-muted">{{ page.number + 1 }} / {{ page.totalPages }}</span>
-    <button type="button" class="btn-ghost" :disabled="pageNo + 1 >= page.totalPages" @click="pageNo++; load()">Következő →</button>
-  </div>
+  <Pagination v-if="page.totalPages > 1" :page="pageNo" :total-pages="page.totalPages" :total-elements="page.totalElements" label="termék" @change="pageNo = $event; load()" />
 </template>

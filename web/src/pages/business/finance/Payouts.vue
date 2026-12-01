@@ -1,9 +1,11 @@
 <script setup lang="ts">
+import Pagination from '@/components/Pagination.vue'
+import { usePaged } from '@/composables/usePaged'
 import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import { api } from '@/lib/api'
 import { formatHuf } from '@/types/offering'
-import { onMounted, ref } from 'vue'
+import { onMounted, ref, computed } from 'vue'
 import { useRoute } from 'vue-router'
 
 interface Payout { id: string; amount_huf: number; status: string; arrival_date: string; created: string }
@@ -46,6 +48,9 @@ onMounted(() => load())
 
 const STATUS: Record<string, string> = { paid: 'megérkezett', pending: 'úton', in_transit: 'úton', canceled: 'megszakítva', failed: 'sikertelen' }
 const TYPE: Record<string, string> = { payment: 'Fizetés', refund: 'Visszatérítés', adjustment: 'Korrekció', charge: 'Fizetés', stripe_fee: 'Stripe díj' }
+
+// Kliensoldali lapozás (a szerver az egész listát adja)
+const { page: svcPage, items: svcItems, total: svcTotal, totalPages: svcPages } = usePaged(computed(() => data.value?.detail?.lines), 20)
 </script>
 
 <template>
@@ -82,7 +87,7 @@ const TYPE: Record<string, string> = { payment: 'Fizetés', refund: 'Visszatér�
         <table class="w-full border-collapse text-left text-sm">
           <thead><tr class="border-b border-line-soft text-muted"><th class="px-4 py-3 font-semibold">Tétel</th><th class="px-4 py-3 font-semibold">Bruttó</th><th class="px-4 py-3 font-semibold">Díj</th><th class="px-4 py-3 font-semibold">Nettó</th><th class="px-4 py-3 font-semibold">Bizonylat</th></tr></thead>
           <tbody>
-            <tr v-for="l in data.detail.lines" :key="l.id" class="border-b border-line-soft last:border-0">
+            <tr v-for="l in svcItems" :key="l.id" class="border-b border-line-soft last:border-0">
               <td class="px-4 py-3">
                 <template v-if="l.match">
                   <RouterLink :to="l.match.type === 'appointment' ? `/business/${businessId}/appointments/${l.match.id}` : `/business/${businessId}/passes`" class="font-semibold text-brand">{{ l.match.label }}</RouterLink>
@@ -101,6 +106,7 @@ const TYPE: Record<string, string> = { payment: 'Fizetés', refund: 'Visszatér�
             </tr>
           </tbody>
         </table>
+        <Pagination :page="svcPage" :total-pages="svcPages" :total-elements="svcTotal" label="tétel" @change="svcPage = $event" />
       </div>
     </section>
   </div>
