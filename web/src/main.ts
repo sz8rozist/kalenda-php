@@ -6,8 +6,9 @@ import { ApiError } from './lib/api'
 import { router } from './router'
 import { installAuthInterceptor } from './stores/auth'
 import './styles.css'
+import { vuetify } from './plugins/vuetify'
 
-const app = createApp(App).use(createPinia()).use(router)
+const app = createApp(App).use(createPinia()).use(router).use(vuetify)
 
 // Hibajelentés (GlitchTip / Sentry): csak ha a build kapott DSN-t (VITE_SENTRY_DSN); a kliens hibáit (4xx) nem jelentjük
 const sentryDsn = import.meta.env.VITE_SENTRY_DSN

@@ -1,3 +1,6 @@
+/* Rétegsorrend: Tailwind (átmenetileg) → Vuetify → saját komponensek / utilityk. A Vuetify felülírja a Tailwind alapreset-jét. */
+@layer theme, base, vuetify-core, vuetify-components, vuetify-overrides, components, vuetify-utilities, utilities, vuetify-final;
+
 @import 'tailwindcss';
 
 /* Design tokenek – a _kalenda-design képernyőterveiből */
