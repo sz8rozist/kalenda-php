@@ -3,11 +3,11 @@ defineProps<{ title: string; subtitle?: string }>()
 </script>
 
 <template>
-  <header class="mb-6 flex flex-wrap items-start justify-between gap-3">
+  <header class="d-flex flex-wrap align-start justify-space-between ga-3 mb-6">
     <div>
-      <h1 class="m-0 font-display text-[28px] font-extrabold">{{ title }}</h1>
-      <p v-if="subtitle" class="mb-0 mt-1 text-muted">{{ subtitle }}</p>
+      <h1 class="text-h5 font-weight-bold ma-0">{{ title }}</h1>
+      <p v-if="subtitle" class="text-medium-emphasis mt-1 mb-0">{{ subtitle }}</p>
     </div>
-    <div class="flex flex-wrap gap-2"><slot name="actions" /></div>
+    <div class="d-flex flex-wrap ga-2"><slot name="actions" /></div>
   </header>
 </template>

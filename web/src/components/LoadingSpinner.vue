@@ -5,11 +5,8 @@ withDefaults(defineProps<{ size?: 'md' | 'sm'; label?: string }>(), { size: 'md'
 </script>
 
 <template>
-  <div role="status" aria-live="polite" class="flex" :class="size === 'sm' ? 'justify-start py-2' : 'justify-center py-10'">
-    <span
-      class="animate-spin rounded-full border-brand-soft border-t-brand"
-      :class="size === 'sm' ? 'size-5 border-2' : 'size-8 border-[3px]'"
-    />
+  <div role="status" aria-live="polite" class="d-flex" :class="size === 'sm' ? 'justify-start py-2' : 'justify-center py-10'">
+    <v-progress-circular indeterminate color="primary" :size="size === 'sm' ? 20 : 36" :width="size === 'sm' ? 2 : 3" />
     <span class="sr-only">{{ label }}</span>
   </div>
 </template>
