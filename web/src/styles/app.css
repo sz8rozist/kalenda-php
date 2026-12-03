@@ -43,7 +43,13 @@ html, body { margin: 0; font-family: var(--font-sans); }
 .v-application, .v-btn, .v-field, .v-label, .v-list-item, .v-chip, .v-tab, .v-alert, .v-table, .v-card, .v-overlay-container { font-family: var(--font-sans); }
 [class*='text-headline-'], [class*='text-display-'] { font-family: var(--font-display) !important; }
 .v-application { font-family: var(--font-sans); letter-spacing: 0; }
-:focus-visible { outline: 3px solid rgb(var(--v-theme-primary)); outline-offset: 2px; }
+/* Fókusz: a Vuetify-komponensek (mezők, gombok, listák…) saját fókuszjelzést kapnak, ezért rájuk nem tesszük a globális keretet is */
+:focus-visible { outline: 2px solid rgb(var(--v-theme-primary)); outline-offset: 2px; }
+.v-field :focus-visible, .v-selection-control :focus-visible, .v-btn:focus-visible, .v-chip:focus-visible, .v-tab:focus-visible,
+.v-list-item:focus-visible, .v-expansion-panel-title:focus-visible, .v-pagination__item:focus-visible, .v-slide-group__container :focus-visible { outline: none; }
+/* Mező-fókusz: vékony (1px) elsődleges színű keret + halvány külső gyűrű a vastag 2px-es helyett */
+.v-field--variant-outlined.v-field--focused .v-field__outline { --v-field-border-width: 1px; --v-field-border-opacity: 1; }
+.v-field.v-field--focused:not(.v-field--error) { box-shadow: 0 0 0 3px rgba(var(--v-theme-primary), 0.14); }
 
 /* Cím-betűtípus és tipográfiai segédek */
 .font-display, .v-application h1, .v-application h2 { font-family: var(--font-display); }
