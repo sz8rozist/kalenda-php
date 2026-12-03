@@ -110,7 +110,7 @@ const total = () => items.value.reduce((s, i) => s + Math.round((i.qty || 0) * (
 <template>
   <PageHeader title="Árajánlatok" subtitle="Állíts össze ajánlatot, és ha a vevő elfogadta, alakítsd egy lépésben számlává.">
     <template #actions>
-      <v-btn color="primary" type="button" @click="startNew">Új ajánlat</v-btn>
+      <v-btn color="primary" type="button" @click="startNew" prepend-icon="$plus">Új ajánlat</v-btn>
     </template>
   </PageHeader>
 
@@ -129,12 +129,12 @@ const total = () => items.value.reduce((s, i) => s + Math.round((i.qty || 0) * (
     <h3 class="mb-2 mt-2 font-display text-body-large font-weight-bold">Tételek</h3>
     <p v-if="form.error('items')" class="mb-2 fs-13 font-weight-medium text-error">{{ form.error('items') }}</p>
     <div v-for="(it, i) in items" :key="i" class="mb-3 d-grid align-start ga-2 cols-sm-xf30b58">
-      <div><v-text-field density="compact" label="Megnevezés" v-model="it.name" placeholder="Megnevezés" aria-label="Megnevezés" class="mt-0" /><p v-if="form.error(`items.${i}.name`)" class="mt-1 fs-13 font-weight-medium text-error">{{ form.error(`items.${i}.name`) }}</p></div>
-      <div><v-text-field density="compact" type="number" label="Mennyiség" v-model.number="it.qty" min="0" step="any" aria-label="Mennyiség" class="mt-0" /><p v-if="form.error(`items.${i}.qty`)" class="mt-1 fs-13 font-weight-medium text-error">{{ form.error(`items.${i}.qty`) }}</p></div>
-      <div><v-text-field density="compact" type="number" label="Bruttó egységár (Ft)" v-model.number="it.unit_price_huf" min="0" aria-label="Bruttó egységár (Ft)" class="mt-0" /><p v-if="form.error(`items.${i}.unit_price_huf`)" class="mt-1 fs-13 font-weight-medium text-error">{{ form.error(`items.${i}.unit_price_huf`) }}</p></div>
+      <div><v-text-field density="compact" hide-details label="Megnevezés" v-model="it.name" placeholder="Megnevezés" aria-label="Megnevezés" class="mt-0" /><p v-if="form.error(`items.${i}.name`)" class="mt-1 fs-13 font-weight-medium text-error">{{ form.error(`items.${i}.name`) }}</p></div>
+      <div><v-text-field density="compact" hide-details type="number" label="Mennyiség" v-model.number="it.qty" min="0" step="any" aria-label="Mennyiség" class="mt-0" /><p v-if="form.error(`items.${i}.qty`)" class="mt-1 fs-13 font-weight-medium text-error">{{ form.error(`items.${i}.qty`) }}</p></div>
+      <div><v-text-field density="compact" hide-details type="number" label="Bruttó egységár (Ft)" v-model.number="it.unit_price_huf" min="0" aria-label="Bruttó egységár (Ft)" class="mt-0" /><p v-if="form.error(`items.${i}.unit_price_huf`)" class="mt-1 fs-13 font-weight-medium text-error">{{ form.error(`items.${i}.unit_price_huf`) }}</p></div>
       <v-btn variant="outlined" type="button" :disabled="items.length === 1" aria-label="Tétel törlése" @click="items.splice(i, 1)">✕</v-btn>
     </div>
-    <v-btn variant="outlined" type="button" @click="items.push({ name: '', qty: 1, unit_price_huf: 0 })" class="mb-4">+ Tétel</v-btn>
+    <v-btn variant="outlined" type="button" @click="items.push({ name: '', qty: 1, unit_price_huf: 0 })" class="mb-4" prepend-icon="$plus">Tétel</v-btn>
     <p class="mb-4 mt-0 text-body-medium text-medium-emphasis">Összesen (bruttó): <b >{{ formatHuf(total()) }}</b></p>
     <div class="d-flex ga-3"><v-btn color="primary" type="submit" :disabled="form.busy.value">Mentés</v-btn><v-btn variant="outlined" type="button" @click="showForm = false">Mégse</v-btn></div>
   </form>
@@ -159,7 +159,7 @@ const total = () => items.value.reduce((s, i) => s + Math.round((i.qty || 0) * (
         <div class="d-flex flex-wrap align-center ga-4 text-body-medium font-weight-medium">
           <b class="text-body-large">{{ formatHuf(q.total_huf) }}</b>
           <template v-if="q.status !== 'converted'">
-            <v-select density="compact" label="Állapot" :items="[{ title: 'piszkozat', value: 'draft' }, { title: 'elküldve', value: 'sent' }, { title: 'elfogadva', value: 'accepted' }]" :value="q.status" aria-label="Állapot" @change="setStatus(q, ($event.target as HTMLSelectElement).value as Quote['status'])" class="h-9 w-40 py-0 text-body-medium mt-0" />
+            <v-select density="compact" hide-details label="Állapot" :items="[{ title: 'piszkozat', value: 'draft' }, { title: 'elküldve', value: 'sent' }, { title: 'elfogadva', value: 'accepted' }]" :value="q.status" aria-label="Állapot" @change="setStatus(q, ($event.target as HTMLSelectElement).value as Quote['status'])" class="h-9 w-40 py-0 text-body-medium mt-0" />
             <v-btn variant="text" size="small" density="comfortable" color="primary" type="button" @click="startEdit(q)">Szerkesztés</v-btn>
             <v-btn color="primary" size="small" type="button" @click="convert(q)" class="text-body-medium">Számlává alakítás</v-btn>
             <v-btn variant="text" size="small" density="comfortable" color="error" type="button" @click="remove(q)">Törlés</v-btn>

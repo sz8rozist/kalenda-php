@@ -40,8 +40,8 @@ const date = (iso: string | null) => (iso ? iso.slice(0, 10) : '')
   <PageHeader title="Vállalkozások" subtitle="Az összes regisztrált vállalkozás." />
 
   <div class="mb-4 d-flex flex-wrap ga-3">
-    <v-text-field density="compact" v-model="search" placeholder="Keresés névre vagy e-mailre" class="mw-320 mt-0" />
-    <v-select density="compact" :items="[{ title: 'Minden csomag', value: '' }, { title: 'Próba', value: 'trial' }, { title: 'Alap', value: 'basic' }, { title: 'Profi', value: 'professional' }]" v-model="plan" class="mw-200 mt-0" />
+    <v-text-field density="compact" hide-details v-model="search" placeholder="Keresés névre vagy e-mailre" class="mw-320 mt-0" />
+    <v-select density="compact" hide-details :items="[{ title: 'Minden csomag', value: '' }, { title: 'Próba', value: 'trial' }, { title: 'Alap', value: 'basic' }, { title: 'Profi', value: 'professional' }]" v-model="plan" class="mw-200 mt-0" />
   </div>
 
   <LoadingSpinner v-if="!rows" />

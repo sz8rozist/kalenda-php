@@ -110,7 +110,7 @@ async function sellProduct(p: Product) {
 
 <template>
   <PageHeader title="Termékek" subtitle="Készlet és termékeladás.">
-    <template #actions><v-btn color="primary" type="button" @click="startNew">Új termék</v-btn></template>
+    <template #actions><v-btn color="primary" type="button" @click="startNew" prepend-icon="$plus">Új termék</v-btn></template>
   </PageHeader>
 
   <FormMessage :text="message" tone="ok" />
@@ -137,7 +137,7 @@ async function sellProduct(p: Product) {
   </Modal>
 
   <div class="mb-5 d-flex flex-wrap align-center ga-4">
-    <v-text-field density="compact" type="search" label="Keresés" v-model="search" placeholder="Keresés név vagy cikkszám szerint" aria-label="Keresés" class="mw-320 mt-0" />
+    <v-text-field density="compact" hide-details type="search" label="Keresés" v-model="search" placeholder="Keresés név vagy cikkszám szerint" aria-label="Keresés" class="mw-320 mt-0" />
     <v-checkbox v-model="lowStock" label="Csak alacsony készlet" />
   </div>
 

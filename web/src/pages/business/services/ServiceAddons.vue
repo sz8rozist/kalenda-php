@@ -6,7 +6,7 @@ import PageHeader from '@/components/PageHeader.vue'
 import { useForm } from '@/composables/useForm'
 import { api } from '@/lib/api'
 import { formatHuf, type Service, type ServiceAddon } from '@/types/offering'
-import { Pencil, Plus, Trash2 } from 'lucide-vue-next'
+import { Pencil, Trash2 } from 'lucide-vue-next'
 import { onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 
@@ -67,7 +67,7 @@ function serviceNames(addon: ServiceAddon): string {
   <PageHeader title="Kiegészítők" subtitle="Foglaláskor választható extrák (pl. hajpakolás), amelyek növelik az árat és az időtartamot.">
     <template #actions>
       <v-btn variant="outlined" :to="`/business/${businessId}/services`">← Szolgáltatások</v-btn>
-      <v-btn color="primary" type="button" @click="startNew"><Plus :size="18" /> Új kiegészítő</v-btn>
+      <v-btn color="primary" type="button" @click="startNew" prepend-icon="$plus">Új kiegészítő</v-btn>
     </template>
   </PageHeader>
 

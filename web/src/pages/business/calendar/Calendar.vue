@@ -10,7 +10,7 @@ import { addDays, addMonths, monthGrid, monthLabel, startOfWeek, toISO, weekDays
 import { useBusinessStore } from '@/stores/business'
 import type { CalendarData } from '@/types/booking'
 import type { Staff } from '@/types/offering'
-import { ChevronLeft, ChevronRight, Plus } from 'lucide-vue-next'
+import { ChevronLeft, ChevronRight } from 'lucide-vue-next'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
@@ -94,7 +94,7 @@ const create = (date: string) => router.push({ path: `${base}/appointments/creat
 <template>
   <PageHeader title="Naptár" subtitle="Foglalások, szabadnapok és zárvatartások.">
     <template #actions>
-      <v-btn color="primary" :to="`${base}/appointments/create`"><Plus :size="18" /> Új foglalás</v-btn>
+      <v-btn color="primary" :to="`${base}/appointments/create`" prepend-icon="$plus">Új foglalás</v-btn>
     </template>
   </PageHeader>
 
@@ -111,7 +111,7 @@ const create = (date: string) => router.push({ path: `${base}/appointments/creat
       </div>
       <h2 class="ma-0 font-display text-title-large font-weight-bold">{{ title }}</h2>
 
-      <v-select density="compact" label="Munkatárs szűrő" :items="[{ name: 'Minden munkatárs', id: '' }, ...staff]" item-title="name" item-value="id" v-if="team" v-model="staffFilter" aria-label="Munkatárs szűrő" class="h-10 w-48 mt-0" />
+      <v-select density="compact" hide-details label="Munkatárs szűrő" :items="[{ name: 'Minden munkatárs', id: '' }, ...staff]" item-title="name" item-value="id" v-if="team" v-model="staffFilter" aria-label="Munkatárs szűrő" class="h-10 w-48 mt-0" />
       <v-checkbox v-model="showCancelled" label="Lemondottak is" />
     </template>
   </div>

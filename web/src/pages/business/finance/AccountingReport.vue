@@ -59,7 +59,7 @@ const { page: svcPage, items: svcItems, total: svcTotal, totalPages: svcPages } 
 <template>
   <PageHeader title="Könyvelői riport" subtitle="Havi összesítő a könyvelőnek – nem könyvelés és nem bevallás.">
     <template #actions>
-      <v-text-field density="compact" type="month" label="Hónap" v-model="month" aria-label="Hónap" class="w-44 mt-0" />
+      <v-text-field density="compact" hide-details type="month" label="Hónap" v-model="month" aria-label="Hónap" class="w-44 mt-0" />
       <v-btn color="primary" :href="`/api/v1/businesses/${businessId}/reports/accounting/download?month=${month}`">Letöltés (ZIP)</v-btn>
     </template>
   </PageHeader>

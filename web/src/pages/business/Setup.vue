@@ -140,7 +140,7 @@ async function cancelRegistration() {
               <v-text-field type="number" label="Ár (Ft)" :error-messages="form.error(`services.${i}.price_huf`)" hint="opcionális" persistent-hint :id="`sprice${i}`" v-model.number="row.price_huf" min="0" step="500" :for="`sprice${i}`" />
             </div>
           </div>
-          <v-btn variant="outlined" type="button" @click="services.push({ name: '', duration_minutes: 30, price_huf: null })" class="w-100"><Plus :size="18" /> Újabb szolgáltatás</v-btn>
+          <v-btn variant="outlined" type="button" @click="services.push({ name: '', duration_minutes: 30, price_huf: null })" class="w-100" prepend-icon="$plus">Újabb szolgáltatás</v-btn>
         </template>
 
         <!-- 3. lépés (csak csapat módban) -->

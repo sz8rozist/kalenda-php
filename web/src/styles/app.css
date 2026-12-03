@@ -31,7 +31,17 @@
   button, input, select, textarea { font: inherit; color: inherit; }
 }
 
-html, body { margin: 0; }
+/* A Vuetify tipográfiai osztályai ezekből a változókból veszik a betűtípust (alapból Roboto) */
+:root {
+  --v-font-body: 'Figtree', system-ui, sans-serif;
+  --v-font-heading: 'Bricolage Grotesque', 'Figtree', sans-serif;
+  --v-font-display: 'Bricolage Grotesque', 'Figtree', sans-serif;
+  --v-font-title: 'Figtree', system-ui, sans-serif;
+  --v-font-label: 'Figtree', system-ui, sans-serif;
+}
+html, body { margin: 0; font-family: var(--font-sans); }
+.v-application, .v-btn, .v-field, .v-label, .v-list-item, .v-chip, .v-tab, .v-alert, .v-table, .v-card, .v-overlay-container { font-family: var(--font-sans); }
+[class*='text-headline-'], [class*='text-display-'] { font-family: var(--font-display) !important; }
 .v-application { font-family: var(--font-sans); letter-spacing: 0; }
 :focus-visible { outline: 3px solid rgb(var(--v-theme-primary)); outline-offset: 2px; }
 

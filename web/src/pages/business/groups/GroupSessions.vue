@@ -50,7 +50,7 @@ const day = (iso: string) => parseISO(dateOf(iso)).toLocaleDateString('hu-HU', {
 <template>
   <PageHeader title="Csoportos alkalmak" subtitle="Előre kiírt, létszámkorlátos alkalmak – az ügyfelek a foglalási oldalon jelentkezhetnek.">
     <template #actions>
-      <v-btn color="primary" :to="`${base}/group-sessions/create`">Új alkalom</v-btn>
+      <v-btn color="primary" :to="`${base}/group-sessions/create`" prepend-icon="$plus">Új alkalom</v-btn>
     </template>
   </PageHeader>
 

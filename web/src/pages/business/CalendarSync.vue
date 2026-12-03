@@ -49,7 +49,7 @@ async function regenerate() {
     <p v-if="error" class="mb-3 text-body-medium text-error">{{ error }}</p>
     <label class="mb-1 d-block text-body-medium font-weight-medium" for="feed">Feliratkozási link (iCal)</label>
     <div class="d-flex ga-2">
-      <v-text-field density="compact" id="feed" readonly :value="url" @focus="($event.target as HTMLInputElement).select()" class="flex-grow-1 mt-0" />
+      <v-text-field density="compact" hide-details id="feed" readonly :value="url" @focus="($event.target as HTMLInputElement).select()" class="flex-grow-1 mt-0" />
       <v-btn color="primary" type="button" :disabled="!url" @click="copy">{{ copied ? 'Másolva' : 'Másolás' }}</v-btn>
     </div>
     <ul class="mb-4 mt-4 list-disc ps-5 text-body-medium text-medium-emphasis">

@@ -38,10 +38,10 @@ export const vuetify = createVuetify({
   // Alapértelmezések: a mostani felület formáihoz igazítva (kerekített, kontúros mezők, nagybetűsítés nélküli gombok)
   defaults: {
     VBtn: { rounded: 'lg', class: 'text-none font-weight-bold', style: 'letter-spacing: 0' },
-    VTextField: { variant: 'outlined', density: 'comfortable', color: 'primary', hideDetails: 'auto' },
-    VTextarea: { variant: 'outlined', density: 'comfortable', color: 'primary', hideDetails: 'auto' },
-    VSelect: { variant: 'outlined', density: 'comfortable', color: 'primary', hideDetails: 'auto' },
-    VAutocomplete: { variant: 'outlined', density: 'comfortable', color: 'primary', hideDetails: 'auto' },
+    VTextField: { variant: 'outlined', density: 'comfortable', color: 'primary' },
+    VTextarea: { variant: 'outlined', density: 'comfortable', color: 'primary' },
+    VSelect: { variant: 'outlined', density: 'comfortable', color: 'primary' },
+    VAutocomplete: { variant: 'outlined', density: 'comfortable', color: 'primary' },
     VCheckbox: { color: 'primary', hideDetails: 'auto', density: 'comfortable' },
     VSwitch: { color: 'primary', hideDetails: 'auto', inset: true },
     VRadioGroup: { color: 'primary', hideDetails: 'auto' },

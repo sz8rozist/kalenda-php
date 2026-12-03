@@ -51,7 +51,7 @@ const flagged = (noShows: number) => data.value?.no_show_threshold != null && no
 <template>
   <PageHeader title="Ügyfelek" subtitle="Mindenki, akinek volt foglalása nálad – statisztikával és belső jegyzettel." />
 
-  <v-text-field density="compact" type="search" label="Keresés" v-model="search" placeholder="Keresés név, e-mail vagy telefon szerint" aria-label="Keresés" class="mb-5 mw-420 mt-0" />
+  <v-text-field density="compact" hide-details type="search" label="Keresés" v-model="search" placeholder="Keresés név, e-mail vagy telefon szerint" aria-label="Keresés" class="mb-5 mw-420 mt-0" />
 
   <FormMessage :text="error" />
   <LoadingSpinner v-if="loading && !data" />

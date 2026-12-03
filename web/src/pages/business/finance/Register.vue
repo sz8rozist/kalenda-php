@@ -72,7 +72,7 @@ const reopen = () => (window.confirm('Feloldod a zárást?') ? run(() => api(`${
   <PageHeader title="Pénztár" subtitle="Napi forgalom, helyszíni fizetések és napi zárás.">
     <template #actions>
       <v-btn variant="outlined" type="button" @click="shift(-1)">←</v-btn>
-      <v-text-field density="compact" type="date" label="Nap" v-model="date" aria-label="Nap" class="w-44 mt-0" />
+      <v-text-field density="compact" hide-details type="date" label="Nap" v-model="date" aria-label="Nap" class="w-44 mt-0" />
       <v-btn variant="outlined" type="button" @click="shift(1)">→</v-btn>
     </template>
   </PageHeader>

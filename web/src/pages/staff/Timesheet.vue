@@ -34,7 +34,7 @@ const { page: svcPage, items: svcItems, total: svcTotal, totalPages: svcPages } 
 
 <template>
   <PageHeader title="Munkaidőm" subtitle="A havi munkaidő-összesítőd és a műszakjaid.">
-    <template #actions><v-text-field density="compact" type="month" v-model="month" class="h-10 mt-0" /></template>
+    <template #actions><v-text-field density="compact" hide-details type="month" v-model="month" class="h-10 mt-0" /></template>
   </PageHeader>
 
   <template v-if="data">

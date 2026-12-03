@@ -64,7 +64,7 @@ const remove = (s: Staff) =>
 <template>
   <PageHeader title="Munkatársak" subtitle="Saját munkaidővel, szolgáltatásokkal és – ha szeretnéd – bejelentkezési fiókkal.">
     <template #actions>
-      <v-btn color="primary" :to="`${base}/staff/create`">Új munkatárs</v-btn>
+      <v-btn color="primary" :to="`${base}/staff/create`" prepend-icon="$plus">Új munkatárs</v-btn>
     </template>
   </PageHeader>
 

@@ -26,6 +26,6 @@ onMounted(async () => {
     <p class="text-medium-emphasis">
       Többé nem küldünk értesítőt a(z) <b>{{ result.service_name }}</b> szolgáltatásról ({{ result.business_name }}).
     </p>
-    <v-btn color="primary" v-if="result.business_slug" :to="`/booking/${result.business_slug}`">Új időpont foglalása</v-btn>
+    <v-btn color="primary" v-if="result.business_slug" :to="`/booking/${result.business_slug}`" prepend-icon="$plus">Új időpont foglalása</v-btn>
   </v-card>
 </template>

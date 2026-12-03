@@ -174,7 +174,7 @@ async function submit() {
     <v-chip-group v-model="date" mandatory show-arrows class="mb-2" aria-label="Nap">
       <v-chip v-for="d in days" :key="d.toISOString()" :value="toISO(d)" filter variant="outlined" color="primary">{{ dayName(d) }} {{ d.getDate() }}</v-chip>
     </v-chip-group>
-    <v-text-field density="compact" type="date" label="Másik nap" v-model="date" :min="toISO(new Date())" aria-label="Másik nap" class="mb-5 w-48 mt-0" />
+    <v-text-field density="compact" hide-details type="date" label="Másik nap" v-model="date" :min="toISO(new Date())" aria-label="Másik nap" class="mb-5 w-48 mt-0" />
 
     <h3 class="text-body-medium font-weight-bold mb-1">Kezdés</h3>
     <p v-if="!resourceId" class="text-body-medium text-medium-emphasis">Válassz pályát / termet.</p>

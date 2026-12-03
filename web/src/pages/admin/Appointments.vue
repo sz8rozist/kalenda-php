@@ -31,8 +31,8 @@ const huf = (n: number | null) => (n === null ? '–' : `${n.toLocaleString('hu-
   <PageHeader title="Foglalások" subtitle="Az összes vállalkozás foglalása, legújabb elöl." />
 
   <div class="mb-4 d-flex flex-wrap ga-3">
-    <v-select density="compact" :items="[{ title: 'Minden státusz', value: '' }, ...Object.entries(STATUS_LABEL).map(([k, l]) => ({ title: `${l}`, value: k }))]" v-model="status" class="mw-220 mt-0" />
-    <v-text-field density="compact" type="date" v-model="date" class="mw-200 mt-0" />
+    <v-select density="compact" hide-details :items="[{ title: 'Minden státusz', value: '' }, ...Object.entries(STATUS_LABEL).map(([k, l]) => ({ title: `${l}`, value: k }))]" v-model="status" class="mw-220 mt-0" />
+    <v-text-field density="compact" hide-details type="date" v-model="date" class="mw-200 mt-0" />
     <v-btn variant="outlined" size="small" v-if="date" type="button" @click="date = ''">Nap törlése</v-btn>
   </div>
 

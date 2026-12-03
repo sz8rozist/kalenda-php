@@ -145,7 +145,7 @@ const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ b
         <a href="#gyik" @click.prevent="scrollTo('gyik')">GYIK</a>
         <RouterLink to="/foglalasaim">Foglalásaim</RouterLink>
         <RouterLink to="/login" class="login">Bejelentkezés</RouterLink>
-        <v-btn to="/register" color="#0a3d57" variant="flat" size="large">Próbáld ki ingyen</v-btn>
+        <v-btn to="/register" color="#0a3d57" variant="flat" size="large" class="on-dark">Próbáld ki ingyen</v-btn>
       </nav>
     </header>
 
@@ -158,11 +158,11 @@ const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ b
           a készletet és a csapatod munkaidejét – Excel és füzet nélkül.
         </p>
         <div class="actions">
-          <v-btn to="/register" color="primary" variant="flat" size="x-large" class="hero-btn">
+          <v-btn to="/register" color="primary" variant="flat" size="x-large" class="hero-btn on-dark">
             Próbáld ki 14 napig ingyen
             <template #append><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></template>
           </v-btn>
-          <v-btn href="#funkciok" color="white" variant="flat" size="x-large" class="hero-btn" @click.prevent="scrollTo('funkciok')">Mit tud a Kalenda?</v-btn>
+          <v-btn href="#funkciok" color="white" variant="flat" size="x-large" class="hero-btn on-light" @click.prevent="scrollTo('funkciok')">Mit tud a Kalenda?</v-btn>
         </div>
         <ul class="trust">
           <li v-for="t in trust" :key="t">
@@ -264,7 +264,7 @@ const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ b
               <li>Foglalási oldal, e-mail értesítők</li>
               <li>Nincs automatikus levonás – a próbaidő végén te választasz csomagot</li>
             </ul>
-            <v-btn to="/register" color="#eaf4fc" variant="flat" size="large" block class="plan-btn">Próbáld ki ingyen</v-btn>
+            <v-btn to="/register" color="#eaf4fc" variant="flat" size="large" block class="plan-btn on-light">Próbáld ki ingyen</v-btn>
           </div>
           <div v-if="basic" class="plan dark">
             <span class="plan-name">{{ basic.name }} <span class="popular">Népszerű</span></span>
@@ -277,7 +277,7 @@ const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ b
               <li>Foglalás-kiegészítők, várólista, ügyféltörzs</li>
               <li>Pénztár, kiadások, csoportos alkalmak és bérlés</li>
             </ul>
-            <v-btn to="/register" color="#97d7ff" variant="flat" size="large" block class="plan-btn">Ezt választom</v-btn>
+            <v-btn to="/register" color="#97d7ff" variant="flat" size="large" block class="plan-btn on-light">Ezt választom</v-btn>
           </div>
           <div v-if="pro" class="plan">
             <span class="plan-name">{{ pro.name }}</span>
@@ -291,7 +291,7 @@ const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ b
               <li>Készlet, beszerzés, munkaidő és bér</li>
               <li>Bérletek, hűségprogram, kampányok, tevékenységnapló, prioritásos support</li>
             </ul>
-            <v-btn to="/register" color="#eaf4fc" variant="flat" size="large" block class="plan-btn">Ezt választom</v-btn>
+            <v-btn to="/register" color="#eaf4fc" variant="flat" size="large" block class="plan-btn on-light">Ezt választom</v-btn>
           </div>
         </div>
         <p v-else class="muted">Az árak most nem tölthetők be.</p>
@@ -311,7 +311,7 @@ const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ b
           <h2>Kezdd el ma – öt perc alatt foglalható leszel.</h2>
           <p>14 napig ingyen, bankkártya nélkül. A próbaidő után választasz csomagot.</p>
         </div>
-        <v-btn to="/register" color="#97d7ff" variant="flat" size="x-large">Próbáld ki ingyen</v-btn>
+        <v-btn to="/register" color="#97d7ff" variant="flat" size="x-large" class="on-light">Próbáld ki ingyen</v-btn>
       </div>
     </section>
 
@@ -475,4 +475,7 @@ h2 { font-size: 42px; line-height: 1.05; }
 
 .hero-btn { text-transform: none; letter-spacing: 0; font-weight: 700; }
 .plan-btn { margin-top: auto; }
+.on-light { color: var(--k-ink) !important; }
+.on-dark { color: #fff !important; }
+.hero-btn, .plan-btn { text-transform: none; }
 </style>

@@ -42,9 +42,9 @@ async function copy() {
         </v-radio>
       </v-radio-group>
       <div v-if="mode === 'fixed'" class="mb-3">
-        <v-text-field density="compact" type="number" id="h" v-model.number="height" min="400" max="2000" step="20" class="w-32 mt-0" />
+        <v-text-field density="compact" hide-details type="number" id="h" v-model.number="height" min="400" max="2000" step="20" class="w-32 mt-0" />
       </div>
-      <v-textarea density="compact" readonly :value="snippet" @focus="($event.target as HTMLTextAreaElement).select()" class="mb-3 h-36 font-mono text-body-small mt-0" />
+      <v-textarea density="compact" hide-details readonly :value="snippet" @focus="($event.target as HTMLTextAreaElement).select()" class="mb-3 h-36 font-mono text-body-small mt-0" />
       <v-btn color="primary" type="button" @click="copy">{{ copied ? 'Másolva' : 'Kód másolása' }}</v-btn>
       <p class="mb-0 mt-4 text-body-medium text-medium-emphasis">
         A bankkártyás előleg fizetése a Stripe oldalán történik (az nem nyílhat meg iframe-ben), a vendég a fizetés után a foglalás-kezelő oldalra érkezik, onnan vissza tud lépni a te oldaladra.

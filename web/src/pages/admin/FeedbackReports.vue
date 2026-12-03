@@ -47,8 +47,8 @@ const stamp = (iso: string | null) => (iso ? iso.slice(0, 16).replace('T', ' ') 
   <PageHeader title="Bejelentések" subtitle="A felhasználók hiba- és igénybejelentései." />
 
   <div class="mb-4 d-flex flex-wrap ga-3">
-    <v-select density="compact" :items="[{ title: 'Minden állapot', value: '' }, ...Object.entries(FEEDBACK_STATUS_LABEL).map(([k, l]) => ({ title: `${l}`, value: k }))]" v-model="status" class="mw-220 mt-0" />
-    <v-select density="compact" :items="[{ title: 'Hiba és igény', value: '' }, { title: 'Hiba', value: 'bug' }, { title: 'Igény', value: 'feature' }]" v-model="type" class="mw-200 mt-0" />
+    <v-select density="compact" hide-details :items="[{ title: 'Minden állapot', value: '' }, ...Object.entries(FEEDBACK_STATUS_LABEL).map(([k, l]) => ({ title: `${l}`, value: k }))]" v-model="status" class="mw-220 mt-0" />
+    <v-select density="compact" hide-details :items="[{ title: 'Hiba és igény', value: '' }, { title: 'Hiba', value: 'bug' }, { title: 'Igény', value: 'feature' }]" v-model="type" class="mw-200 mt-0" />
   </div>
 
   <LoadingSpinner v-if="!rows" />
@@ -71,9 +71,9 @@ const stamp = (iso: string | null) => (iso ? iso.slice(0, 16).replace('T', ' ') 
       <FormMessage :text="drafts[r.id]?.message" />
       <FormMessage v-if="saved === r.id" text="Mentve." tone="ok" />
       <div v-if="drafts[r.id]" class="d-grid ga-3 border-t bc-soft pt-3">
-        <v-textarea density="compact" v-model="drafts[r.id]!.admin_response" rows="2" placeholder="Válasz a felhasználónak (opcionális)" class="mt-0" />
+        <v-textarea density="compact" hide-details v-model="drafts[r.id]!.admin_response" rows="2" placeholder="Válasz a felhasználónak (opcionális)" class="mt-0" />
         <div class="d-flex flex-wrap ga-3">
-          <v-select density="compact" :items="Object.entries(FEEDBACK_STATUS_LABEL).map(([k, l]) => ({ title: `${l}`, value: k }))" v-model="drafts[r.id]!.status" class="mw-220 mt-0" />
+          <v-select density="compact" hide-details :items="Object.entries(FEEDBACK_STATUS_LABEL).map(([k, l]) => ({ title: `${l}`, value: k }))" v-model="drafts[r.id]!.status" class="mw-220 mt-0" />
           <v-btn color="primary" size="small" type="button" @click="save(r)">Mentés</v-btn>
         </div>
       </div>

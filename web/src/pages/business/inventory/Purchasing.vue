@@ -142,8 +142,8 @@ async function confirmReceive() {
 <template>
   <PageHeader title="Beszerzés" subtitle="Beszállítók és beszerzési rendelések – bevételezéskor nő a készlet.">
     <template #actions>
-      <v-btn color="primary" v-if="tab === 'orders'" type="button" :disabled="!suppliers.length" :title="!suppliers.length ? 'Előbb vegyél fel egy beszállítót a Beszállítók fülön' : undefined" @click="newOrder">Új rendelés</v-btn>
-      <v-btn color="primary" v-else type="button" @click="newSupplier">Új beszállító</v-btn>
+      <v-btn color="primary" v-if="tab === 'orders'" type="button" :disabled="!suppliers.length" :title="!suppliers.length ? 'Előbb vegyél fel egy beszállítót a Beszállítók fülön' : undefined" @click="newOrder" prepend-icon="$plus">Új rendelés</v-btn>
+      <v-btn color="primary" v-else type="button" @click="newSupplier" prepend-icon="$plus">Új beszállító</v-btn>
     </template>
   </PageHeader>
 
@@ -199,13 +199,13 @@ async function confirmReceive() {
       </div>
       <div class="mb-3 d-flex align-center justify-space-between"><h3 class="ma-0 font-display text-body-large font-weight-bold">Tételek</h3><v-btn variant="outlined" type="button" @click="suggest">Javaslat az alacsony készletből</v-btn></div>
       <div v-for="(l, i) in lines" :key="i" class="mb-3 d-grid align-start ga-2 cols-sm-xff0c37">
-        <v-select density="compact" label="Termék" :items="[{ name: 'Szabad tétel', id: null }, ...products]" item-title="name" item-value="id" v-model="l.product_id" aria-label="Termék" @change="pickProduct(l)" class="mt-0" />
-        <div><v-text-field density="compact" label="Megnevezés" v-model="l.description" placeholder="Megnevezés" aria-label="Megnevezés" class="mt-0" /><p v-if="oform.error(`items.${i}.description`)" class="mt-1 fs-13 font-weight-medium text-error">{{ oform.error(`items.${i}.description`) }}</p></div>
-        <div><v-text-field density="compact" type="number" label="Mennyiség" v-model.number="l.quantity" min="1" aria-label="Mennyiség" class="mt-0" /><p v-if="oform.error(`items.${i}.quantity`)" class="mt-1 fs-13 font-weight-medium text-error">{{ oform.error(`items.${i}.quantity`) }}</p></div>
-        <v-text-field density="compact" type="number" label="Egységár (Ft)" v-model.number="l.unit_cost_huf" min="0" aria-label="Egységár (Ft)" class="mt-0" />
+        <v-select density="compact" hide-details label="Termék" :items="[{ name: 'Szabad tétel', id: null }, ...products]" item-title="name" item-value="id" v-model="l.product_id" aria-label="Termék" @change="pickProduct(l)" class="mt-0" />
+        <div><v-text-field density="compact" hide-details label="Megnevezés" v-model="l.description" placeholder="Megnevezés" aria-label="Megnevezés" class="mt-0" /><p v-if="oform.error(`items.${i}.description`)" class="mt-1 fs-13 font-weight-medium text-error">{{ oform.error(`items.${i}.description`) }}</p></div>
+        <div><v-text-field density="compact" hide-details type="number" label="Mennyiség" v-model.number="l.quantity" min="1" aria-label="Mennyiség" class="mt-0" /><p v-if="oform.error(`items.${i}.quantity`)" class="mt-1 fs-13 font-weight-medium text-error">{{ oform.error(`items.${i}.quantity`) }}</p></div>
+        <v-text-field density="compact" hide-details type="number" label="Egységár (Ft)" v-model.number="l.unit_cost_huf" min="0" aria-label="Egységár (Ft)" class="mt-0" />
         <v-btn variant="outlined" type="button" :disabled="lines.length === 1" aria-label="Tétel törlése" @click="lines.splice(i, 1)">✕</v-btn>
       </div>
-      <v-btn variant="outlined" type="button" @click="lines.push({ product_id: null, description: '', quantity: 1, unit_cost_huf: 0 })" class="mb-4">+ Tétel</v-btn>
+      <v-btn variant="outlined" type="button" @click="lines.push({ product_id: null, description: '', quantity: 1, unit_cost_huf: 0 })" class="mb-4" prepend-icon="$plus">Tétel</v-btn>
       <p class="mb-4 mt-0 text-body-medium text-medium-emphasis">Összesen: <b >{{ formatHuf(total) }}</b></p>
       <div class="d-flex ga-3"><v-btn color="primary" type="submit" :disabled="oform.busy.value">Mentés</v-btn><v-btn variant="outlined" type="button" @click="showOrder = false">Mégse</v-btn></div>
     </form>
@@ -214,7 +214,7 @@ async function confirmReceive() {
     <v-card v-if="receiving" class="mb-6 mw-640 pa-6">
       <h2 class="mb-3 mt-0 font-display text-title-large font-weight-bold">Bevételezés – {{ receiving.number }}</h2>
       <p class="mt-0 text-body-medium text-medium-emphasis">Add meg a ténylegesen kapott mennyiséget; a készlet ennyivel nő, és az összeg anyagköltség-kiadásként is rögzül.</p>
-      <div v-for="i in receiving.items" :key="i.id" class="mb-2 d-flex align-center justify-space-between ga-3 text-body-medium"><span>{{ i.description }} <span class="text-medium-emphasis">(rendelt: {{ i.quantity }})</span></span><v-text-field density="compact" type="number" v-model.number="received[i.id]" min="0" class="w-24 mt-0" /></div>
+      <div v-for="i in receiving.items" :key="i.id" class="mb-2 d-flex align-center justify-space-between ga-3 text-body-medium"><span>{{ i.description }} <span class="text-medium-emphasis">(rendelt: {{ i.quantity }})</span></span><v-text-field density="compact" hide-details type="number" v-model.number="received[i.id]" min="0" class="w-24 mt-0" /></div>
       <div class="mt-4 d-flex ga-3"><v-btn color="primary" type="button" @click="confirmReceive">Bevételezés</v-btn><v-btn variant="outlined" type="button" @click="receiving = null">Mégse</v-btn></div>
     </v-card>
 

@@ -67,9 +67,9 @@ async function save() {
           <span class="w-28 font-weight-medium">{{ DAY_NAMES[row.day_of_week] }}</span>
           <v-checkbox v-model="row.is_closed" label="Zárva" />
           <template v-if="!row.is_closed">
-            <v-text-field density="compact" type="time" v-model="row.open_at" :aria-label="`${DAY_NAMES[row.day_of_week]} nyitás`" class="h-10 w-28 mt-0" />
+            <v-text-field density="compact" hide-details type="time" v-model="row.open_at" :aria-label="`${DAY_NAMES[row.day_of_week]} nyitás`" class="h-10 w-28 mt-0" />
             <span class="text-medium-emphasis">–</span>
-            <v-text-field density="compact" type="time" v-model="row.close_at" :aria-label="`${DAY_NAMES[row.day_of_week]} zárás`" class="h-10 w-28 mt-0" />
+            <v-text-field density="compact" hide-details type="time" v-model="row.close_at" :aria-label="`${DAY_NAMES[row.day_of_week]} zárás`" class="h-10 w-28 mt-0" />
           </template>
         </div>
         <p v-if="form.error(`hours.${i}.close_at`) || form.error(`hours.${i}.day_of_week`)" class="mt-1 fs-13 font-weight-medium text-error" role="alert">

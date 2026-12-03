@@ -122,7 +122,7 @@ async function remove(e: Expense) {
   <PageHeader title="Kiadások" subtitle="Bérleti díj, anyagköltség és egyéb költségek – az ismétlődők havonta.">
     <template #actions>
       <v-btn variant="outlined" :href="`/api/v1${base}/export`">Havi összesítő (CSV)</v-btn>
-      <v-btn color="primary" type="button" @click="startNew">Új kiadás</v-btn>
+      <v-btn color="primary" type="button" @click="startNew" prepend-icon="$plus">Új kiadás</v-btn>
     </template>
   </PageHeader>
 

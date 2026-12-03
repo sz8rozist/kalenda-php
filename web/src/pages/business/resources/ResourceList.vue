@@ -42,8 +42,8 @@ async function remove(r: Staff) {
 <template>
   <PageHeader title="Pályák és termek" subtitle="Bérelhető helyszínek – a bérlés szolgáltatásokat (óradíjjal) rendeld hozzájuk.">
     <template #actions>
-      <v-btn variant="outlined" :to="`${base}/services/create`">Új bérlés-szolgáltatás</v-btn>
-      <v-btn color="primary" :to="`${base}/resources/create`">Új pálya / terem</v-btn>
+      <v-btn variant="outlined" :to="`${base}/services/create`" prepend-icon="$plus">Új bérlés-szolgáltatás</v-btn>
+      <v-btn color="primary" :to="`${base}/resources/create`" prepend-icon="$plus">Új pálya / terem</v-btn>
     </template>
   </PageHeader>
 

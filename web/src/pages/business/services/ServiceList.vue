@@ -6,7 +6,7 @@ import FormMessage from '@/components/FormMessage.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import { api } from '@/lib/api'
 import { formatHuf, type Service } from '@/types/offering'
-import { Pencil, Plus, Trash2 } from 'lucide-vue-next'
+import { Pencil, Trash2 } from 'lucide-vue-next'
 import { onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 
@@ -42,7 +42,7 @@ const { page: svcPage, items: svcItems, total: svcTotal, totalPages: svcPages } 
   <PageHeader title="Szolgáltatások" subtitle="Amit az ügyfelek lefoglalhatnak.">
     <template #actions>
       <v-btn variant="outlined" :to="`${base}/services/addons`">Kiegészítők</v-btn>
-      <v-btn color="primary" :to="`${base}/services/create`"><Plus :size="18" /> Új szolgáltatás</v-btn>
+      <v-btn color="primary" :to="`${base}/services/create`" prepend-icon="$plus">Új szolgáltatás</v-btn>
     </template>
   </PageHeader>
 

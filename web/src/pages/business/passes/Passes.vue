@@ -130,7 +130,7 @@ const detail = (t: PassType) => (t.kind === 'pass' ? `${t.sessions_count} alkalo
 
 <template>
   <PageHeader title="Bérletek és utalványok" subtitle="Előre fizetett alkalmak és ajándékutalványok – a kódot foglaláskor lehet beváltani.">
-    <template #actions><v-btn color="primary" type="button" @click="showCreate = !showCreate">Új konstrukció</v-btn></template>
+    <template #actions><v-btn color="primary" type="button" @click="showCreate = !showCreate" prepend-icon="$plus">Új konstrukció</v-btn></template>
   </PageHeader>
 
   <FormMessage :text="message" tone="ok" />

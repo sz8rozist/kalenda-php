@@ -106,9 +106,9 @@ async function savePay() {
 <template>
   <PageHeader title="Munkaidő és bér" subtitle="Műszakok, óraszám és becsült bér havonta.">
     <template #actions>
-      <v-text-field density="compact" type="month" label="Hónap" v-model="month" aria-label="Hónap" class="w-44 mt-0" />
+      <v-text-field density="compact" hide-details type="month" label="Hónap" v-model="month" aria-label="Hónap" class="w-44 mt-0" />
       <v-btn variant="outlined" :href="`/api/v1${base}/timesheet/export?month=${month}`">CSV</v-btn>
-      <v-btn color="primary" type="button" :disabled="closed()" @click="newEntry">Új műszak</v-btn>
+      <v-btn color="primary" type="button" :disabled="closed()" @click="newEntry" prepend-icon="$plus">Új műszak</v-btn>
     </template>
   </PageHeader>
 

@@ -36,7 +36,7 @@ async function remove(c: Campaign) {
 
 <template>
   <PageHeader title="Kampányok" subtitle="E-mail ajánlatok azoknak az ügyfeleknek, akik hozzájárultak a marketing-levelekhez.">
-    <template #actions><v-btn color="primary" :to="`${base}/campaigns/create`">Új kampány</v-btn></template>
+    <template #actions><v-btn color="primary" :to="`${base}/campaigns/create`" prepend-icon="$plus">Új kampány</v-btn></template>
   </PageHeader>
 
   <FormMessage :text="error" />

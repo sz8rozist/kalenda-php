@@ -40,8 +40,8 @@ const fmt = (iso: string) => `${iso.slice(0, 10)} ${iso.slice(11, 16)}`
 
 <template>
   <div class="mb-4 d-flex flex-wrap ga-3">
-    <v-text-field density="compact" type="search" label="Keresés" v-model="search" placeholder="Keresés: név, e-mail, telefon" aria-label="Keresés" class="w-64 mt-0" />
-    <v-select density="compact" label="Státusz szűrő" :items="[{ title: 'Minden státusz', value: '' }, ...Object.entries(STATUS_LABEL).map(([key, label]) => ({ title: `${label}`, value: key }))]" v-model="status" aria-label="Státusz szűrő" class="w-48 mt-0" />
+    <v-text-field density="compact" hide-details type="search" label="Keresés" v-model="search" placeholder="Keresés: név, e-mail, telefon" aria-label="Keresés" class="w-64 mt-0" />
+    <v-select density="compact" hide-details label="Státusz szűrő" :items="[{ title: 'Minden státusz', value: '' }, ...Object.entries(STATUS_LABEL).map(([key, label]) => ({ title: `${label}`, value: key }))]" v-model="status" aria-label="Státusz szűrő" class="w-48 mt-0" />
   </div>
 
   <LoadingSpinner v-if="loading" />

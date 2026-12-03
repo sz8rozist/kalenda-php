@@ -57,11 +57,11 @@ async function save() {
     <FormMessage :text="error" />
     <div v-for="(r, i) in rows" :key="i" class="mb-3 d-grid align-start ga-2 cols-sm-x2dbd1a">
       <div>
-        <v-select density="compact" label="Termék" :items="[{ name: 'Válassz…', id: null }, ...products]" item-title="name" item-value="id" v-model="r.product_id" aria-label="Termék" class="mt-0" />
+        <v-select density="compact" hide-details label="Termék" :items="[{ name: 'Válassz…', id: null }, ...products]" item-title="name" item-value="id" v-model="r.product_id" aria-label="Termék" class="mt-0" />
         <p v-if="errors[`materials.${i}.product_id`]" class="mt-1 fs-13 font-weight-medium text-error">{{ errors[`materials.${i}.product_id`]![0] }}</p>
       </div>
       <div>
-        <div class="d-flex align-center ga-1"><v-text-field density="compact" type="number" label="Mennyiség" v-model.number="r.quantity" min="0" step="any" aria-label="Mennyiség" class="mt-0" /><span class="text-body-medium text-medium-emphasis">{{ unit(r.product_id) }}</span></div>
+        <div class="d-flex align-center ga-1"><v-text-field density="compact" hide-details type="number" label="Mennyiség" v-model.number="r.quantity" min="0" step="any" aria-label="Mennyiség" class="mt-0" /><span class="text-body-medium text-medium-emphasis">{{ unit(r.product_id) }}</span></div>
         <p v-if="errors[`materials.${i}.quantity`]" class="mt-1 fs-13 font-weight-medium text-error">{{ errors[`materials.${i}.quantity`]![0] }}</p>
       </div>
       <v-btn variant="outlined" type="button" aria-label="Sor törlése" @click="rows.splice(i, 1)">✕</v-btn>

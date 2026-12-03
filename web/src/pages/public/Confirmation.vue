@@ -40,7 +40,7 @@ onMounted(async () => {
 
     <div class="mt-5 d-flex flex-wrap ga-3">
       <v-btn color="primary" :to="`/booking/manage/${token}`">Foglalás kezelése</v-btn>
-      <v-btn variant="outlined" :to="{ path: `${bookingBase()}/${slug}`, query: { service: appointment.service.id, staff: appointment.staff.id } }">Újabb foglalás</v-btn>
+      <v-btn variant="outlined" :to="{ path: `${bookingBase()}/${slug}`, query: { service: appointment.service.id, staff: appointment.staff.id } }" prepend-icon="$plus">Újabb foglalás</v-btn>
     </div>
     <p class="mt-4 text-body-medium text-medium-emphasis">Az összes foglalásodat a <RouterLink to="/foglalasaim" class="font-weight-medium text-primary">Foglalásaim</RouterLink> oldalon látod.</p>
     <p class="mt-4 text-body-medium text-medium-emphasis">Az időpont módosításához vagy lemondásához a levélben kapott linket is használhatod – jelszó nélkül.</p>

@@ -202,7 +202,7 @@ const total = () => items.value.reduce((s, i) => s + Math.round((i.qty || 0) * (
   <PageHeader title="Számlák" subtitle="Önálló számlák és nyugták, kintlévőségek.">
     <template #actions>
       <v-btn variant="outlined" :to="`/business/${businessId}/invoicing`">Számlázási beállítások</v-btn>
-      <v-btn color="primary" type="button" :disabled="!data?.meta.invoicing_ready" :title="data && !data.meta.invoicing_ready ? 'Előbb állítsd be a számlázást a Számlázási beállításoknál' : undefined" @click="newInvoice">Új {{ data?.meta.document_type === 'receipt' ? 'nyugta' : 'számla' }}</v-btn>
+      <v-btn color="primary" type="button" :disabled="!data?.meta.invoicing_ready" :title="data && !data.meta.invoicing_ready ? 'Előbb állítsd be a számlázást a Számlázási beállításoknál' : undefined" @click="newInvoice" prepend-icon="$plus">Új {{ data?.meta.document_type === 'receipt' ? 'nyugta' : 'számla' }}</v-btn>
     </template>
   </PageHeader>
 
@@ -235,13 +235,13 @@ const total = () => items.value.reduce((s, i) => s + Math.round((i.qty || 0) * (
       </div>
       <h3 class="mb-2 mt-2 font-display text-body-large font-weight-bold">Tételek</h3>
       <div v-for="(it, i) in items" :key="i" class="mb-3 d-grid align-start ga-2 cols-sm-x4ffefb">
-        <div><v-text-field density="compact" label="Megnevezés" v-model="it.name" placeholder="Megnevezés" aria-label="Megnevezés" class="mt-0" /><p v-if="form.error(`items.${i}.name`)" class="mt-1 fs-13 font-weight-medium text-error">{{ form.error(`items.${i}.name`) }}</p></div>
-        <div><v-text-field density="compact" type="number" label="Mennyiség" v-model.number="it.qty" min="0" step="any" aria-label="Mennyiség" class="mt-0" /><p v-if="form.error(`items.${i}.qty`)" class="mt-1 fs-13 font-weight-medium text-error">{{ form.error(`items.${i}.qty`) }}</p></div>
-        <v-text-field density="compact" type="number" label="Bruttó egységár (Ft)" v-model.number="it.unit_price_huf" min="0" aria-label="Bruttó egységár (Ft)" class="mt-0" />
-        <v-select density="compact" label="ÁFA" :items="[{ title: `Alapért. (${data.meta.default_vat})`, value: '' }, ...data.meta.vat_codes.map((c) => ({ title: `${c}`, value: c }))]" v-model="it.vat" aria-label="ÁFA" class="mt-0" />
+        <div><v-text-field density="compact" hide-details label="Megnevezés" v-model="it.name" placeholder="Megnevezés" aria-label="Megnevezés" class="mt-0" /><p v-if="form.error(`items.${i}.name`)" class="mt-1 fs-13 font-weight-medium text-error">{{ form.error(`items.${i}.name`) }}</p></div>
+        <div><v-text-field density="compact" hide-details type="number" label="Mennyiség" v-model.number="it.qty" min="0" step="any" aria-label="Mennyiség" class="mt-0" /><p v-if="form.error(`items.${i}.qty`)" class="mt-1 fs-13 font-weight-medium text-error">{{ form.error(`items.${i}.qty`) }}</p></div>
+        <v-text-field density="compact" hide-details type="number" label="Bruttó egységár (Ft)" v-model.number="it.unit_price_huf" min="0" aria-label="Bruttó egységár (Ft)" class="mt-0" />
+        <v-select density="compact" hide-details label="ÁFA" :items="[{ title: `Alapért. (${data.meta.default_vat})`, value: '' }, ...data.meta.vat_codes.map((c) => ({ title: `${c}`, value: c }))]" v-model="it.vat" aria-label="ÁFA" class="mt-0" />
         <v-btn variant="outlined" type="button" :disabled="items.length === 1" aria-label="Tétel törlése" @click="items.splice(i, 1)">✕</v-btn>
       </div>
-      <v-btn variant="outlined" type="button" @click="items.push({ name: '', qty: 1, unit_price_huf: 0, vat: '' })" class="mb-4">+ Tétel</v-btn>
+      <v-btn variant="outlined" type="button" @click="items.push({ name: '', qty: 1, unit_price_huf: 0, vat: '' })" class="mb-4" prepend-icon="$plus">Tétel</v-btn>
       <p class="mb-4 mt-0 text-body-medium text-medium-emphasis">Összesen (bruttó): <b >{{ formatHuf(total()) }}</b></p>
       <div v-if="data.meta.document_type !== 'receipt'" class="mb-4 d-flex flex-wrap align-end ga-4">
         <v-checkbox v-model="form.values.already_paid" label="Már kifizették" />
